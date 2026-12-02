@@ -2,7 +2,7 @@
   <img src="public/brand/tieract.svg" width="72" height="72" alt="TierAct">
 </p>
 <h1 align="center">TierAct · 具身智能仿真平台</h1>
-<p align="center">在浏览器里装配机器人智能体、执行仿真任务，并用可追溯的证据比较方法。</p>
+<p align="center">从机器人观测与控制，到智能体工作流和可复现评测。</p>
 <p align="center">
   <a href="docs/INSTALL.md">安装</a> ·
   <a href="docs/manual/FIRST_TASK.md">运行第一个任务</a> ·
@@ -10,19 +10,25 @@
   <a href="CONTRIBUTING.md">贡献</a>
 </p>
 
-TierAct 面向具身智能研究，将仿真控制、Robot Harness、模型路由、测评和仿真数据采集放在同一工作区。可以从单个机器人任务开始，也可以冻结多方法测评计划，在对齐的任务、初态、种子与预算下比较。
+TierAct 把具身智能实验放进一个浏览器工作区。先在仿真中观察机器人如何行动，再保存模型、策略与任务配置，用对齐的初态、种子和预算比较方法。
 
-## 平台功能
+![TierAct 仿真工作台中 Franka Panda 与桌面抓取场景](docs/images/tieract-workbench.webp)
 
-| 板块 | 可以做什么 |
-| --- | --- |
-| 仿真工作台 | 选择机器人、场景和相机，查看实时观测，执行动作并用环境原生条件验收。 |
-| 模型 API | 维护工作区的服务商与模型目录，测试连通性、查询能力，为工作台、路由和测评方法选择模型。 |
-| 智能体工作流 | 通过装配画布组合观测、规划和执行模块，从 Robot Harness 库选模板或创建自定义工作流。 |
-| 路由决策 | 在模型请求级配置候选模型与选路策略。子任务级路由独立保存策略及 Agent、VLA、Hybrid 候选绑定，正式对照前验证控制权交接。 |
-| 训练与评测 | 冻结方法、任务、种子与预算，执行预检与环境验收，保留每个子任务的轨迹、模型用量和运行记录。 |
-| 结果分析 | 核对批次可比性，用方法 × 任务矩阵比较结果，查看耗时、Token、逐轮工具回执和可用视角的录像。 |
-| 仿真数据与训练 | 在具备隔离运行器的 Linux 工作区里采集 MuJoCo SO-101 开发样本，构建冻结数据集并验证 LeRobot 读取和 SmolVLA 单步训练。 |
+*仿真工作台 · Franka Panda 的 MuJoCo 场景，配有前方、侧方与腕部三路相机。*
+
+## 从仿真到实验
+
+- **配置模型与路由。** 在「模型 API」维护服务商与模型，测试连接，为工作台和测评方法选用同一份配置。模型请求级路由选择候选模型。子任务级路由可以在执行边界衔接 Agent、VLA 与 Hybrid。
+- **用同一组条件比较方法。** 冻结方法、任务、种子与预算，预检后启动测评。先核对批次可比性，再查看方法 × 任务结果、耗时和 Token 用量。
+- **沿着证据回看。** 从子任务的环境验收结果追溯到模型调用、工具回执和可用视角的录像。已配置隔离运行器的 Linux 工作区也可采集 MuJoCo SO-101 样本、冻结数据集，并验证 LeRobot 读取与 SmolVLA 单步训练。
+
+## 装配 Robot Harness
+
+从内置模板开始，在画布上连接观测、规划、动作适配、仿真执行与反馈。逐个查看模块的输入、输出和参数，再按目标环境与运行器检查工作流。
+
+![TierAct 智能体工作流中闭环末端定位模板的模块及配置](docs/images/tieract-harness.webp)
+
+*智能体工作流 · 在装配画布查看「闭环末端定位」模板和末端位移规划参数。*
 
 工作台可接入 MuJoCo、LIBERO、ManiSkill、RoboDojo 等仿真环境。环境安装、机器人资产、Harness 兼容性与验收范围按各自指南核对。 [仿真后端](docs/simulators.md) · [Harness 选择](docs/manual/HARNESS_CHOICES.md) · [验证记录](docs/QA_HARNESS.md)
 
@@ -35,7 +41,7 @@ git clone https://github.com/shank000/embodied-agent-studio.git
 cd embodied-agent-studio
 ```
 
-按安装指南创建项目 Python 环境并下载 MuJoCo 机器人资源。 [安装指南](docs/INSTALL.md)
+先创建项目 Python 环境，安装依赖并下载 MuJoCo 机器人资源。 [安装指南](docs/INSTALL.md)
 
 ```sh
 npm ci
@@ -43,9 +49,9 @@ npm run build
 npm start
 ```
 
-浏览器打开 **http://127.0.0.1:8000**。可以先运行本地 MuJoCo 任务，再在「模型 API」配置自己的模型连接。 [第一个任务](docs/manual/FIRST_TASK.md) · [模型 API 指南](docs/manual/MODEL_APIS.md)
+在浏览器打开 **http://127.0.0.1:8000**，加载一个 MuJoCo 任务。需要接入模型时，在「模型 API」测试并保存连接。 [第一个任务](docs/manual/FIRST_TASK.md) · [模型 API 指南](docs/manual/MODEL_APIS.md)
 
-多用户研究环境可以部署独立工作区，将模型凭据、测评计划和运行记录按工作区保存。 [服务器部署](docs/REMOTE_SERVER.md)
+多人实验可以部署独立工作区，分别管理模型凭据、测评计划和运行记录。 [服务器部署](docs/REMOTE_SERVER.md)
 
 ## 研究与开发
 
