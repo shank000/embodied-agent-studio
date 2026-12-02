@@ -1,0 +1,56 @@
+body.studio-ui #logs-view .call-list-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 0}
+body.studio-ui #logs-view .call-list-toolbar>p{font-size:12px;color:var(--slate-11);margin:0}
+body.studio-ui #logs-view .result-calls{margin:14px 0}
+body.studio-ui #logs-view .result-call{margin:0 0 12px;border:1px solid var(--slate-6);border-radius:10px;background:var(--white);overflow:visible}
+body.studio-ui #logs-view .result-call[open]{border-color:var(--indigo-6)}
+body.studio-ui #logs-view .result-call>summary.call-card-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto 12px;align-items:center;gap:12px;padding:14px 16px;margin:0;list-style:none;background:var(--slate-1);border-radius:10px;line-height:1.5;min-width:0}
+body.studio-ui #logs-view .result-call>summary.call-card-heading::-webkit-details-marker{display:none}
+body.studio-ui #logs-view .result-call[open]>summary.call-card-heading{background:var(--indigo-2);border-radius:9px 9px 0 0;border-bottom:1px solid var(--indigo-4)}
+body.studio-ui #logs-view .call-card-heading>span{margin:0;color:var(--slate-12);font-size:13px;min-width:0}
+body.studio-ui #logs-view .call-card-heading>.call-card-identity{display:grid;gap:3px}
+body.studio-ui #logs-view .call-card-identity strong{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+body.studio-ui #logs-view .call-card-identity small{font-size:12px;line-height:1.6;color:var(--slate-11);font-weight:400;overflow-wrap:anywhere}
+body.studio-ui #logs-view .call-card-heading>.call-card-status{padding:4px 8px;font-size:12px;white-space:nowrap;border-radius:5px;background:var(--slate-3);color:var(--slate-11)}
+body.studio-ui #logs-view .call-card-status[data-tone=success]{background:var(--jade-3);color:var(--jade-11)}
+body.studio-ui #logs-view .call-card-status[data-tone=error]{background:var(--red-3);color:var(--red-11)}
+body.studio-ui #logs-view .call-card-status[data-tone=active]{background:var(--indigo-4);color:var(--indigo-11)}
+body.studio-ui #logs-view .call-card-heading>.call-card-duration{font-size:13px;font-weight:550;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.studio-ui #logs-view .call-card-heading>.call-card-chevron{width:6px;height:6px;border-right:1.5px solid var(--slate-10);border-bottom:1.5px solid var(--slate-10);transform:rotate(-45deg)}
+body.studio-ui #logs-view .result-call[open]>.call-card-heading>.call-card-chevron{transform:rotate(45deg)}
+body.studio-ui #logs-view .call-card-body{display:grid;gap:14px;padding:16px;min-width:0}
+body.studio-ui #logs-view .call-card-body .call-meta{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:0;font-size:12px;color:var(--slate-11);line-height:1.6}
+body.studio-ui #logs-view .call-usage-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:12px 14px;background:var(--slate-2);border-radius:8px}
+body.studio-ui #logs-view .call-usage-metrics>div{min-width:0}
+body.studio-ui #logs-view .call-usage-metrics dt{font-size:12px;font-weight:400;line-height:1.5;color:var(--slate-11);margin:0 0 4px}
+body.studio-ui #logs-view .call-usage-metrics dd{font-size:18px;font-weight:600;line-height:1.4;color:var(--slate-12);margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body.studio-ui #logs-view .call-card-body :is(.call-scope-note,.call-empty-output){font-size:12px;font-weight:400;line-height:1.7;color:var(--slate-11);margin:0}
+body.studio-ui #logs-view .call-empty-output{padding:8px 10px;border-left:2px solid var(--slate-6);background:var(--slate-2)}
+body.studio-ui #logs-view .call-card-body .call-error{margin:0;padding:10px 12px;border-radius:6px;background:var(--red-2);color:var(--red-11);font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+body.studio-ui #logs-view .call-disclosure{margin:0;min-width:0}
+body.studio-ui #logs-view .call-disclosure>summary{display:flex;align-items:center;gap:8px;margin:0;padding:4px 0;list-style:none;background:transparent;color:var(--slate-12);font-size:13px;font-weight:500;line-height:1.6}
+body.studio-ui #logs-view .call-disclosure>summary::-webkit-details-marker{display:none}
+body.studio-ui #logs-view .call-disclosure>summary::before{content:'';width:5px;height:5px;flex:none;border-right:1.5px solid var(--slate-10);border-bottom:1.5px solid var(--slate-10);transform:rotate(-45deg)}
+body.studio-ui #logs-view .call-disclosure[open]>summary::before{transform:rotate(45deg)}
+body.studio-ui #logs-view .call-disclosure pre{max-height:320px;margin:10px 0 0;padding:12px;border:1px solid var(--slate-5);border-radius:7px;background:var(--slate-2);font:12px/1.8 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain}
+body.studio-ui #logs-view .call-card-body .call-cost{margin:0;padding:14px 0 0;border:0;border-top:1px solid var(--slate-6);border-radius:0;background:transparent;min-width:0}
+body.studio-ui #logs-view .call-cost-summary{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px 20px;margin-bottom:10px}
+body.studio-ui #logs-view .call-cost-state{font-size:13px;font-weight:550;line-height:1.6;color:var(--slate-12)}
+body.studio-ui #logs-view .call-cost .cost-amounts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px 22px;margin:0;padding:0}
+body.studio-ui #logs-view .call-cost .cost-amounts>div{display:grid;gap:4px;min-width:0;background:transparent;border:0;padding:0}
+body.studio-ui #logs-view .call-cost .cost-amounts small{font-size:12px;color:var(--slate-11)}
+body.studio-ui #logs-view .call-cost .cost-amounts strong{font-size:16px;color:var(--slate-12);line-height:1.6;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body.studio-ui #logs-view .call-cost .cost-amounts .cost-reference>span{font-size:12px;max-width:340px}
+body.studio-ui #logs-view .call-pricing-body{padding:8px 0 0 14px}
+body.studio-ui #logs-view .call-pricing-body :is(p,li){font-size:12px;line-height:1.8;color:var(--slate-11);margin:0 0 6px;overflow-wrap:anywhere}
+body.studio-ui #logs-view .call-pricing-body ul{margin:8px 0 0;padding-left:18px}
+body.studio-ui #logs-view .call-source-links{display:flex;gap:14px;flex-wrap:wrap;font-size:12px}
+body.studio-ui #logs-view .call-disclosure>summary .call-notice-count{font-size:12px;font-weight:400;color:var(--slate-11);margin:0 0 0 auto}
+body.studio-ui #logs-view .call-cost-missing{font-size:12px;color:var(--slate-11)}
+@container result-detail (max-width:540px){
+ body.studio-ui #logs-view .result-call>summary.call-card-heading{grid-template-columns:minmax(0,1fr) auto 12px;gap:8px 10px;padding:12px}
+ body.studio-ui #logs-view .call-card-heading>.call-card-identity{grid-column:1/-1}
+ body.studio-ui #logs-view .call-card-heading>.call-card-status{justify-self:start}
+ body.studio-ui #logs-view .call-card-body{padding:12px}
+ body.studio-ui #logs-view .call-usage-metrics{gap:8px;padding:10px}
+ body.studio-ui #logs-view .call-usage-metrics dd{font-size:16px}
+}

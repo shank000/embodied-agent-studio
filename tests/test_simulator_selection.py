@@ -24,6 +24,8 @@ from server.simulation import Simulation
 from server.simulators import backend_identity, supported_catalog, validate_selection
 from server.task_verification import environment_success, verify_completion
 
+from tests.worker_health import isolate_worker_health as setUpModule
+
 
 application = importlib.import_module('server.app')
 
@@ -90,6 +92,24 @@ class SelectionApiTests(unittest.IsolatedAsyncioTestCase):
         self.controllers['agent'].reset_observation.assert_called_once()
         self.controllers['policy'].reset_observation.assert_called_once()
 
+    async def test_only_matching_resource_wait_can_be_cancelled_with_valid_origin(self):
+        from server.loading import LoadingState
+        self.worker.loading=LoadingState()
+        self.worker.loading.begin('backend_select',{'engine_id':'omnigibson'},'own-wait')
+        self.worker.loading.resource_admission({'status':'waiting','reason':'budget'})
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=application.app),base_url='http://127.0.0.1:8000') as client:
+            response=await client.post('/api/simulators/cancel-wait',json={'request_id':'own-wait'},headers={'origin':'https://other.example'})
+            self.assertEqual(response.status_code,403)
+            self.assertFalse(self.worker.loading.resource_cancelled())
+            response=await client.post('/api/simulators/cancel-wait',json={'request_id':'different'})
+            self.assertEqual(response.status_code,409)
+            response=await client.post('/api/simulators/cancel-wait',json={'request_id':'own-wait','workspace_id':'forged'})
+            self.assertEqual(response.status_code,422)
+            response=await client.post('/api/simulators/cancel-wait',json={'request_id':'own-wait'})
+            self.assertEqual(response.status_code,200)
+            self.assertTrue(self.worker.loading.resource_cancelled())
+        self.worker.execute.assert_not_awaited()
+
     async def test_custom_local_port_allows_its_own_origin_and_rejects_cross_site_requests(self):
         for address in ('http://127.0.0.1:8025', 'http://localhost:8025'):
             with self.subTest(address=address):
@@ -155,6 +175,20 @@ class SelectionApiTests(unittest.IsolatedAsyncioTestCase):
 
 
 class WorkerSelectionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_failed_admission_preserves_old_scene_and_does_not_pollute_sdk_health(self):
+        from server.resource_admission import ResourceAdmissionError
+        old_session=self.worker.session_id
+        with patch.object(application,'record_runtime_health') as health, \
+             patch.object(self.worker,'create_backend',side_effect=ResourceAdmissionError('native allocation cancelled')):
+            with self.assertRaises(HTTPException) as failure:
+                await self.worker.execute({'action':'backend_select','engine_id':'omnigibson'})
+            self.assertIn('native allocation cancelled',failure.exception.detail)
+            health.assert_not_called()
+        self.assertEqual(self.worker.session_id,old_session)
+        self.assertEqual(self.worker.engine_id,'mujoco')
+        self.assertTrue(self.worker.snapshot['ready'])
+        self.assertFalse(self.worker.switching)
+
     async def asyncSetUp(self):
         self.native_instances = []
         def native():
@@ -222,6 +256,173 @@ class WorkerSelectionTests(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(self.worker.failure)
         finally:
             self.worker.recorder = None
+
+    def robo_lifecycle_fixture(self, instances, engine='robodojo'):
+        # Local MuJoCo under a transport identity tests ownership/rollback only;
+        # native RoboDojo image and reset acceptance is a separate GPU audit.
+        def create(engine_id, generation_base, *, initial_selection=None):
+            selection = initial_selection or (dict(model_id='r1pro', scene_id='house_double_floor_lower',
+                task_id='picking_up_trash', seed=0) if engine == 'omnigibson' else
+                dict(model_id='arx_x5', scene_id='stack_bowls', seed=0))
+            if selection.get('scene_id') == 'invalid_scene':
+                raise RuntimeError('native fixture constructor failed')
+            simulation = Simulation(render=False)
+            simulation.generation += generation_base
+            simulation.paused = True
+            simulation.render = lambda: image_bytes('blue')
+            native_state, native_command, native_close = simulation.state, simulation.command, simulation.close
+            simulation.state = lambda: {**native_state(), 'model':selection['model_id'],
+                'scene_id':selection['scene_id'], 'seed':selection['seed'],
+                'evaluation':{**native_state()['evaluation'], 'task_id':selection.get('task_id',selection['scene_id'])},
+                'backend':{**backend_identity(engine, 'lifecycle-fixture'), 'profile':'isaacsim62-research'}}
+            def command(payload):
+                if payload['action'] in ('scene','load','reset'):
+                    raise AssertionError('must not rebuild this Kit process in place')
+                return native_command(payload)
+            simulation.command = Mock(side_effect=command)
+            simulation.close = Mock(side_effect=native_close)
+            instances.append((simulation, selection.copy()))
+            return simulation
+        return create
+
+    async def test_robodojo62_task_seed_reset_each_owns_fresh_candidate_and_releases_previous(self):
+        instances = []
+        with patch('server.backends.process_backend.ProcessBackend', side_effect=self.robo_lifecycle_fixture(instances)):
+            await self.worker.execute({'action':'backend_select','engine_id':'robodojo'})
+            for payload, expected in [({'action':'scene','scene_id':'push_T','seed':1}, ('push_T',1)),
+                                      ({'action':'reset','seed':4}, ('push_T',4)),
+                                      ({'action':'load','model':'arx_x5','scene_id':'stack_bowls'}, ('stack_bowls',4)),
+                                      ({'action':'reset'}, ('stack_bowls',4))]:
+                old, _ = instances[-1]
+                old_session, old_generation = self.worker.session_id, self.worker.snapshot['generation']
+                result = await self.worker.execute(payload)
+                self.assertTrue(result['native_process_rebuilt'])
+                self.assertNotEqual(self.worker.session_id, old_session)
+                self.assertGreater(self.worker.snapshot['generation'], old_generation)
+                self.assertEqual((self.worker.snapshot['scene_id'],self.worker.snapshot['seed']), expected)
+                self.assertTrue(self.worker.snapshot['paused'])
+                old.close.assert_called_once()
+                old.command.assert_not_called()
+            self.assertEqual(len(instances), 5)
+
+    async def test_robodojo62_failed_candidate_keeps_live_model_session_frame_and_actions(self):
+        instances = []
+        with patch('server.backends.process_backend.ProcessBackend', side_effect=self.robo_lifecycle_fixture(instances)):
+            await self.worker.execute({'action':'backend_select','engine_id':'robodojo'})
+            old_session, old_jpeg = self.worker.session_id, self.worker.jpeg
+            with self.assertRaisesRegex(HTTPException, 'native fixture constructor failed'):
+                await self.worker.execute({'action':'scene','scene_id':'invalid_scene'})
+            self.assertEqual(self.worker.session_id,old_session)
+            self.assertEqual(self.worker.jpeg,old_jpeg)
+            self.assertTrue(self.worker.snapshot['ready'])
+            self.assertFalse(self.worker.switching)
+            instances[0][0].close.assert_not_called()
+            await self.worker.execute({'action':'step'})
+            self.assertGreater(self.worker.snapshot['time'],0.)
+            await self.worker.execute({'action':'reset','seed':2})
+            self.assertEqual(self.worker.snapshot['seed'],2)
+
+    async def test_rebuild_deadline_is_scoped_to_research_kit_and_actions_are_not_retried(self):
+        scoped = application.Worker.requires_native_rebuild
+        self.assertTrue(scoped('robodojo', {'backend':{'profile':'isaacsim62-research'}}, {'action':'reset'}))
+        self.assertTrue(scoped('omnigibson', {'backend':{'profile':'isaacsim62-research'}}, {'action':'reset'}))
+        for engine, profile, action in [('robodojo','official-5.1','reset'),('omnigibson','official-5.1','reset'),
+                                       ('robodojo','isaacsim62-research','control')]:
+            self.assertFalse(scoped(engine, {'backend':{'profile':profile}}, {'action':action}))
+        instances, deadlines = [], []
+        original = asyncio.wait_for
+        async def wait_for(awaitable, timeout):
+            deadlines.append(timeout)
+            return await original(awaitable, timeout)
+        original_loading = application.wait_for_loading
+        async def wait_for_loading(awaitable, tracker, timeout):
+            deadlines.append(timeout)
+            return await original_loading(awaitable, tracker, timeout)
+        with patch('server.backends.process_backend.ProcessBackend', side_effect=self.robo_lifecycle_fixture(instances)), \
+             patch.object(application.asyncio, 'wait_for', side_effect=wait_for), \
+             patch.object(application, 'wait_for_loading', side_effect=wait_for_loading):
+            await self.worker.execute({'action':'backend_select','engine_id':'robodojo'})
+            await self.worker.execute({'action':'reset','seed':1})
+            await self.worker.execute({'action':'pause','value':True})
+        self.assertEqual(deadlines,[660,660,60])
+        instances[-1][0].command.assert_called_once_with({'action':'pause','value':True})
+
+    async def test_omni_rebuild_preserves_distinct_scene_activity_and_rolls_back_failure(self):
+        instances = []
+        with patch('server.backends.process_backend.ProcessBackend', side_effect=self.robo_lifecycle_fixture(instances, 'omnigibson')):
+            await self.worker.execute({'action':'backend_select','engine_id':'omnigibson'})
+            await self.worker.execute({'action':'reset','seed':1})
+            self.assertEqual(instances[-1][1], dict(model_id='r1pro',scene_id='house_double_floor_lower',task_id='picking_up_trash',seed=1))
+            await self.worker.execute({'action':'scene','scene_id':'Rs_int','task_id':'store_batteries','seed':0})
+            await self.worker.execute({'action':'load','model':'r1pro'})
+            self.assertEqual(instances[-1][1], dict(model_id='r1pro',scene_id='Rs_int',task_id='store_batteries',seed=0))
+            old, _ = instances[-1]; session = self.worker.session_id
+            with self.assertRaisesRegex(HTTPException,'native fixture constructor failed'):
+                await self.worker.execute({'action':'scene','scene_id':'invalid_scene','task_id':'store_batteries'})
+            self.assertEqual(self.worker.session_id,session)
+            self.assertEqual(self.worker.snapshot['evaluation']['task_id'],'store_batteries')
+            self.assertFalse(self.worker.switching)
+            old.close.assert_not_called(); old.command.assert_not_called()
+            for simulation,_ in instances[:-1]:simulation.close.assert_called_once()
+
+    async def test_omni_loading_stays_visible_through_first_frame_and_client_disconnect(self):
+        instances=[];entered=Event();release=Event()
+        create=self.robo_lifecycle_fixture(instances,'omnigibson')
+        def blocked(engine_id,generation_base,**kwargs):
+            simulation=create(engine_id,generation_base,**kwargs)
+            if kwargs.get('initial_selection'):
+                def render():
+                    entered.set()
+                    if not release.wait(3):raise RuntimeError('test did not release frame')
+                    return image_bytes('blue')
+                simulation.render=render
+            return simulation
+        with patch('server.backends.process_backend.ProcessBackend',side_effect=blocked):
+            await self.worker.execute({'action':'backend_select','engine_id':'omnigibson'})
+            old_session=self.worker.session_id
+            pending=asyncio.create_task(self.worker.execute({'action':'reset','seed':2}))
+            try:
+                self.assertTrue(await asyncio.to_thread(entered.wait,2))
+                self.assertTrue(self.worker.switching)
+                self.assertEqual(self.worker.snapshot['seed'],0)
+                pending.cancel()
+                with self.assertRaises(asyncio.CancelledError):await pending
+            finally:release.set()
+            for _ in range(100):
+                if not self.worker.switching:break
+                await asyncio.sleep(.01)
+            self.assertFalse(self.worker.switching)
+            self.assertNotEqual(self.worker.session_id,old_session)
+            self.assertEqual(self.worker.snapshot['seed'],2)
+            self.assertEqual(len(instances),2)
+
+    async def test_ordinary_reset_publishes_loading_until_updated_snapshot(self):
+        await self.worker.execute({'action':'step'})
+        prior_time=self.worker.snapshot['time']
+        prior_generation=self.worker.snapshot['generation']
+        self.assertGreater(prior_time,0)
+        entered,release=Event(),Event()
+        original=Simulation.command
+        def delayed(simulation,payload):
+            if payload['action']=='reset':
+                entered.set()
+                if not release.wait(3):raise RuntimeError('test reset not released')
+            result=original(simulation,payload)
+            # Production reset resumes physics. Freeze only this fixture so the
+            # exact reset timestamp cannot race the worker's next physics step.
+            if payload['action']=='reset': simulation.paused=True
+            return result
+        with patch.object(Simulation,'command',delayed):
+            pending=asyncio.create_task(self.worker.execute({'action':'reset'}))
+            try:
+                self.assertTrue(await asyncio.to_thread(entered.wait,2))
+                self.assertTrue(self.worker.switching)
+                self.assertEqual(self.worker.snapshot['time'],prior_time)
+            finally:release.set()
+            await pending
+        self.assertFalse(self.worker.switching)
+        self.assertEqual(self.worker.snapshot['time'],0)
+        self.assertGreater(self.worker.snapshot['generation'],prior_generation)
 
     def idle_api(self):
         controllers = {}

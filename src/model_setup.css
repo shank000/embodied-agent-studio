@@ -1,0 +1,54 @@
+/* Header, scrolling fields and submit footer share one inset. */
+body.studio-ui #agent-config-dialog{--config-inset:24px;width:740px}
+body.studio-ui #agent-config-dialog .tieract-config-header{padding:20px var(--config-inset);min-height:64px;box-sizing:border-box}
+body.studio-ui #agent-config-dialog h2{font-size:18px;line-height:1.5}
+body.studio-ui #agent-config-dialog #close-agent-config{top:16px;right:var(--config-inset)}
+body.studio-ui #agent-config-form[data-model-setup]{gap:0}
+body.studio-ui #agent-config-dialog .tieract-config-fields{display:flex;flex-direction:column;gap:20px;padding:20px var(--config-inset);flex:1 1 auto;min-height:0;scrollbar-gutter:stable}
+body.studio-ui #agent-config-dialog .tieract-config-fields>*{flex-shrink:0}
+body.studio-ui #agent-config-dialog .tieract-config-actions{padding:14px var(--config-inset)}
+body.studio-ui #agent-config-dialog .model-setup-basics{display:flex;flex-direction:column;gap:14px;min-width:0}
+body.studio-ui #agent-config-dialog .model-setup-basics>h3{font-size:14px;margin:0;padding:0;border:0}
+body.studio-ui #agent-config-dialog label{font-size:13px;line-height:1.6;gap:6px;margin:0;min-width:0}
+body.studio-ui #agent-config-dialog :is(input:not([type=checkbox]),select){width:100%;min-width:0;max-width:100%;min-height:40px;padding:9px 11px;font-size:14px;box-sizing:border-box}
+body.studio-ui #agent-config-dialog :is(.config-help,.model-service-hint,.model-service-info){font-size:12px;line-height:1.7;margin:0}
+body.studio-ui #agent-config-dialog :is(#api-config-fields,.model-setup-group){display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+body.studio-ui #agent-config-dialog :is(.config-columns,.model-execution-fields){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:start;min-width:0}
+body.studio-ui #agent-config-dialog .model-execution-fields>label:has(#config-harness){grid-column:1/-1}
+body.studio-ui #agent-config-dialog .tieract-capability-action{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch}
+body.studio-ui #agent-config-dialog .tieract-capability-action button{min-height:36px;flex:0 1 auto;padding:7px 12px}
+.model-service-picker{display:flex;flex-direction:column;gap:8px;min-width:0}
+.model-service-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.model-service-fields:has([data-service=region-field]:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(130px,.6fr)}
+body.studio-ui .model-service-hint{margin:0;font-size:12px;line-height:1.7;color:var(--slate-11,#63718a)}
+.model-service-info{font-size:12px;color:var(--slate-11,#63718a)}
+.model-service-info>summary{cursor:pointer;padding:2px 0}
+.model-service-info>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;margin-top:8px;border:1px solid var(--slate-6,#dde4ef);border-radius:6px;background:var(--slate-2,#f7f9fc);min-width:0}
+.model-service-info code{flex-basis:100%;overflow-wrap:anywhere;font-size:12px;min-width:0}
+.model-service-info :is(a,button){font:inherit;color:var(--indigo-11,#3458c7)}
+.model-service-info button{padding:0;background:none;border:0;cursor:pointer}
+body.studio-ui #agent-config-dialog :is(.model-setup-execution,.model-setup-advanced){padding:14px 16px;border:1px solid var(--slate-6,#dde4ef);border-radius:8px;background:var(--slate-1,#fff);min-width:0;margin:0}
+body.studio-ui #agent-config-dialog :is(.model-setup-execution,.model-setup-advanced)>summary{cursor:pointer;font-weight:550;font-size:14px;line-height:1.6;overflow-wrap:anywhere;color:var(--slate-12)}
+body.studio-ui #agent-config-dialog .model-setup-selection{display:block;font-size:12px;font-weight:400;color:var(--slate-11);margin:4px 0 0 18px}
+body.studio-ui #agent-config-dialog details[open]>.model-setup-group{margin-top:16px}
+body.studio-ui #agent-config-dialog .model-setup-group>p{margin:0}
+body.studio-ui #agent-config-dialog #probability-router-editor{padding-top:16px;border-top:1px solid var(--slate-6);min-width:0}
+body.studio-ui #agent-config-dialog .router-heading{flex-wrap:wrap}
+body.studio-ui #agent-config-dialog fieldset{min-width:0;max-width:100%;box-sizing:border-box}
+.router-service-setup{margin-bottom:14px}
+.rsi-fields>.model-service-picker{grid-column:1/-1}
+#agent-config-form [hidden]{display:none!important}
+@media(max-width:600px){
+ body.studio-ui #agent-config-dialog{--config-inset:16px}
+ body.studio-ui #agent-config-dialog .tieract-config-fields{padding:16px var(--config-inset);gap:16px}
+ .model-service-fields:has([data-service=region-field]:not([hidden])){grid-template-columns:minmax(0,1fr)}
+ body.studio-ui #agent-config-dialog :is(.config-columns,.model-execution-fields){grid-template-columns:minmax(0,1fr)}
+ body.studio-ui #agent-config-dialog :is(.model-setup-execution,.model-setup-advanced){padding:12px}
+}
+
+body.studio-ui #agent-config-dialog #workbench-model-directory:empty{display:none}
+body.studio-ui #agent-config-dialog .model-setup-legacy{margin:0;padding:12px 14px;border:1px solid var(--slate-6,#dde4ef);border-radius:8px;min-width:0}
+body.studio-ui #agent-config-dialog .model-setup-legacy>summary{cursor:pointer;font-size:13px;color:var(--slate-11,#526077)}
+body.studio-ui #agent-config-dialog .catalog-model-picker>p{margin:6px 0}
+body.studio-ui #agent-config-dialog .catalog-model-picker .lab-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;margin-top:6px}
+body.studio-ui #agent-config-dialog .router-target [data-router-catalog-detail]{color:var(--blue-11,#3558b8);font-size:12px}

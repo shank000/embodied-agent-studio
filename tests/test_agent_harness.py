@@ -6,7 +6,7 @@ from threading import Thread
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from pydantic import ValidationError
+from pydantic import SecretStr, ValidationError
 
 from server.agent import AgentConfig, AgentController, invoke_agent_action, codex_action, validate_agent_access
 from tests.test_provider_contracts import ACTION
@@ -14,7 +14,8 @@ from tests.test_provider_contracts import ACTION
 
 class HarnessConfigurationTests(unittest.TestCase):
     def test_legacy_configs_migrate_without_changing_transport(self):
-        self.assertEqual(AgentConfig().harness, 'codex_cli')
+        self.assertIsNone(AgentConfig().harness)
+        self.assertEqual(AgentConfig(provider='codex').harness, 'codex_cli')
         for provider in ('openai', 'compatible', 'anthropic'):
             self.assertEqual(AgentConfig(provider=provider).harness, 'workbench')
         custom = AgentConfig(provider='custom', base_url='https://agent.example/action', api_key='old-key')
@@ -28,18 +29,21 @@ class HarnessConfigurationTests(unittest.TestCase):
         supported = {'workbench': ('openai', 'compatible', 'anthropic'),
                      'codex_cli': ('codex', 'openai'), 'claude_code': ('anthropic',),
                      'dsh': ('openai', 'compatible', 'anthropic'),
+                     'uni_robot_agent': ('codex', 'openai', 'compatible', 'anthropic'),
                      'http': ('openai', 'compatible', 'anthropic', 'custom')}
         for harness, providers in supported.items():
             for provider in ('codex', 'openai', 'compatible', 'anthropic', 'custom'):
                 with self.subTest(harness=harness, provider=provider):
-                    data = dict(harness=harness, provider=provider, harness_url='http://localhost/action')
+                    data = dict(harness=harness, provider=provider, model='fixture',
+                                harness_mode='autonomous' if harness == 'uni_robot_agent' else 'action',
+                                harness_url='http://localhost/action')
                     if provider in providers: self.assertEqual(AgentConfig(**data).harness, harness)
                     else:
                         with self.assertRaises(ValidationError): AgentConfig(**data)
         for data in ({'harness':'http', 'provider':'openai'},
                      {'harness':'workbench', 'provider':'openai', 'forward_model_key':True},
                      {'harness':'http', 'provider':'custom', 'harness_url':'http://localhost/action', 'forward_model_key':True}):
-            with self.assertRaises(ValidationError): AgentConfig(**data)
+            with self.assertRaises(ValidationError): AgentConfig(**data, model='fixture')
 
     def test_credential_reuse_follows_independent_endpoints_and_public_config_omits_secrets(self):
         controller = AgentController(None)
@@ -80,10 +84,10 @@ class HarnessConfigurationTests(unittest.TestCase):
                                           ('dsh','openai',('off','minimal','low','medium','high','xhigh','max'))]:
             for level in (None, *levels):
                 with self.subTest(harness=harness, level=level):
-                    self.assertEqual(AgentConfig(harness=harness,provider=provider,reasoning=level).reasoning,level)
+                    self.assertEqual(AgentConfig(harness=harness,provider=provider,model='fixture',reasoning=level).reasoning,level)
             for level in ('ultra','vendor_future_effort') + (('minimal','off') if harness=='claude_code' else ()):
                 with self.subTest(harness=harness, invalid=level), self.assertRaises(ValidationError):
-                    AgentConfig(harness=harness,provider=provider,reasoning=level)
+                    AgentConfig(harness=harness,provider=provider,model='fixture',reasoning=level)
         # Other harnesses must remain extensible for routed model-native effort.
         self.assertEqual(AgentConfig(harness='workbench',provider='openai',reasoning='vendor_future_effort').reasoning,
                          'vendor_future_effort')
@@ -103,12 +107,69 @@ class HarnessConfigurationTests(unittest.TestCase):
                                                ('dsh','openai','server.dsh_harness.dsh_command')]:
             with self.subTest(harness=harness), patch(executable,return_value='installed-runtime') as runtime:
                 with self.assertRaisesRegex(ValueError, 'API Key'):
-                    validate_agent_access(AgentConfig(harness=harness,provider=provider))
-                validate_agent_access(AgentConfig(harness=harness,provider=provider,api_key='model-key'))
+                    validate_agent_access(AgentConfig(harness=harness,provider=provider,model='fixture'))
+                validate_agent_access(AgentConfig(harness=harness,provider=provider,model='fixture',api_key='model-key'))
                 self.assertEqual(runtime.call_count,2)
             with self.subTest(harness=harness, missing=True), patch(executable,side_effect=ValueError('Runtime missing')):
                 with self.assertRaisesRegex(ValueError, 'Runtime missing'):
-                    validate_agent_access(AgentConfig(harness=harness,provider=provider,api_key='model-key'))
+                    validate_agent_access(AgentConfig(harness=harness,provider=provider,model='fixture',api_key='model-key'))
+
+    def test_uni_router_preflight_uses_the_gateway_protocol_and_checks_each_target_key(self):
+        config = AgentConfig(harness='uni_robot_agent', harness_mode='autonomous', provider='openai',
+            model='planner-fixture', base_url='https://api.openai.com/v1', router={
+                'enabled': True, 'targets': [
+                    {'id': 'gpt', 'weight': 1, 'provider': 'openai', 'model': 'gpt-fixture',
+                     'base_url': 'https://api.openai.com/v1', 'api_key': 'gpt-key'},
+                    {'id': 'qwen', 'weight': 1, 'provider': 'compatible', 'model': 'qwen-fixture',
+                     'base_url': 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'api_key': 'qwen-key'},
+                ]})
+        with patch('server.autonomy_native.runtime_python', return_value='runtime') as runtime, \
+                patch('server.agent.codex_executable', return_value='codex') as codex, \
+                patch('server.codex_auth.require_codex_login_configuration',
+                      side_effect=AssertionError('Router targets use their own API keys')):
+            validate_agent_access(config)
+        self.assertEqual(runtime.call_count, 1)
+        self.assertEqual(codex.call_count, 1)
+
+        missing = config.model_copy(deep=True)
+        missing.router.targets[1].api_key = SecretStr('')
+        with patch('server.autonomy_native.runtime_python', side_effect=AssertionError('validate keys first')):
+            with self.assertRaisesRegex(ValueError, 'qwen'):
+                validate_agent_access(missing)
+
+        messages = AgentConfig(harness='uni_robot_agent', harness_mode='autonomous', provider='anthropic',
+            model='planner-fixture', base_url='https://api.anthropic.com', router={
+                'enabled': True, 'targets': [{'id': 'claude', 'weight': 1, 'provider': 'anthropic',
+                    'model': 'claude-fixture', 'base_url': 'https://api.anthropic.com', 'api_key': 'claude-key'}]})
+        with patch('server.autonomy_native.runtime_python', return_value='runtime') as runtime, \
+                patch('server.claude_code_harness.claude_code_executable', return_value='claude') as claude, \
+                patch('server.agent.codex_executable', side_effect=AssertionError('Messages uses Claude Code')):
+            validate_agent_access(messages)
+        self.assertEqual(runtime.call_count, 1)
+        self.assertEqual(claude.call_count, 1)
+
+    def test_uni_direct_chat_completions_preflight_uses_codex_without_router(self):
+        config = AgentConfig(harness='uni_robot_agent', harness_mode='autonomous',
+            provider='compatible', model='deepseek-flash', base_url='https://api.deepseek.com',
+            api_key='direct-model-fixture', router={'enabled': False})
+        with patch('server.autonomy_native.runtime_python', return_value='runtime') as runtime, \
+                patch('server.agent.codex_executable', return_value='codex') as codex, \
+                patch('server.claude_code_harness.claude_code_executable',
+                      side_effect=AssertionError('Chat Completions uses Codex Responses')), \
+                patch('server.codex_auth.require_codex_login_configuration',
+                      side_effect=AssertionError('Direct API uses its own key')), \
+                patch('server.provider_gateway.ProviderGateway',
+                      side_effect=AssertionError('Configuration must not start a gateway')):
+            validate_agent_access(config)
+            self.assertEqual(runtime.call_count, 1)
+            self.assertEqual(codex.call_count, 1)
+            saved = AgentController(None).configure(config)
+        self.assertEqual(runtime.call_count, 1)
+        self.assertEqual(codex.call_count, 2)
+        self.assertEqual(saved['provider'], 'compatible')
+        self.assertEqual(saved['model'], 'deepseek-flash')
+        self.assertFalse(saved['router']['enabled'])
+        self.assertTrue(saved['has_api_key'])
 
 
 class FixtureHandler(BaseHTTPRequestHandler):
@@ -124,6 +185,39 @@ class FixtureHandler(BaseHTTPRequestHandler):
 
 
 class HarnessDispatchTests(unittest.IsolatedAsyncioTestCase):
+    async def test_recovery_configuration_keeps_run_mode_until_the_experiment_stops(self):
+        import httpx
+        from server.app import app
+
+        for mode, changed_mode in [('action', 'autonomous'), ('autonomous', 'action')]:
+            with self.subTest(mode=mode):
+                controller = AgentController(None)
+                controller.configure(AgentConfig(harness='codex_cli', provider='openai',
+                    harness_mode=mode, model='original-model', base_url='https://router.example/v1',
+                    api_key='model-secret'))
+                controller.state.update(active=True, status='repair_paused', harness_mode=mode)
+                values = dict(harness='dsh', provider='openai', harness_mode=changed_mode,
+                              model='corrected-model', base_url='https://router.example/v1')
+                with patch('server.app.agent', controller):
+                    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                                base_url='http://127.0.0.1:8000') as client:
+                        response = await client.post('/api/agent/config', json=values)
+                        self.assertEqual(response.status_code, 400)
+                        self.assertIn('运行模式', response.json()['detail'])
+                        self.assertEqual(controller.config.harness_mode, mode)
+                        self.assertEqual(controller.config.model, 'original-model')
+                        # A provider/harness correction within the existing mode remains supported.
+                        response = await client.post('/api/agent/config', json={**values, 'harness_mode': mode})
+                        self.assertEqual(response.status_code, 200)
+                        self.assertEqual(response.json()['harness'], 'dsh')
+                        self.assertEqual(response.json()['model'], 'corrected-model')
+                        self.assertTrue(response.json()['has_api_key'])
+                        self.assertNotIn('model-secret', response.text)
+                        controller.state.update(active=False, status='stopped')
+                        response = await client.post('/api/agent/config', json=values)
+                        self.assertEqual(response.status_code, 200)
+                        self.assertEqual(response.json()['harness_mode'], changed_mode)
+
     async def test_harness_managed_model_does_not_probe_an_action_endpoint_for_metadata(self):
         from server.model_capabilities import discover_model_capabilities
         config = AgentConfig(provider='custom', base_url='http://localhost/agent', api_key='harness-secret')
@@ -193,7 +287,7 @@ class HarnessDispatchTests(unittest.IsolatedAsyncioTestCase):
             output=Path(arguments[arguments.index('--output-last-message')+1])
             output.write_text(json.dumps(ACTION),encoding='utf-8')
             self.assertNotIn('model-private', ' '.join(arguments))
-            self.assertNotIn('model-private', ''.join(p.read_text() for p in output.parent.iterdir()))
+            self.assertNotIn('model-private', ''.join(p.read_text() for p in output.parent.rglob('*') if p.is_file()))
             process=AsyncMock(); process.returncode=0
             process.communicate.return_value=(b'{"type":"turn.completed","usage":{"input_tokens":5,"output_tokens":2}}\n',b'')
             return process
@@ -206,7 +300,7 @@ class HarnessDispatchTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn('requires_openai_auth=false',' '.join(arguments))
             self.assertEqual(options['env']['EMBODIWORKS_CODEX_MODEL_KEY'],'model-private')
             self.assertEqual(output.status,'move'); self.assertEqual(usage['output_tokens'],2)
-            await codex_action(AgentConfig(),'observation',[])
+            await codex_action(AgentConfig(provider='codex', model='login-fixture'),'observation',[])
             self.assertNotIn('env',captured[-1][1])
             self.assertIn('requires_openai_auth=true',' '.join(captured[-1][0]))
 

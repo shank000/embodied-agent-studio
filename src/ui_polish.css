@@ -1,0 +1,537 @@
+/* Shared interaction polish. Page structure and evidence semantics stay untouched. */
+body.studio-ui {
+  --ui-ease: cubic-bezier(.2, .8, .2, 1);
+  --ui-duration: 140ms;
+  --ui-focus-ring: 0 0 0 2px var(--indigo-3);
+  scrollbar-color: var(--slate-8) transparent;
+}
+
+/* Hidden views must stay hidden even where layout-specific display rules use !important. */
+body.studio-ui [hidden][hidden] {
+  display: none !important;
+}
+
+body.studio-ui .shell,
+body.studio-ui .app,
+body.studio-ui main {
+  background: var(--slate-2);
+}
+
+body.studio-ui .panel {
+  border: .5px solid var(--slate-6);
+  background: var(--white);
+}
+
+body.studio-ui .header {
+  border-bottom-color: var(--slate-6);
+  box-shadow: 0 2px 8px #192e5010;
+}
+
+body.studio-ui .header > .page-heading h1 {
+  color: #192b49;
+  font-weight: 680;
+  letter-spacing: .005em;
+}
+
+body.studio-ui :is(#lab-view .lab-progress, #logs-view .log-detail-panel, #comparison-view .comparison-setup, #rsi-view .rsi-card) {
+  box-shadow: 0 2px 8px #1d366208;
+}
+
+body.studio-ui .rail {
+  background: var(--slate-1);
+}
+
+body.studio-ui :is(button, a, summary, [role=tab], [role=button], input[type=checkbox], input[type=radio], select) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.studio-ui :is(button, a, summary, [role=tab], [role=button], select, input[type=checkbox], input[type=radio]):not(:disabled) {
+  cursor: pointer;
+}
+
+body.studio-ui :is(button, .secondary, .primary-button) {
+  transition:
+    background-color var(--ui-duration) var(--ui-ease),
+    border-color var(--ui-duration) var(--ui-ease),
+    color var(--ui-duration) var(--ui-ease),
+    box-shadow var(--ui-duration) var(--ui-ease);
+}
+
+body.studio-ui .secondary:hover:not(:disabled) {
+  background: var(--slate-3);
+  border-color: var(--slate-8);
+  color: var(--slate-12);
+}
+
+body.studio-ui .secondary:active:not(:disabled) {
+  background: var(--slate-4);
+  border-color: var(--slate-8);
+  box-shadow: inset 0 0 0 .5px var(--slate-8);
+}
+
+body.studio-ui .primary-button:hover:not(:disabled),
+body.studio-ui #send:hover:not(:disabled) {
+  background: var(--indigo-10);
+  border-color: var(--indigo-8);
+}
+
+body.studio-ui .primary-button:active:not(:disabled),
+body.studio-ui #send:active:not(:disabled) {
+  background: var(--indigo-11);
+  box-shadow: inset 0 0 0 .5px var(--indigo-11);
+}
+
+body.studio-ui .icon-button:hover:not(:disabled) {
+  background: var(--slate-3);
+  color: var(--slate-12);
+}
+
+body.studio-ui .icon-button:active:not(:disabled) {
+  background: var(--slate-4);
+}
+
+body.studio-ui .text-button {
+  text-underline-offset: 3px;
+}
+
+body.studio-ui .text-button:hover {
+  color: var(--indigo-10);
+  text-decoration: underline;
+}
+
+body.studio-ui :is(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--indigo-11);
+  outline-offset: 2px;
+}
+
+body.studio-ui :is(button, input, select, textarea, summary):focus-visible {
+  box-shadow: var(--ui-focus-ring);
+}
+
+body.studio-ui :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) {
+  background: var(--white);
+  border-color: var(--slate-7);
+  transition:
+    background-color var(--ui-duration) var(--ui-ease),
+    border-color var(--ui-duration) var(--ui-ease),
+    box-shadow var(--ui-duration) var(--ui-ease);
+}
+
+body.studio-ui :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea):hover:not(:disabled) {
+  border-color: var(--slate-8);
+}
+
+body.studio-ui :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea):focus {
+  border-color: var(--indigo-8);
+  box-shadow: var(--ui-focus-ring);
+}
+
+body.studio-ui :is(input::placeholder, textarea::placeholder) {
+  color: var(--slate-10);
+}
+
+body.studio-ui input[type=checkbox],
+body.studio-ui input[type=radio] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--indigo-9);
+}
+
+body.studio-ui summary {
+  border-radius: var(--radius-control);
+  transition: color var(--ui-duration) var(--ui-ease), background-color var(--ui-duration) var(--ui-ease);
+}
+
+body.studio-ui summary:hover {
+  color: var(--slate-12);
+}
+
+body.studio-ui details[open] > summary {
+  color: var(--slate-12);
+}
+
+body.studio-ui ::selection {
+  background: var(--indigo-5);
+  color: var(--slate-12);
+}
+
+body.studio-ui .workspace-nav button {
+  box-shadow: inset 0 0 0 .5px transparent;
+  transition:
+    background-color var(--ui-duration) var(--ui-ease),
+    color var(--ui-duration) var(--ui-ease),
+    box-shadow var(--ui-duration) var(--ui-ease);
+}
+
+body.studio-ui .workspace-nav button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 .5px var(--slate-6);
+}
+
+body.studio-ui .workspace-nav button.selected,
+body.studio-ui .workspace-nav button.selected:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 .5px var(--indigo-6);
+}
+
+body.studio-ui .workspace-nav button.secondary {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 .5px transparent;
+}
+
+body.studio-ui .workspace-nav button.secondary:hover:not(:disabled) {
+  background: var(--slate-4);
+  box-shadow: inset 0 0 0 .5px var(--slate-6);
+}
+
+body.studio-ui .workspace-nav button.secondary.selected,
+body.studio-ui .workspace-nav button.secondary.selected:hover:not(:disabled) {
+  background: var(--indigo-3);
+  color: var(--indigo-11);
+  box-shadow: inset 0 0 0 .5px var(--indigo-6);
+}
+
+body.studio-ui :is(.lab-tabs, .results-tabs, .community-tabs) button {
+  border: .5px solid transparent;
+  border-radius: var(--radius-control);
+  transition:
+    background-color var(--ui-duration) var(--ui-ease),
+    border-color var(--ui-duration) var(--ui-ease),
+    color var(--ui-duration) var(--ui-ease);
+}
+
+body.studio-ui :is(.lab-tabs, .results-tabs, .community-tabs) button:hover:not(:disabled) {
+  background: var(--slate-3);
+  color: var(--slate-12);
+}
+
+body.studio-ui :is(.lab-tabs, .results-tabs, .community-tabs) button[aria-selected=true] {
+  background: var(--indigo-3);
+  border-color: var(--indigo-6);
+  color: var(--indigo-11);
+}
+
+body.studio-ui :is(.control-tabs, .studio-dock-tabs) button {
+  border: .5px solid transparent;
+  border-radius: var(--radius-control);
+  transition:
+    background-color var(--ui-duration) var(--ui-ease),
+    border-color var(--ui-duration) var(--ui-ease),
+    color var(--ui-duration) var(--ui-ease);
+}
+
+body.studio-ui :is(.control-tabs, .studio-dock-tabs) button:hover:not(:disabled) {
+  background: var(--slate-3);
+  color: var(--slate-12);
+}
+
+body.studio-ui :is(.control-tabs, .studio-dock-tabs) button[aria-selected=true],
+body.studio-ui .control-tabs button.selected {
+  background: var(--indigo-3);
+  border-color: var(--indigo-6);
+  color: var(--indigo-11);
+}
+
+body.studio-ui :is(.model-card, .lab-method-card, .comparison-card, .policy-model-card, .simulator-card) {
+  transition:
+    background-color var(--ui-duration) var(--ui-ease),
+    border-color var(--ui-duration) var(--ui-ease),
+    color var(--ui-duration) var(--ui-ease);
+}
+
+body.studio-ui :is(.model-card, .lab-method-card, .comparison-card, .policy-model-card):hover {
+  border-color: var(--slate-8);
+}
+
+body.studio-ui :is(.lab-method-card:has(input:checked), .model-card.selected) {
+  box-shadow: inset 0 0 0 .5px var(--indigo-6);
+}
+
+body.studio-ui .lab-job-row > button {
+  transition:
+    background-color var(--ui-duration) var(--ui-ease),
+    border-color var(--ui-duration) var(--ui-ease),
+    color var(--ui-duration) var(--ui-ease);
+}
+
+body.studio-ui .lab-job-row:hover > button {
+  border-color: var(--slate-8);
+  background: var(--slate-3);
+  color: var(--slate-12);
+}
+
+body.studio-ui table th {
+  font-weight: 600;
+}
+
+body.studio-ui table tbody tr {
+  transition: background-color var(--ui-duration) var(--ui-ease);
+}
+
+body.studio-ui table tbody tr:hover {
+  background: var(--slate-2);
+}
+
+body.studio-ui td.empty-state,
+body.studio-ui .empty-state {
+  color: var(--slate-11) !important;
+  line-height: 1.8;
+}
+
+body.studio-ui .empty-state:not(td) {
+  border: .5px dashed var(--slate-7);
+  border-radius: var(--radius-group);
+  background: var(--slate-2);
+}
+
+body.studio-ui #lab-message,
+body.studio-ui .results-batch-outcome,
+body.studio-ui .rsi-alert {
+  border: .5px solid var(--slate-6);
+  border-radius: var(--radius-group);
+  padding: 10px 12px;
+}
+
+body.studio-ui #lab-message[data-error=true],
+body.studio-ui .config-error {
+  border-color: var(--red-6);
+}
+
+body.studio-ui .research-note,
+body.studio-ui .rsi-help,
+body.studio-ui .evaluation-note {
+  color: var(--slate-11);
+}
+
+body.studio-ui .result-pill,
+body.studio-ui .lab-status-badge,
+body.studio-ui .lab-current-pill {
+  letter-spacing: 0;
+}
+
+body.studio-ui dialog {
+  border: .5px solid var(--slate-7);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--slate-12) 24%, transparent);
+}
+
+body.studio-ui dialog::backdrop {
+  background: color-mix(in srgb, var(--slate-12) 24%, transparent);
+}
+
+body.studio-ui .loading-progress,
+body.studio-ui .request-loading {
+  border-color: var(--slate-6);
+  border-radius: var(--radius-group);
+}
+
+/* Page-scoped rules outrank the older module selectors without using !important. */
+body.studio-ui :is(#workspace-view, #rsi-view, #comparison-view, #logs-view, #lab-view, #benchmarks-view, #manual-view) .panel {
+  border: .5px solid var(--slate-6);
+  background: var(--white);
+}
+
+body.studio-ui :is(#workspace-view, #rsi-view, #comparison-view, #logs-view, #lab-view, #benchmarks-view, #manual-view) :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),
+  select,
+  textarea
+) {
+  background: var(--white);
+  border-color: var(--slate-7);
+}
+
+body.studio-ui :is(#workspace-view, #rsi-view, #comparison-view, #logs-view, #lab-view, #benchmarks-view, #manual-view) :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),
+  select,
+  textarea
+):hover:not(:disabled) {
+  border-color: var(--slate-8);
+}
+
+body.studio-ui :is(#workspace-view, #rsi-view, #comparison-view, #logs-view, #lab-view, #benchmarks-view, #manual-view) :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),
+  select,
+  textarea
+):focus {
+  border-color: var(--indigo-8);
+  box-shadow: var(--ui-focus-ring);
+}
+
+body.studio-ui :is(#workspace-view, #rsi-view, #comparison-view, #logs-view, #lab-view, #benchmarks-view, #manual-view) button {
+  transition:
+    background-color var(--ui-duration) var(--ui-ease),
+    border-color var(--ui-duration) var(--ui-ease),
+    color var(--ui-duration) var(--ui-ease),
+    box-shadow var(--ui-duration) var(--ui-ease);
+}
+
+body.studio-ui :is(#workspace-view, #rsi-view, #comparison-view, #logs-view, #lab-view, #benchmarks-view, #manual-view) button:hover:not(:disabled) {
+  border-color: var(--slate-8);
+  color: var(--slate-12);
+}
+
+body.studio-ui :is(#workspace-view, #rsi-view, #comparison-view, #logs-view, #lab-view, #benchmarks-view, #manual-view) button:active:not(:disabled) {
+  box-shadow: inset 0 0 0 .5px var(--slate-8);
+}
+
+body.studio-ui :is(#workspace-view, #rsi-view, #comparison-view, #logs-view, #lab-view, #benchmarks-view, #manual-view) :is(.secondary, .primary-button) {
+  min-height: 38px;
+}
+
+body.studio-ui :is(#workspace-view, #rsi-view, #comparison-view, #logs-view, #lab-view, #benchmarks-view, #manual-view) .secondary {
+  background: var(--white);
+}
+
+body.studio-ui :is(#workspace-view, #rsi-view, #comparison-view, #logs-view, #lab-view, #benchmarks-view, #manual-view) .secondary:hover:not(:disabled) {
+  background: var(--slate-3);
+}
+
+body.studio-ui #lab-view {
+  background: transparent;
+}
+
+body.studio-ui #lab-view .lab-pane:not([hidden]) {
+  padding: 18px 20px;
+  border: .5px solid var(--slate-6);
+  border-radius: var(--radius-panel);
+  background: var(--white);
+}
+
+body.studio-ui #lab-view .lab-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+body.studio-ui #lab-view .lab-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+body.studio-ui #lab-view .lab-tabs button {
+  border: .5px solid transparent;
+  border-radius: var(--radius-control);
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+
+body.studio-ui #lab-view .lab-tabs button:hover:not(:disabled) {
+  background: var(--slate-3);
+  color: var(--slate-12);
+}
+
+body.studio-ui #lab-view .lab-tabs button[aria-selected=true] {
+  background: var(--indigo-3);
+  border-color: var(--indigo-6);
+  color: var(--indigo-11);
+}
+
+body.studio-ui #lab-view input,
+body.studio-ui #lab-view select,
+body.studio-ui #lab-view textarea {
+  background: var(--white);
+}
+
+body.studio-ui #lab-view .lab-jobs-toolbar button,
+body.studio-ui #lab-view .lab-method-toolbar button,
+body.studio-ui #lab-view .lab-method-card > .lab-method-actions button {
+  min-height: 32px;
+}
+
+body.studio-ui #lab-view .lab-method-card,
+body.studio-ui #lab-view .lab-call-chart,
+body.studio-ui #lab-view .lab-progress {
+  border-radius: var(--radius-group);
+}
+
+body.studio-ui #lab-view .lab-task-list {
+  border-block-color: var(--slate-6);
+}
+
+body.studio-ui #lab-view .lab-task-list label {
+  border-radius: var(--radius-control);
+  transition: background-color var(--ui-duration) var(--ui-ease), color var(--ui-duration) var(--ui-ease);
+}
+
+body.studio-ui #lab-view .lab-task-list label:hover {
+  background: var(--slate-3);
+}
+
+body.studio-ui #lab-view .lab-task-list label:has(input:checked) {
+  background: var(--indigo-3);
+}
+
+body.studio-ui #logs-view .log-list-panel,
+body.studio-ui #logs-view .log-detail-panel,
+body.studio-ui #rsi-view .rsi-card,
+body.studio-ui #comparison-view .comparison-setup,
+body.studio-ui #comparison-view .comparison-card {
+  border-color: var(--slate-6);
+}
+
+body.studio-ui #logs-view .result-table tbody tr:hover,
+body.studio-ui #logs-view .result-table tbody tr:focus-within {
+  background: var(--slate-2);
+}
+
+body.studio-ui #rsi-view .rsi-main-grid,
+body.studio-ui #rsi-view .rsi-bottom-grid {
+  gap: 16px;
+}
+
+body.studio-ui #manual-view .manual-index,
+body.studio-ui #manual-view .manual-article {
+  border-color: var(--slate-6);
+}
+
+@media (max-width: 760px) {
+  body.studio-ui #lab-view {
+    padding: 12px;
+  }
+
+  body.studio-ui #lab-view .lab-pane:not([hidden]) {
+    padding: 14px;
+    border-radius: var(--radius-group);
+  }
+
+  body.studio-ui #lab-view .lab-heading {
+    align-items: stretch;
+  }
+}
+
+@media (pointer: coarse) {
+  body.studio-ui :is(button, .secondary, .primary-button) {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 760px) {
+  body.studio-ui .rail {
+    display: flex;
+    padding: 8px 6px;
+  }
+
+  body.studio-ui .workspace-nav {
+    margin: 0;
+    gap: 2px;
+    overflow-y: auto;
+  }
+
+  body.studio-ui .workspace-nav button {
+    min-height: 44px;
+    padding: 8px 6px;
+  }
+
+  body.studio-ui main {
+    padding: 12px;
+  }
+
+  body.studio-ui .header {
+    padding-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.studio-ui :is(button, .secondary, .primary-button, input, select, textarea, summary, table tbody tr) {
+    transition: none;
+  }
+}

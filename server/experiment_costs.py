@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from .runlog import run_folder
-from .costing import aggregate_costs, account_billing_scopes
+from .costing import aggregate_costs, account_billing_scopes, known_cost_available
 
 LOCK = RLock()
 
@@ -87,12 +87,15 @@ def attribution(run_id, calls, api_cost, children=()):
     for (phase, provider, model), members in groups.items():
         rows.append({'phase': phase, 'provider': provider, 'model': model, 'calls': len(members),
                      'failed_calls': sum(c.get('status') in ('error', 'cancelled', 'interrupted') for c in members),
-                     'known_inference_s': sum(c.get('inference_s') or 0 for c in members),
-                     'known_input_tokens': sum(c.get('input_tokens') or 0 for c in members),
-                     'known_output_tokens': sum(c.get('output_tokens') or 0 for c in members),
-                     'cost': aggregate_costs([{**accounting.get(c.get('call_id'), c['cost']),
+                     **{f'known_{field}': sum(c[field] for c in members if c.get(field) is not None)
+                        if any(c.get(field) is not None for c in members) else None
+                        for field in ('inference_s', 'input_tokens', 'output_tokens')},
+                     **{f'known_{field}_calls': sum(c.get(field) is not None for c in members)
+                        for field in ('inference_s', 'input_tokens', 'output_tokens')},
+                     'cost': aggregate_costs([{**accounting.get(c.get('call_id'), c['cost'] if isinstance(c.get('cost'), dict) and c['cost'] else
+                          {'status': 'unavailable', 'total_calls': 1, 'missing_calls': 1}),
                           'billing_scope': 'self', 'parent_call_id': None}
-                          for c in members if isinstance(c.get('cost'), dict)])})
+                          for c in members])})
     ledger = expenses(run_id)
     totals = defaultdict(Decimal)
     evidence = defaultdict(Decimal)
@@ -164,5 +167,7 @@ def attribution(run_id, calls, api_cost, children=()):
             'non_model_evidence_totals': {key: float(amount) for key, amount in evidence.items()},
             'non_model_by_category': {k: float(v) for k, v in totals.items()}, 'non_model_amount_usd': extra,
             'known_total_usd': float(Decimal(str(known_api))+Decimal(str(extra))),
+            'known_total_available': known_cost_available(api_cost) or bool(totals),
+            'non_model_amount_available': bool(totals),
             'coverage': 'recorded_items_only',
             'note': '已记录金额包含 API 已知估算与人工登记的非模型成本；未登记的计算、存储、工具及人工开销不视为零。订阅等价参考不计入。批量实验的明细请打开子实验；同一账单勿重复登记。'}

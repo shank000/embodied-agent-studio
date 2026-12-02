@@ -19,6 +19,8 @@ from server.agent import AgentConfig, AgentController, AgentStart
 from server.app import Worker
 from server.video import find_ffmpeg
 
+from tests.worker_health import isolate_worker_health as setUpModule
+
 
 @unittest.skipUnless(os.getenv('EMBODI_TEST_GENESIS') == '1', 'Opt-in native Genesis process acceptance')
 class GenesisIntegrationTests(unittest.IsolatedAsyncioTestCase):
@@ -66,7 +68,7 @@ class GenesisIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 summary = json.loads((saved / 'summary.json').read_text(encoding='utf-8'))
                 self.assertEqual(summary['backend']['engine_id'], 'genesis')
                 self.assertGreater(summary['artifacts']['trajectory_frames'], 20)
-                self.assertEqual(summary['artifacts']['observation_count'], 2)
+                self.assertEqual(summary['artifacts']['observation_count'], 4)
                 events = [json.loads(line) for line in (saved / 'events.jsonl').read_text(encoding='utf-8').splitlines()]
                 verification = next(e['data'] for e in events if e['event'] == 'completion_verification')
                 self.assertTrue(verification['accepted'])

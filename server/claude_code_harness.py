@@ -7,12 +7,13 @@ import os
 from pathlib import Path
 import platform
 import shutil
+import signal
 import subprocess
 import sys
-import tempfile
 
 from .actions import PoseAction
 from .runlog import model_output
+from .runtime_temporary import runtime_temporary_directory, use_temporary_directory
 from .telemetry import track_inference
 
 CLAUDE_CODE_EFFORTS = ('low', 'medium', 'high', 'xhigh', 'max')
@@ -54,6 +55,9 @@ def claude_code_executable():
         if _is_native_executable(candidate):
             return str(candidate)
         raise ValueError('CLAUDE_CLI_PATH 须指向已安装的 Claude Code 原生可执行文件。')
+    from .harness_runtimes import managed_entry
+    if installed := managed_entry('claude_code'):
+        return installed
     package = Path(__file__).resolve().parents[1] / 'node_modules' / '@anthropic-ai' / 'claude-code'
     native = _native_package_binary(package)
     if native:
@@ -166,11 +170,12 @@ async def claude_code_action(config, prompt, cameras, *, response_type=PoseActio
         content += [{'type': 'text', 'text': f'Camera: {camera["name"]}'},
                     {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg', 'data': camera['image_base64']}}]
     request = {'type': 'user', 'message': {'role': 'user', 'content': content}, 'parent_tool_use_id': None}
-    with tempfile.TemporaryDirectory(prefix='robot-claude-') as folder:
+    with runtime_temporary_directory('robot-claude-') as folder:
         # Bare does not load OAuth/keychain credentials. Isolate SDK settings
         # too, so selected endpoints/models are not replaced by user defaults.
         environment = {name: value for name, value in os.environ.items()
                        if not name.upper().startswith(('ANTHROPIC_', 'CLAUDE_')) and name.upper() != 'MAX_THINKING_TOKENS'}
+        use_temporary_directory(environment, folder)
         environment.update(ANTHROPIC_API_KEY=key, ANTHROPIC_BASE_URL=config.base_url.rstrip('/'),
                            CLAUDE_CONFIG_DIR=folder, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC='1',
                            CLAUDE_CODE_MAX_RETRIES='0', MAX_STRUCTURED_OUTPUT_RETRIES='1',
@@ -190,7 +195,8 @@ async def claude_code_action(config, prompt, cameras, *, response_type=PoseActio
         try:
             process = await asyncio.create_subprocess_exec(*arguments, cwd=folder, env=environment,
                 stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0,
+                start_new_session=os.name != 'nt')
         except OSError as exc:
             raise RuntimeError(f'无法启动 Claude Code 原生 CLI：{exc}。请检查安装和 CLAUDE_CLI_PATH。') from exc
         communication = asyncio.create_task(process.communicate((json.dumps(request, ensure_ascii=False) + '\n').encode('utf-8')))
@@ -210,7 +216,13 @@ async def claude_code_action(config, prompt, cameras, *, response_type=PoseActio
             stdout, stderr = await asyncio.wait_for(asyncio.shield(communication), config.timeout_s)
         except (asyncio.CancelledError, TimeoutError) as exc:
             if process.returncode is None:
-                process.kill()
+                if os.name != 'nt':
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except (ProcessLookupError, PermissionError, OSError):
+                        process.kill()
+                else:
+                    process.kill()
             stdout, stderr = await communication
             capture(stdout)
             if isinstance(exc, TimeoutError):

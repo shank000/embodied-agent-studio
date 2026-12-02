@@ -1,12 +1,18 @@
 const $=selector=>document.querySelector(selector);
+const MODEL_THUMBS={
+  panda:'/models/panda-cef539fdba.webp',
+  so101:'/models/so101-60c4f29c70.webp',
+  rm65_gaia:'/models/rm65_gaia-bdaec4eeb5.webp',
+};
 let context,lastRobots='';
 export function updateModelCatalog(models,currentModel){
   const count=$('#model-catalog-count');if(count)count.textContent=`${String(models.length).padStart(2,'0')} MODELS`;
   const root=$('#model-cards');root.replaceChildren();
   for(const item of models){
     const button=document.createElement('button');button.className='model-card';button.dataset.model=item.id;button.setAttribute('aria-pressed',String(item.id===currentModel));button.classList.toggle('selected',item.id===currentModel);
-    if(item.image){const img=document.createElement('img');img.src=item.image;img.alt=item.name;button.append(img);}
-    const label=document.createElement('span'),title=document.createElement('strong'),note=document.createElement('small');title.textContent=item.name;note.textContent=item.arm_dof?`${item.arm_dof} 轴 · ${item.hand_dof} 夹爪/手关节`:'原生环境智能体';label.append(title,note);button.append(label);
+    const image=MODEL_THUMBS[item.id]||item.image;
+    if(image){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=image;img.alt=item.name;button.append(img);}
+    const label=document.createElement('span'),title=document.createElement('strong'),note=document.createElement('small');title.textContent=item.name;note.textContent=item.arm_dof?`${item.arm_dof} 轴 / ${item.hand_dof} 夹爪/手关节`:'原生环境智能体';label.append(title,note);button.append(label);
     if(item.robot_count>1){const count=document.createElement('b');count.className='multiarm-count';count.textContent=`×${item.robot_count}`;button.append(count);}
     button.addEventListener('click',()=>context.operate({action:'load',model:item.id}));root.append(button);
   }
@@ -21,7 +27,7 @@ export function initMultiarm(callbacks){
 export function renderMultiarm(state,{disabled=false}={}){
   const select=$('#active-robot');if(!select)return;const robots=state.robots||[];
   select.parentElement.hidden=robots.length<2;
-  const signature=JSON.stringify(robots.map(robot=>[robot.id,robot.name]));if(signature!==lastRobots){lastRobots=signature;select.replaceChildren(...robots.map(robot=>new Option(`${robot.name} · ${robot.id}`,robot.id)));}
+  const signature=JSON.stringify(robots.map(robot=>[robot.id,robot.name]));if(signature!==lastRobots){lastRobots=signature;select.replaceChildren(...robots.map(robot=>new Option(`${robot.name} / ${robot.id}`,robot.id)));}
   select.value=state.active_robot||'arm1';
   select.disabled=disabled||(!!state.backend?.capabilities&&!state.backend.capabilities.includes('select_robot'))||!!(state.agent?.active||state.policy?.active||state.comparison?.active||state.research?.active||state.experiment?.active||(state.benchmark?.active||state.harnesspai?.active));
 }

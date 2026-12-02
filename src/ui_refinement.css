@@ -1,0 +1,968 @@
+/* TierAct UI Refinement Layer ("现代科研风精修焕新")
+   Elevates figure-ground separation, architectural surface depth, signature
+   midnight-indigo navigation rail, frosted-glass header, pill segmented
+   controls, tactile composer & KPI cards, drawer ergonomics, and inner
+   research views — preserving 100% of business logic and DOM contracts. */
+
+/* ==========================================================================
+   0. Design Tokens & Architectural Light Canvas
+   ========================================================================== */
+body.studio-ui[data-studio-page] {
+  --ta-canvas: #e9eef6;
+  --ta-canvas-wash:
+    radial-gradient(920px 380px at 10% -6%, rgba(62, 99, 221, 0.09), transparent 62%),
+    radial-gradient(760px 340px at 94% -4%, rgba(14, 165, 233, 0.065), transparent 60%),
+    #e9eef6;
+  --ta-surface: #ffffff;
+  --ta-surface-soft: #f5f8fd;
+  --ta-surface-tray: #e6ecf7;
+  --ta-border: rgba(15, 23, 42, 0.095);
+  --ta-border-strong: rgba(15, 23, 42, 0.14);
+  --ta-border-hover: rgba(62, 99, 221, 0.36);
+  --ta-ink: #0f172a;
+  --ta-ink-soft: #475569;
+  --ta-accent: #3e63dd;
+  --ta-accent-strong: #2f51cc;
+  --ta-radius-card: 14px;
+  --ta-radius-control: 9px;
+  --ta-shadow-card: 0 2px 6px rgba(15, 23, 42, 0.045), 0 12px 28px -10px rgba(15, 23, 42, 0.09);
+  --ta-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.07), 0 16px 32px -12px rgba(30, 58, 138, 0.14);
+  --ta-shadow-elevated: 0 22px 48px -12px rgba(15, 23, 42, 0.24), 0 6px 18px rgba(15, 23, 42, 0.1);
+  --ta-shadow-pill: 0 1px 3px rgba(15, 23, 42, 0.12), 0 1px 1px rgba(15, 23, 42, 0.06);
+  background: var(--ta-canvas);
+  color: var(--ta-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.studio-ui[data-studio-page] :is(.app, .shell) {
+  background: var(--ta-canvas);
+}
+
+body.studio-ui[data-studio-page] main {
+  background: var(--ta-canvas-wash);
+  padding: 16px 20px 20px;
+  gap: 14px;
+}
+
+body.studio-ui[data-density="compact"][data-studio-page] main {
+  padding: 12px 14px 14px;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   1. WCAG AA Focus Visibility (Clear 2px Ring Everywhere)
+   ========================================================================== */
+body.studio-ui[data-studio-page] :is(button, a, input, select, textarea, summary, [role="tab"], [tabindex]):focus-visible {
+  outline: 2px solid var(--indigo-9);
+  outline-offset: 2px;
+}
+
+body.studio-ui[data-studio-page] .rail :is(button, a):focus-visible {
+  outline: 2px solid #93b4ff;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   2. Frosted-Glass Top Header & Semantic Status Pills
+   ========================================================================== */
+body.studio-ui[data-studio-page] .header {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px) saturate(160%);
+  border-bottom: 1px solid var(--ta-border);
+  box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08);
+  z-index: 6;
+}
+
+body.studio-ui[data-studio-page] .header .brand-icon {
+  gap: 10px;
+}
+
+body.studio-ui[data-studio-page] .header .brand-icon img {
+  border-radius: 9px;
+  box-shadow: 0 3px 10px rgba(62, 99, 221, 0.22);
+}
+
+body.studio-ui[data-studio-page] .header .brand-icon strong {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+  background: linear-gradient(135deg, #0f172a 0%, #2c49a8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.studio-ui[data-studio-page] .header .page-heading h1 {
+  color: var(--ta-ink);
+  font-weight: 700;
+  letter-spacing: -0.35px;
+}
+
+body.studio-ui[data-studio-page] .header .page-heading :is(.secondary, .studio-density, #reset) {
+  border-radius: 8px;
+  background: var(--ta-surface);
+  border: 1px solid var(--ta-border-strong);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  font-weight: 500;
+}
+
+body.studio-ui[data-studio-page] .header .page-heading :is(.secondary, .studio-density, #reset):hover:not(:disabled) {
+  background: var(--ta-surface-soft);
+  border-color: var(--ta-border-hover);
+  color: var(--ta-accent-strong);
+}
+
+body.studio-ui[data-studio-page] .header-right #connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--ta-surface-soft);
+  border: 1px solid var(--ta-border-strong);
+  color: var(--ta-ink-soft);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+body.studio-ui[data-studio-page] .header-right #connection[data-ready="true"] {
+  background: linear-gradient(180deg, #ecfdf5 0%, #e1faee 100%);
+  border-color: #86efac;
+  color: #065f46;
+  box-shadow: 0 1px 4px rgba(16, 185, 129, 0.14);
+}
+
+body.studio-ui[data-studio-page] .header-right #connection[data-ready="true"] i {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  animation: ta-live-pulse 2.2s ease-out infinite;
+}
+
+body.studio-ui[data-studio-page] .header-right #connection[data-connection="reconnecting"],
+body.studio-ui[data-studio-page] .header-right #connection[data-switching="true"] {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+body.studio-ui[data-studio-page] .header-right #connection[data-connection="offline"] {
+  background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+body.studio-ui[data-studio-page] .workspace-account-link {
+  border-radius: 999px;
+  padding: 6px 14px;
+  border: 1px solid var(--ta-border-strong);
+  background: var(--ta-surface);
+  color: var(--ta-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+body.studio-ui[data-studio-page] .workspace-account-link:hover {
+  background: #eef2ff;
+  border-color: #9bb1f9;
+  color: var(--ta-accent-strong);
+  box-shadow: 0 2px 8px rgba(62, 99, 221, 0.14);
+}
+
+/* ==========================================================================
+   3. Signature Midnight-Indigo Navigation Rail
+   ========================================================================== */
+body.studio-ui[data-studio-page] .rail {
+  background:
+    radial-gradient(240px 220px at 50% -24px, rgba(99, 134, 255, 0.28), transparent 72%),
+    linear-gradient(180deg, #0b1324 0%, #111d36 52%, #162544 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 4px 0 24px -8px rgba(10, 18, 36, 0.36);
+  padding: 18px 10px 14px;
+}
+
+body.studio-ui[data-studio-page] .workspace-nav {
+  gap: 5px;
+}
+
+body.studio-ui[data-studio-page] .workspace-nav button[data-page] {
+  position: relative;
+  border-radius: 10px;
+  color: #b7c6e4;
+  padding: 10px 12px;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+body.studio-ui[data-studio-page] .workspace-nav button[data-page] svg {
+  opacity: 0.85;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+body.studio-ui[data-studio-page] .workspace-nav button[data-page]:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+body.studio-ui[data-studio-page] .workspace-nav button[data-page]:hover:not(:disabled) svg {
+  opacity: 1;
+}
+
+body.studio-ui[data-studio-page] .workspace-nav button[data-page].selected,
+body.studio-ui[data-studio-page] .workspace-nav button[data-page].selected:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4f73f6 0%, #3757d4 100%);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 16px -4px rgba(55, 87, 212, 0.56);
+}
+
+body.studio-ui[data-studio-page] .workspace-nav button[data-page].selected::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 9px;
+  bottom: 9px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #8cb4ff;
+  box-shadow: 0 0 10px rgba(140, 180, 255, 0.85);
+}
+
+body.studio-ui[data-studio-page] .workspace-nav button[data-page].selected svg {
+  opacity: 1;
+}
+
+body.studio-ui[data-studio-page] .workspace-nav button[data-page="manual"] {
+  margin-top: 14px;
+  border-top: 0;
+  border-radius: 10px;
+  padding-top: 10px;
+  box-shadow: 0 -8px 0 -7px rgba(255, 255, 255, 0.14);
+}
+
+body.studio-ui[data-studio-page] .reference-version {
+  margin-top: auto;
+  margin-left: 8px;
+  padding: 4px 10px;
+  width: fit-content;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #9db0d4;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* ==========================================================================
+   4. Workbench Hero Context Bar, Viewport Frame & Right Control Panel
+   ========================================================================== */
+body.studio-ui[data-studio-page="workspace"] .tieract-context.panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+body.studio-ui[data-studio-page="workspace"] .tieract-context-line {
+  background: var(--ta-surface);
+  border: 1px solid var(--ta-border);
+  border-left: 3.5px solid var(--ta-accent);
+  border-radius: var(--ta-radius-card);
+  padding: 10px 16px;
+  box-shadow: var(--ta-shadow-card);
+}
+
+body.studio-ui[data-studio-page="workspace"] .tieract-context-summary > div {
+  border-right-color: rgba(15, 23, 42, 0.08);
+}
+
+body.studio-ui[data-studio-page="workspace"] .tieract-context-summary dt {
+  color: #64748b;
+  font-weight: 500;
+}
+
+body.studio-ui[data-studio-page="workspace"] .tieract-context-summary dd {
+  color: var(--ta-ink);
+  font-weight: 650;
+}
+
+body.studio-ui[data-studio-page="workspace"] #studio-resources {
+  background: linear-gradient(180deg, #eff3ff 0%, #e1e9ff 100%);
+  border: 1px solid #a6baf8;
+  border-radius: var(--ta-radius-control);
+  color: #2944b5;
+  font-weight: 600;
+  padding: 7px 14px;
+  box-shadow: 0 1px 3px rgba(62, 99, 221, 0.14);
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+}
+
+body.studio-ui[data-studio-page="workspace"] #studio-resources:hover:not(:disabled) {
+  background: linear-gradient(180deg, #e5ecff 0%, #d5e0ff 100%);
+  border-color: #7c99f5;
+  box-shadow: 0 3px 10px rgba(62, 99, 221, 0.2);
+}
+
+/* Primary elevated surfaces across Studio */
+body.studio-ui[data-studio-page] .panel,
+body.studio-ui[data-studio-page="workspace"] .scene-column,
+body.studio-ui[data-studio-page="workspace"] .workspace > .agent,
+body.studio-ui[data-studio-page="workspace"] .studio-dock {
+  background: var(--ta-surface);
+  border: 1px solid var(--ta-border);
+  border-radius: var(--ta-radius-card);
+  box-shadow: var(--ta-shadow-card);
+}
+
+body.studio-ui[data-studio-page="workspace"] .scene-column > .panel {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Simulation Viewport Header, Segmented View Switch & Playback Bar */
+body.studio-ui[data-studio-page="workspace"] .viewport-header {
+  background: linear-gradient(180deg, #fcfdff 0%, #f4f7fc 100%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.075);
+  border-radius: var(--ta-radius-card) var(--ta-radius-card) 0 0;
+  padding: 8px 14px;
+  min-height: 46px;
+}
+
+body.studio-ui[data-studio-page="workspace"] .tieract-viewer-title,
+body.studio-ui[data-studio-page="workspace"] .agent-heading h2 {
+  color: var(--ta-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+body.studio-ui[data-studio-page="workspace"] .viewport-header .view-switch {
+  background: var(--ta-surface-tray);
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  gap: 3px;
+}
+
+body.studio-ui[data-studio-page="workspace"] .view-switch button {
+  border-radius: 6px;
+  color: var(--ta-ink-soft);
+  font-weight: 500;
+  padding: 4px 10px;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+body.studio-ui[data-studio-page="workspace"] .view-switch button.selected,
+body.studio-ui[data-studio-page="workspace"] .view-switch button.selected:hover:not(:disabled) {
+  background: var(--ta-surface);
+  color: var(--ta-accent-strong);
+  border-color: transparent;
+  font-weight: 650;
+  box-shadow: var(--ta-shadow-pill);
+}
+
+body.studio-ui[data-studio-page="workspace"] .scene-column #viewport {
+  background: linear-gradient(180deg, #e7ecf5 0%, #eff3f9 100%) !important;
+  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+body.studio-ui[data-studio-page="workspace"] .playback {
+  background: linear-gradient(180deg, #fafcfe 0%, #f3f6fc 100%);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 8px 14px;
+}
+
+body.studio-ui[data-studio-page="workspace"] #sim-time {
+  background: #e9effa;
+  color: #1e3a8a;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* Three-Camera Strip with Dark Frosted-Glass Badges */
+body.studio-ui[data-studio-page="workspace"] #camera-panel {
+  padding: 10px 14px 14px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+body.studio-ui[data-studio-page="workspace"] .camera-grid figure > div {
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.11);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+body.studio-ui[data-studio-page="workspace"] .camera-grid figure > div:hover {
+  border-color: rgba(62, 99, 221, 0.45);
+  box-shadow: 0 6px 16px -4px rgba(62, 99, 221, 0.18);
+}
+
+body.studio-ui[data-studio-page="workspace"] .camera-grid figcaption {
+  top: 7px;
+  left: 7px;
+  border-radius: 6px;
+  padding: 2px 8px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  backdrop-filter: blur(6px);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Right Control & Strategy Card */
+body.studio-ui[data-studio-page="workspace"] .workspace > .agent {
+  padding: 16px;
+  border-top: 2.5px solid var(--ta-accent);
+}
+
+body.studio-ui[data-studio-page="workspace"] .agent-heading {
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+body.studio-ui[data-studio-page="workspace"] .control-tabs {
+  padding: 4px;
+  margin: 10px 0 16px;
+  background: var(--ta-surface-tray);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 10px;
+  gap: 4px;
+}
+
+body.studio-ui[data-studio-page="workspace"] .control-tabs button {
+  border-radius: 7px;
+  color: var(--ta-ink-soft);
+  font-weight: 550;
+  min-height: 33px;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+body.studio-ui[data-studio-page="workspace"] .control-tabs :is(#joints-tab, #agent-tab, #policy-tab).selected:not(:disabled) {
+  background: var(--ta-surface);
+  color: var(--ta-accent-strong);
+  font-weight: 650;
+  box-shadow: var(--ta-shadow-pill);
+}
+
+body.studio-ui[data-studio-page="workspace"] .tieract-config-value {
+  background: var(--ta-surface-soft);
+  border: 1px solid #d4dfef;
+  border-radius: var(--ta-radius-control);
+  padding: 7px 11px;
+  color: var(--ta-ink);
+  font-weight: 550;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+body.studio-ui[data-studio-page="workspace"] .tieract-config-value:hover:not(:disabled) {
+  background: var(--ta-surface);
+  border-color: #7c99f5;
+  color: var(--ta-accent-strong);
+  box-shadow: 0 2px 8px rgba(62, 99, 221, 0.12);
+}
+
+body.studio-ui[data-studio-page="workspace"] .agent-run-status {
+  background: linear-gradient(180deg, #f6f9ff 0%, #eff4fe 100%);
+  border: 1px solid #d5e2fa;
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+
+body.studio-ui[data-studio-page="workspace"] .agent-run-status[data-active="true"] {
+  background: linear-gradient(180deg, #ecfdf5 0%, #e1faee 100%);
+  border-color: #86efac;
+}
+
+body.studio-ui[data-studio-page="workspace"] #command {
+  background: #f9fbff;
+  border: 1.5px solid #cbd7ec;
+  border-radius: 11px;
+  padding: 12px 14px;
+  color: var(--ta-ink);
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+body.studio-ui[data-studio-page="workspace"] #command:focus {
+  background: var(--ta-surface);
+  border-color: var(--ta-accent);
+  box-shadow: 0 0 0 3.5px rgba(62, 99, 221, 0.16);
+  outline: none;
+}
+
+/* Bottom Inspection Dock */
+body.studio-ui[data-studio-page="workspace"] .studio-dock-heading {
+  background: linear-gradient(180deg, #fcfdff 0%, #f4f7fc 100%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: var(--ta-radius-card) var(--ta-radius-card) 0 0;
+  padding: 7px 14px;
+}
+
+body.studio-ui[data-studio-page="workspace"] .studio-dock-tabs {
+  gap: 6px;
+}
+
+body.studio-ui[data-studio-page="workspace"] .studio-dock-tabs button {
+  border-radius: 7px;
+  padding: 6px 12px;
+  color: var(--ta-ink-soft);
+  font-weight: 550;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+body.studio-ui[data-studio-page="workspace"] .studio-dock-tabs button:hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.05);
+  color: var(--ta-ink);
+}
+
+body.studio-ui[data-studio-page="workspace"] .studio-dock-tabs button[aria-selected="true"] {
+  background: #e6ecff;
+  color: var(--ta-accent-strong);
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1px #c2d1fb;
+}
+
+/* ==========================================================================
+   5. Unified Tactile Buttons & Form Controls
+   ========================================================================== */
+body.studio-ui[data-studio-page] :is(.primary-button, #send):not(:disabled) {
+  background: linear-gradient(180deg, #4f73f6 0%, #3757d4 100%);
+  border: 1px solid #304ec6;
+  border-radius: var(--ta-radius-control);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px 10px rgba(55, 87, 212, 0.34);
+  transition: background-color 140ms ease, box-shadow 140ms ease, transform 110ms ease;
+}
+
+body.studio-ui[data-studio-page] :is(.primary-button, #send):hover:not(:disabled) {
+  background: linear-gradient(180deg, #4266ec 0%, #2d4cc7 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 5px 14px rgba(45, 76, 199, 0.4);
+  transform: translateY(-0.5px);
+}
+
+body.studio-ui[data-studio-page] :is(.primary-button, #send):active:not(:disabled) {
+  transform: translateY(0.5px);
+  box-shadow: 0 2px 5px rgba(45, 76, 199, 0.28);
+}
+
+body.studio-ui[data-studio-page] .secondary {
+  border-color: var(--ta-border-strong);
+  border-radius: 8px;
+  background: var(--ta-surface);
+  color: var(--ta-ink);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+body.studio-ui[data-studio-page] .secondary:hover:not(:disabled) {
+  background: var(--ta-surface-soft);
+  border-color: var(--ta-border-hover);
+  color: var(--ta-accent-strong);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+body.studio-ui[data-studio-page] button:disabled {
+  opacity: 0.54;
+  cursor: not-allowed;
+}
+
+body.studio-ui[data-studio-page] button[aria-busy="true"]:disabled {
+  cursor: wait;
+}
+
+/* ==========================================================================
+   6. Fix Amber-Text Bug on Simulator Card (studio.css:66)
+   ========================================================================== */
+body.studio-ui[data-studio-page] :is(
+  .simulator-details > summary,
+  .simulator-current,
+  .simulator-catalog-item p,
+  .simulator-message:not(.error)
+) {
+  color: var(--slate-11);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+body.studio-ui[data-studio-page] .simulator-current strong {
+  color: var(--ta-ink);
+  font-weight: 650;
+}
+
+body.studio-ui[data-studio-page] .simulator-lock {
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+
+body.studio-ui[data-studio-page] .simulator-message.error {
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+
+/* Model cards & skills rows */
+body.studio-ui[data-studio-page] .model-card {
+  border: 1px solid var(--ta-border);
+  border-radius: 11px;
+  background: var(--ta-surface);
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+body.studio-ui[data-studio-page] .model-card:hover:not(:disabled) {
+  background: var(--ta-surface);
+  border-color: var(--ta-border-hover);
+  box-shadow: var(--ta-shadow-hover);
+  transform: translateY(-1px);
+}
+
+body.studio-ui[data-studio-page] .model-card.selected {
+  border-color: var(--ta-accent);
+  box-shadow: 0 0 0 2px rgba(62, 99, 221, 0.2), var(--ta-shadow-card);
+}
+
+/* Skills view inside Studio harmonized with portal cards */
+body.studio-ui[data-studio-page] #skills-view .skills-list {
+  gap: 14px 16px;
+  margin-top: 10px;
+}
+
+body.studio-ui[data-studio-page] #skills-view .skill-row {
+  background: var(--ta-surface);
+  border: 1px solid var(--ta-border);
+  border-radius: var(--ta-radius-card);
+  padding: 4px 18px;
+  box-shadow: var(--ta-shadow-card);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+body.studio-ui[data-studio-page] #skills-view .skill-row:hover {
+  border-color: var(--ta-border-hover);
+  box-shadow: var(--ta-shadow-hover);
+  transform: translateY(-2px);
+}
+
+body.studio-ui[data-studio-page] #skills-view .skills-standalone-note,
+body.studio-ui[data-studio-page] .empty-state,
+body.studio-ui[data-studio-page] .studio-empty {
+  padding: 28px 22px;
+  border: 1.5px dashed #c4d2eb;
+  border-radius: var(--ta-radius-card);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ta-ink-soft);
+  text-align: center;
+}
+
+body.studio-ui[data-studio-page] #skills-view .skills-standalone-note strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ta-ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+body.studio-ui[data-studio-page] #skills-view .skills-standalone-note p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ta-ink-soft);
+}
+
+/* ==========================================================================
+   7. Live Status Pulse, Dialogs, Drawer Backdrop & Skeleton Loaders
+   ========================================================================== */
+@keyframes ta-live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.42); }
+  65% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+}
+
+body.studio-ui[data-studio-page] .playback #status-dot.running,
+body.studio-ui[data-studio-page] .agent-run-status[data-active="true"] .live-dot {
+  background: #10b981;
+  animation: ta-live-pulse 2.2s ease-out infinite;
+}
+
+body.studio-ui[data-studio-page] dialog {
+  border: 1px solid var(--ta-border);
+  border-radius: 16px;
+  box-shadow: var(--ta-shadow-elevated);
+}
+
+body.studio-ui[data-studio-page] dialog::backdrop {
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+#studio-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  background: rgba(15, 23, 42, 0.38);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+body.studio-ui.studio-resources-open #studio-drawer-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.studio-ui[data-studio-page] .studio-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ta-border);
+}
+
+body.studio-ui[data-studio-page] #studio-library-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--ta-border-strong);
+  border-radius: 7px;
+  background: var(--ta-surface);
+  color: var(--ta-ink-soft);
+  cursor: pointer;
+}
+
+body.studio-ui[data-studio-page] #studio-library-close:hover {
+  background: #eef2ff;
+  border-color: #a6baf8;
+  color: var(--ta-accent-strong);
+}
+
+body.studio-ui.studio-resources-open .workspace > .library {
+  box-shadow: var(--ta-shadow-elevated);
+  border-color: var(--ta-border-hover);
+  border-radius: 0 16px 16px 0;
+}
+
+@keyframes ta-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.ta-skeleton-shell {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  background: var(--ta-surface, #ffffff);
+  border: 1px solid var(--ta-border, rgba(15, 23, 42, 0.095));
+  border-radius: 14px;
+  box-shadow: var(--ta-shadow-card, 0 8px 24px -8px rgba(15, 23, 42, 0.08));
+}
+
+.ta-skeleton-label {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ta-ink-soft, #475569);
+  font-weight: 500;
+}
+
+.ta-skeleton-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ta-skeleton-bar,
+.ta-skeleton-card {
+  border-radius: 10px;
+  background: linear-gradient(90deg, #e8eef8 25%, #f6f9fe 50%, #e8eef8 75%);
+  background-size: 200% 100%;
+  animation: ta-shimmer 1.4s ease-in-out infinite;
+}
+
+.ta-skeleton-bar {
+  height: 16px;
+  width: 42%;
+}
+
+.ta-skeleton-card {
+  height: 92px;
+}
+
+/* ==========================================================================
+   8. Inner Research Views (Lab, Robot Harness, Model API, Results, Stepper)
+   ========================================================================== */
+body.studio-ui[data-studio-page] #lab-view .lab-tabs,
+body.studio-ui[data-studio-page] #logs-view .results-tabs {
+  background: var(--ta-surface-tray);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 11px;
+  padding: 4px;
+  gap: 4px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  width: fit-content;
+}
+
+body.studio-ui[data-studio-page] #lab-view .lab-tabs button,
+body.studio-ui[data-studio-page] #logs-view .results-tabs button,
+body.studio-ui[data-studio-page] #logs-view .results-secondary-switch button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: var(--ta-ink-soft);
+  font-weight: 550;
+  padding: 7px 14px;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+body.studio-ui[data-studio-page] #lab-view .lab-tabs button[aria-selected="true"],
+body.studio-ui[data-studio-page] #logs-view .results-tabs button[aria-selected="true"],
+body.studio-ui[data-studio-page] #logs-view .results-secondary-switch button[aria-pressed="true"] {
+  background: var(--ta-surface);
+  color: var(--ta-accent-strong);
+  font-weight: 650;
+  box-shadow: var(--ta-shadow-pill);
+}
+
+body.studio-ui[data-studio-page] #model-api-view .panel,
+body.studio-ui[data-studio-page] #lab-view .lab-plan-library,
+body.studio-ui[data-studio-page] #lab-view .lab-plan-builder,
+body.studio-ui[data-studio-page] #lab-view .lab-job-row,
+body.studio-ui[data-studio-page] #lab-view .lab-method-card,
+body.studio-ui[data-studio-page] #robot-harness-workflow .rh-assembly,
+body.studio-ui[data-studio-page] #robot-harness-workflow .rh-library-card,
+body.studio-ui[data-studio-page] .result-table-wrap {
+  background: var(--ta-surface);
+  border: 1px solid var(--ta-border);
+  border-radius: var(--ta-radius-card);
+  box-shadow: var(--ta-shadow-card);
+}
+
+body.studio-ui[data-studio-page] #robot-harness-workflow .rh-builder-header {
+  background: linear-gradient(180deg, #fcfdff 0%, #f4f7fc 100%);
+  border: 1px solid var(--ta-border);
+  border-radius: var(--ta-radius-card) var(--ta-radius-card) 0 0;
+}
+
+body.studio-ui[data-studio-page] #robot-harness-workflow .rh-assembly {
+  border-radius: 0 0 var(--ta-radius-card) var(--ta-radius-card);
+}
+
+body.studio-ui[data-studio-page] #robot-harness-workflow :is(.rh-button, .rh-icon-button):disabled {
+  cursor: not-allowed;
+}
+
+body.studio-ui[data-studio-page] #lab-view .lab-summary-grid > div,
+body.studio-ui[data-studio-page] #lab-view .lab-usage-kpis > div {
+  background: var(--ta-surface);
+  border: 1px solid var(--ta-border);
+  border-top: 2.5px solid var(--ta-accent);
+  border-radius: 12px;
+  box-shadow: var(--ta-shadow-card);
+  padding: 14px 16px;
+}
+
+body.studio-ui[data-studio-page] #lab-view .lab-job-row,
+body.studio-ui[data-studio-page] #lab-view .lab-method-card {
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+body.studio-ui[data-studio-page] #lab-view .lab-job-row:hover,
+body.studio-ui[data-studio-page] #lab-view .lab-method-card:hover {
+  border-color: var(--ta-border-hover);
+  box-shadow: var(--ta-shadow-hover);
+  transform: translateY(-1px);
+}
+
+body.studio-ui[data-studio-page] .result-table-wrap {
+  overflow-x: auto;
+}
+
+body.studio-ui[data-studio-page] table th {
+  background: #f1f5fc;
+  color: #334155;
+  font-weight: 650;
+  border-bottom: 1px solid var(--ta-border);
+}
+
+body.studio-ui[data-studio-page] .result-table tbody tr,
+body.studio-ui[data-studio-page] #model-api-view tbody tr {
+  transition: background-color 120ms ease;
+}
+
+body.studio-ui[data-studio-page] .result-table tbody tr:hover,
+body.studio-ui[data-studio-page] #model-api-view tbody tr:hover {
+  background: #f4f7ff;
+}
+
+body.studio-ui[data-studio-page] .page-stepper {
+  background: var(--ta-surface-tray);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 12px;
+  padding: 4px;
+}
+
+body.studio-ui[data-studio-page] .page-stepper button {
+  border-radius: 8px;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+body.studio-ui[data-studio-page] .page-stepper button[aria-current="step"] {
+  background: var(--ta-surface);
+  color: var(--ta-accent-strong);
+  font-weight: 650;
+  box-shadow: var(--ta-shadow-pill);
+}
+
+body.studio-ui[data-studio-page] .page-stepper button:hover:not([aria-current="step"]) {
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--ta-ink);
+}
+
+body.studio-ui[data-studio-page] #model-api-view .button.primary {
+  background: linear-gradient(180deg, #4f73f6 0%, #3757d4 100%);
+  border-color: #304ec6;
+  border-radius: var(--ta-radius-control);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px 10px rgba(55, 87, 212, 0.32);
+}
+
+/* ==========================================================================
+   9. Responsive Header & Reduced Motion Accessibility
+   ========================================================================== */
+@media (max-width: 680px) {
+  body.studio-ui[data-studio-page] .header {
+    height: auto;
+    min-height: 76px;
+  }
+  .ta-skeleton-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.studio-ui[data-studio-page] *,
+  body.studio-ui[data-studio-page] *::before,
+  body.studio-ui[data-studio-page] *::after,
+  .ta-skeleton-bar,
+  .ta-skeleton-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}

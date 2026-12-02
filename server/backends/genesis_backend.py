@@ -14,6 +14,7 @@ import json
 import math
 import os
 from pathlib import Path
+import platform
 import re
 import shutil
 import tempfile
@@ -37,6 +38,25 @@ TASKS = {
 HOME = np.array([0., -.4, 0., -2.1, 0., 1.7, .7854, 255.])
 JOINTS = [f'joint{i}' for i in range(1, 8)] + ['finger_joint1']
 STATE_FIELDS = ('qpos', 'dofs_vel', 'dofs_acc', 'links_pos', 'links_quat', 'friction_ratio')
+
+
+def initialize_genesis_cpu(seed):
+    # Some ARM hosts expose the architecture but no processor brand. Genesis
+    # requires a nonempty display name; its device and memory detection stay native.
+    import cpuinfo
+    original = cpuinfo.get_cpu_info
+
+    def named_cpu_info():
+        info = original()
+        if not any(info.get(key) for key in ('brand_raw', 'hardware_raw', 'vendor_id_raw')):
+            info = {**info, 'hardware_raw': f'{platform.machine()} CPU (model name unavailable)'}
+        return info
+
+    cpuinfo.get_cpu_info = named_cpu_info
+    try:
+        gs.init(backend=gs.cpu, logging_level='warning', seed=seed)
+    finally:
+        cpuinfo.get_cpu_info = original
 
 
 def array(value):
@@ -142,7 +162,7 @@ class GenesisTaskEvaluator:
 class GenesisSimulation:
     def __init__(self, model_id='panda', render=True, scene_id='tabletop', seed=42, task_id=None):
         self._validate(model_id, scene_id, task_id or 'lift_red')
-        gs.init(backend=gs.cpu, logging_level='warning', seed=seed)
+        initialize_genesis_cpu(seed)
         self.model_id, self.scene_id, self.seed, self.task_id = model_id, scene_id, seed, task_id or 'lift_red'
         self.backend = {**backend_identity('genesis', gs.__version__),
                         'runtime_packages': {name: version(name) for name in ('torch', 'quadrants', 'numpy', 'scipy', 'pillow')}}
@@ -457,6 +477,22 @@ class GenesisSimulation:
         self.azimuth = {'perspective': -48, 'top': -90, 'front': -90, 'wrist': 0}[view]
         self.elevation = {'perspective': 26, 'top': 89, 'front': 8, 'wrist': 0}[view]
 
+    @property
+    def video_camera_names(self):
+        return tuple(name for name in ('front', 'side', 'wrist') if name in self.cameras)
+
+    def render_video_views(self):
+        views = {}
+        for name in self.video_camera_names:
+            try:
+                if name == 'wrist':
+                    self._wrist()
+                rgb, *_ = self.cameras[name].render()
+                views[name] = rgb
+            except Exception as exc:
+                views[name] = exc
+        return views
+
     def render_rgb(self):
         if not self.cameras: raise ValueError('Genesis 渲染器未开启。')
         if self.view == 'wrist': self._wrist(); cam = self.cameras['wrist']
@@ -506,7 +542,7 @@ class GenesisSimulation:
         elif action == 'home': self.start_motion([{'name': '回到初始关节姿态', 'ctrl': HOME.copy(), 'duration': 2.5}], '机械臂归位')
         elif action == 'stop': self.cancel_motion(); self.paused = True; self.run_deadline = None; self.stop_on_success = False
         elif action == 'run_limits':
-            self.evaluator = GenesisTaskEvaluator(self); self.run_deadline = self.time+payload['duration_s']; self.stop_on_success = payload['evaluator_stop']
+            self.run_deadline = self.time+payload['duration_s']; self.stop_on_success = payload['evaluator_stop']
         elif action == 'select_robot':
             if payload['robot_id'] != 'arm1': raise ValueError('Genesis 当前仅支持 arm1。')
             return {'active_robot': 'arm1', 'generation': self.generation}

@@ -1,0 +1,63 @@
+body.studio-ui #lab-view .monitor-acceptance-detail {
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--progress-line,#dce4f4);
+  border-radius: 12px;
+  background: #fbfcff;
+}
+
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 10px;
+}
+
+body.studio-ui #lab-view .monitor-acceptance-detail h4 { margin: 0; color: #223455; font-size: 16px; }
+body.studio-ui #lab-view .monitor-acceptance-detail p { margin: 0; }
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-status { margin-top: 4px; }
+body.studio-ui #lab-view .monitor-acceptance-detail :is(.acceptance-status,.acceptance-empty) { color: var(--slate-11,#566683); font-size: 12px; }
+
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-choice {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--slate-11,#566683);
+  font-size: 12px;
+}
+
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-choice select { min-width: 0; max-width: min(240px,56vw); padding: 5px 8px; font-size: 13px; }
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-choice span { white-space: nowrap; }
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-empty { min-height: 25px; padding: 4px 0; }
+
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-readout {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 9px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: #eef3fb;
+  color: #354868;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-readout strong { color: #20345e; font-size: 14px; }
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-readout[data-judgment=pass] strong { color: #176d47; }
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-readout[data-judgment=miss] strong { color: #98520c; }
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-records { margin: 9px 0 0; }
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-records summary { cursor: pointer; color: #34559d; font-size: 12px; }
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-records table { margin-top: 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+body.studio-ui #lab-view .monitor-acceptance-detail .acceptance-records :is(th,td) { padding: 6px; }
+body.studio-ui #lab-view .monitor-acceptance-detail [hidden] { display: none; }
+
+@media (max-width: 540px) {
+  body.studio-ui #lab-view .monitor-acceptance-detail { padding: 12px; }
+}

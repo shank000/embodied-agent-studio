@@ -1,0 +1,722 @@
+/* Robotics Physics, Reliability, Leaderboard, Pareto & Failure-Taxonomy Visuals
+   Strict zero-overlap layout: external legends, generous SVG coordinate padding,
+   tabular numerals, min-width: 0 everywhere, and >=12px readable Chinese typography. */
+
+.result-robotics-panel {
+  margin: 16px 0;
+  padding: 16px 18px;
+  border: 1px solid #dbe4f3;
+  border-radius: 12px;
+  background: #f9fbff;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.robotics-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.robotics-panel-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #162440;
+}
+
+.robotics-diagnosis {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #526481;
+  overflow-wrap: anywhere;
+}
+
+.robotics-failure-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  flex: none;
+  background: #edf1f7;
+  color: #475569;
+  border: 1px solid #d7e0ee;
+}
+
+.robotics-failure-pill[data-tone="success"] {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #a7f3d0;
+}
+
+.robotics-failure-pill[data-tone="warn"] {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.robotics-failure-pill[data-tone="danger"] {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.robotics-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+  gap: 10px;
+  margin: 0;
+  min-width: 0;
+}
+
+.robotics-kpi-card {
+  min-width: 0;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #dfe7f4;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.robotics-kpi-card dt {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 550;
+  color: #5d6f8c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.robotics-kpi-card dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.robotics-kpi-card small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+/* Latency breakdown bar — zero text inside segments */
+.robotics-breakdown {
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #dfe7f4;
+  border-radius: 10px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.robotics-breakdown-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #526481;
+}
+
+.robotics-breakdown-head strong {
+  font-size: 13px;
+  color: #162440;
+}
+
+.robotics-bar-track {
+  display: flex;
+  width: 100%;
+  height: 11px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e9eef7;
+}
+
+.robotics-bar-seg {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  transition: width 220ms ease;
+}
+
+.seg-inf { background: #3e63dd; }
+.seg-exec { background: #0ea5e9; }
+
+.robotics-bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.robotics-bar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.robotics-bar-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex: none;
+}
+
+/* Trajectory SVG chart cards */
+.robotics-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.robotics-chart-card {
+  min-width: 0;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #dfe7f4;
+  border-radius: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.robotics-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.robotics-chart-head strong {
+  font-size: 13px;
+  font-weight: 650;
+  color: #162440;
+}
+
+.robotics-chart-head > span {
+  font-size: 12px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.robotics-channel-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: #eaeff8;
+  border-radius: 7px;
+}
+
+.robotics-channel-switch button {
+  border: 0;
+  background: transparent;
+  border-radius: 5px;
+  padding: 3px 8px;
+  min-height: 26px;
+  font-size: 12px;
+  color: #475569;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.robotics-channel-switch button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #2f51cc;
+  font-weight: 650;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.robotics-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke: none;
+  stroke-width: 0;
+  fill: none;
+}
+
+.robotics-svg text {
+  stroke: none;
+  stroke-width: 0;
+}
+
+.robotics-grid-line {
+  stroke: #e2e8f2;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.robotics-axis-label {
+  fill: #64748b;
+  stroke: none;
+  stroke-width: 0;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+.robotics-chart-empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+  border: 1px dashed #d4dfef;
+  border-radius: 8px;
+  background: #f8fafd;
+}
+
+/* ==========================================================================
+   Batch Compare Upgrades: Leaderboard Cards, Pareto Scatter, Physics & Failures
+   ========================================================================== */
+.eval-compare-leaderboard-host:not(:empty) {
+  margin-bottom: 16px;
+}
+
+.eval-compare-leaderboard {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #dbe4f3;
+  border-radius: 12px;
+  background: #f8faff;
+  min-width: 0;
+}
+
+.eval-compare-leaderboard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.eval-compare-leaderboard-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #162440;
+}
+
+.eval-compare-export-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.eval-compare-export-bar button {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+  border: 1px solid #cbd7ec;
+  background: #ffffff;
+  color: #24385c;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.eval-compare-export-bar button:hover:not(:disabled) {
+  border-color: #6382f6;
+  color: #2b4acb;
+  background: #eef3ff;
+}
+
+.eval-compare-export-status {
+  font-size: 12px;
+  color: #065f46;
+  font-weight: 550;
+}
+
+.eval-compare-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.eval-compare-method-card {
+  min-width: 0;
+  padding: 15px 15px 14px;
+  background: #ffffff;
+  border: 1px solid #dfe7f4;
+  border-radius: 11px;
+  overflow: hidden;
+  box-shadow: inset 0 3px 0 0 var(--paper-series, #3e63dd), 0 2px 6px rgba(15, 23, 42, 0.04);
+  display: grid;
+  gap: 10px;
+}
+
+.eval-compare-method-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.eval-compare-method-card-head strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.eval-compare-rank-badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  background: #eef2ff;
+  color: #2f51cc;
+  white-space: nowrap;
+}
+
+.eval-compare-rank-badge[data-best="true"] {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.eval-compare-sr-hero {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.eval-compare-sr-hero strong {
+  font-size: 24px;
+  font-weight: 750;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.eval-compare-sr-hero span {
+  font-size: 12px;
+  color: #526481;
+  white-space: nowrap;
+}
+
+.eval-compare-sr-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #e9eef7;
+  overflow: hidden;
+}
+
+.eval-compare-sr-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--paper-series, #3e63dd);
+}
+
+.eval-compare-method-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid #edf1f8;
+}
+
+.eval-compare-method-stats > div {
+  min-width: 0;
+}
+
+.eval-compare-method-stats dt {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.eval-compare-method-stats dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: #162440;
+  overflow-wrap: anywhere;
+}
+
+/* Pareto Frontier Scatter Card */
+.eval-pareto-wrap {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.eval-pareto-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.eval-pareto-axis-switch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  background: #e7edf7;
+  border-radius: 9px;
+}
+
+.eval-pareto-axis-switch button {
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  padding: 5px 11px;
+  min-height: 30px;
+  font-size: 12px;
+  color: #475569;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.eval-pareto-axis-switch button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #2f51cc;
+  font-weight: 650;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.eval-pareto-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 1fr);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+.eval-pareto-stage {
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #dfe7f4;
+  border-radius: 11px;
+  min-width: 0;
+}
+
+.eval-pareto-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.eval-pareto-legend li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 9px 11px;
+  background: #f8faff;
+  border: 1px solid #e2e9f5;
+  border-radius: 9px;
+}
+
+.eval-pareto-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+}
+
+.eval-pareto-legend strong {
+  display: block;
+  font-size: 13px;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.eval-pareto-legend small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #526481;
+  line-height: 1.45;
+}
+
+.eval-pareto-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Failure Taxonomy Stacked Bars */
+.eval-failure-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.eval-failure-method {
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid #dfe7f4;
+  border-radius: 11px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.eval-failure-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.eval-failure-head strong {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.eval-failure-head span {
+  font-size: 12px;
+  color: #526481;
+}
+
+.eval-failure-bar {
+  display: flex;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e9eef7;
+}
+
+.eval-failure-seg {
+  display: block;
+  height: 100%;
+  min-width: 0;
+}
+
+.eval-failure-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.eval-failure-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f5f7fc;
+  border: 1px solid #e1e8f5;
+  font-size: 12px;
+  color: #24385c;
+  white-space: nowrap;
+}
+
+.eval-failure-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+
+/* Batch List inline SR bar */
+.eval-batch-sr-cell {
+  display: grid;
+  gap: 4px;
+  min-width: 112px;
+}
+
+.eval-batch-sr-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.eval-batch-sr-top strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.eval-batch-sr-top small,
+.eval-batch-meta-sub {
+  font-size: 12px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.eval-batch-sr-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #e7edf7;
+  overflow: hidden;
+}
+
+.eval-batch-sr-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3e63dd 0%, #10b981 100%);
+}
+
+#results-legacy-analysis .result-charts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1080px) {
+  .eval-pareto-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .robotics-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,12 @@
+# Isolated LeRobot 0.7 runtime for WALL-OSS-0.5 and LingBot-VLA 2.0.
+torch==2.10.0
+torchvision==0.25.0
+lerobot[wall_oss_05,lingbot_vla_v2]==0.7.0
+transformers>=5.22,<5.23
+datasets>=4.8,<6
+av>=15,<16
+pandas>=2,<3
+pyarrow>=21,<30
+safetensors>=0.8
+fastapi==0.141.1
+uvicorn==0.53.0

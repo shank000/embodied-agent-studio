@@ -116,7 +116,7 @@ class ClaudeCodeHarnessTests(unittest.TestCase):
         return [record['data'] for record in map(json.loads, self.log.path.read_text(encoding='utf-8').splitlines())
                 if record['event'] == event]
 
-    def test_three_images_config_isolation_structured_action_usage_and_public_reasoning(self):
+    def test_three_images_config_isolation_structured_action_usage_without_private_reasoning(self):
         action, usage = asyncio.run(self.call())
         self.assertEqual(action.model_dump(), ACTION)
         self.assertEqual(usage, {**USAGE, 'reasoning_tokens': 2, 'total_tokens': 23})
@@ -147,12 +147,13 @@ class ClaudeCodeHarnessTests(unittest.TestCase):
         inference, = self.events('inference')
         self.assertEqual(inference['harness'], 'claude_code')
         self.assertEqual(inference['status'], 'complete')
-        self.assertEqual(inference['reasoning']['text'], '公开返回的说明。')
+        self.assertIsNone(inference['reasoning']['text'])
         self.assertEqual(inference['reasoning_tokens'], 2)
         self.assertEqual(inference['total_tokens'], 23)
         output, = self.events('model_output')
         self.assertEqual(output['cli_total_cost_usd'], .0001)
         self.assertNotIn('never-expose-private-token', json.dumps(output))
+        self.assertNotIn('公开返回的说明。', json.dumps(output, ensure_ascii=False))
 
     def test_unknown_model_error_preserves_returned_usage_and_reason(self):
         with self.assertRaisesRegex(RuntimeError, '404 model not found: fixture-unknown-model'):

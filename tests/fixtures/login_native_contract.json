@@ -1,0 +1,15 @@
+{
+  "note": "Approved published round2 login invariants. No secrets, calls or browser state.",
+  "dom_sha256": {
+    "#login-form": "c44644b788864c35673db52270a42fae532cc4bba9e81b61a8ea689a0fab4ca3",
+    ".brand-row": "83df61a7d457f1f20dd5546d67d7bd6abc1c4fac97ff3abd78efabaccaa2ff49",
+    "#resume-workspace": "1f68499bcd55cfb8d34704e6c49a68d2148eef8f351777ee6477e7d11bbb97bb"
+  },
+  "file_sha256": {
+    "login.js": "33c8127acbbedeccdc9529771214e2b0ba125566e1c25c44807492cf2e149a04",
+    "tieract-login-arm.webp": "5d55e71a0548606117d14794c99fc9591e0c326e12122ea3bfa8a64c54f4922c",
+    "scene-desktop.jpg": "6e3fb2030734fe3f07fd1d7bcc6aad13c3a282eae7fc1a172104b091b0d09995",
+    "scene-dual-arm.jpg": "0af16a2218bbf07dffbf88d43cfff26a43e7f573909fd903203ba0752eb2cdd9",
+    "scene-kitchen.jpg": "a004709864fedcd1ad76289774bcecf284069dc51cb5742b7960814a6de5be77"
+  }
+}

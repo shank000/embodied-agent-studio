@@ -28,6 +28,7 @@ from PIL import Image
 from ..actions import PoseAction
 from ..simulators import backend_identity
 from .robocasa_catalog import MODELS, SCENES, TASKS, SOURCE_COMMIT, SOURCE_URL
+from .robocasa_workspace_xml import workspace_object_xml
 
 CAMERAS = {'front': 'robot0_agentview_left', 'side': 'robot0_agentview_right', 'wrist': 'robot0_eye_in_hand'}
 ACTION_NAMES = ['arm_dx', 'arm_dy', 'arm_dz', 'arm_drx', 'arm_dry', 'arm_drz',
@@ -41,6 +42,10 @@ CAPABILITIES = ['load', 'scene', 'reset', 'pause', 'step', 'control', 'stop',
 
 def runtime_cache():
     default = Path(Path(sys.prefix).anchor)/'EmbodiWorksCache/robocasa365' if os.name == 'nt' else Path.home()/'.cache/embodiworks/robocasa365'
+    if os.environ.get('TIERACT_WORKSPACE') == '1':
+        # app_entry links .runtime to the trusted read-only mounts. Downloaded
+        # assets live in this prepared cache, not in the installed source tree.
+        default = Path(__file__).resolve().parents[2]/'.runtime/robocasa365'
     return Path(os.getenv('EMBODI_ROBOCASA_CACHE', default))/SOURCE_COMMIT[:12]
 
 
@@ -56,6 +61,8 @@ def configure_runtime():
         source = Path(spec.origin).parent
         target = folder/package
         if not (target/'.embodiworks-source-copied').is_file():
+            if os.environ.get('TIERACT_WORKSPACE') == '1':
+                raise ValueError(f'RoboCasa365 工作区只读缓存未准备：{target}。请检查已有 .runtime/robocasa365 资产挂载；未复制源码、下载或修改共享资产。')
             target.mkdir(parents=True, exist_ok=True)
             shutil.copytree(source, target, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
             (target/'.embodiworks-source-copied').write_text(str(source), encoding='utf-8')
@@ -63,6 +70,12 @@ def configure_runtime():
     missing = [str(assets/name) for name in ('textures', 'fixtures/cabinets', 'fixtures/sinks') if not (assets/name).is_dir()]
     if missing:
         raise ValueError('RoboCasa365 厨房资产未安装：'+'、'.join(missing)+'。请按 docs/robocasa365.md 安装官方资产；无需训练数据。')
+    if os.environ.get('TIERACT_WORKSPACE') == '1':
+        # Numba otherwise first tries __pycache__ beside the read-only SDK.
+        # Set its supported cache path before importing robosuite / numba.
+        compiled = Path.home()/'.cache/embodiworks/robocasa365/numba'
+        compiled.mkdir(parents=True, exist_ok=True, mode=0o700)
+        os.environ['NUMBA_CACHE_DIR'] = str(compiled)
     sys.path.insert(0, str(folder))
     importlib.invalidate_caches()
     # Official robosuite macros document disabling EGL on Windows. Configure
@@ -86,9 +99,12 @@ def json_primitive(value, depth=0):
     if depth > 20: raise TypeError('Native state nesting is too deep or cyclic')
     if isinstance(value, np.ndarray):
         if value.size > 10000 or value.dtype.kind not in 'biuf': raise TypeError('Non-numeric or large native array')
+        if value.dtype.kind == 'f' and not np.isfinite(value).all(): raise ValueError('Non-finite float in native array')
         return {'__ew_numpy__': 'array', 'dtype': value.dtype.str, 'shape': list(value.shape), 'value': value.tolist()}
     if isinstance(value, np.generic):
-        return {'__ew_numpy__': 'scalar', 'dtype': value.dtype.str, 'value': value.item()}
+        scalar = value.item()
+        if isinstance(scalar, float) and not math.isfinite(scalar): raise ValueError('Non-finite float scalar')
+        return {'__ew_numpy__': 'scalar', 'dtype': value.dtype.str, 'value': scalar}
     if isinstance(value, tuple):
         return {'__ew_tuple__': [json_primitive(item, depth+1) for item in value]}
     if isinstance(value, list):
@@ -97,7 +113,12 @@ def json_primitive(value, depth=0):
         if any(not isinstance(key, str) for key in value):
             return {'__ew_mapping__': [[json_primitive(key, depth+1), json_primitive(item, depth+1)] for key, item in value.items()]}
         return {key: json_primitive(item, depth+1) for key, item in value.items()}
-    if value is None or isinstance(value, (str, int, float, bool)): return value
+    if value is None or type(value) in (str, int, bool): return value
+    if type(value) is float:
+        if not math.isfinite(value): raise ValueError('Non-finite float value')
+        return value
+    if isinstance(value, (str, int, float, bool)):
+        return json.loads(json.dumps(value, allow_nan=False))
     raise TypeError('Native SDK handles are not checkpoint values')
 
 
@@ -106,10 +127,9 @@ def primitive_state(instance):
     result = {}
     for key, value in vars(instance).items():
         try:
-            raw = json.dumps(json_primitive(value), allow_nan=False)
+            result[key] = json_primitive(value)
         except (TypeError, ValueError):
             continue
-        result[key] = json.loads(raw)
     return result
 
 
@@ -145,8 +165,9 @@ def restore_primitives(instance, values):
 
 
 class RoboCasaSimulation:
-    def __init__(self, model_id='panda_omron', render=True, scene_id='robocasa_atomic', seed=42, task_id=None):
-        task_id = task_id or 'OpenDrawer'
+    def __init__(self, model_id='panda_omron', render=True, scene_id=None, seed=42, task_id=None):
+        task_id = task_id or ('OpenDrawer' if scene_id=='robocasa_atomic' else 'MultistepSteaming')
+        scene_id = scene_id or TASKS.get(task_id, {}).get('scene_id', 'robocasa_composite')
         self._validate(model_id, scene_id, task_id)
         self.cache = configure_runtime()
         global Rotation, Slerp
@@ -170,6 +191,7 @@ class RoboCasaSimulation:
         self.flags = {'contacts': False, 'joints': False, 'collision': False}
         self.events, self.event_id = deque(maxlen=30), 0
         self.env = None
+        self.viewer = None
         self._load()
 
     @staticmethod
@@ -184,6 +206,7 @@ class RoboCasaSimulation:
         try:
             if self.task_id != 'NavigateKitchen' and not (self.cache/'robocasa/models/assets/objects/objaverse').is_dir():
                 raise FileNotFoundError('该任务需要官方默认 objaverse + lightwheel 物品注册库；请运行安装器 --stage assets --asset-set complete。')
+            np.random.seed(self.seed); random.seed(self.seed)
             self.env = self._create_env(env_name=self.task_id, robots='PandaOmron',
                 camera_names=list(CAMERAS.values()), camera_widths=640, camera_heights=426,
                 seed=self.seed, controller_configs=deepcopy(self._controller_config), has_renderer=False,
@@ -217,7 +240,8 @@ class RoboCasaSimulation:
         # official RNG paths in this isolated worker so full XML is repeatable.
         np.random.seed(self.seed); random.seed(self.seed)
         self.env.rng = np.random.default_rng(self.seed)
-        self.env.reset()
+        with workspace_object_xml():
+            self.env.reset()
         self.robot, self.sim = self.env.robots[0], self.env.sim
         self.timestep = 1./self.env.control_freq
         self.initial_time_s = float(self.sim.data.time)
@@ -236,7 +260,7 @@ class RoboCasaSimulation:
         self.paused, self.run_deadline, self.stop_on_success = True, None, False
         self.physics_steps, self.ever_success = 0, False
         self.task = {'status': 'idle', 'title': '等待指令', 'steps': [], 'step': -1, 'progress': 0.}
-        self.set_view('perspective')
+        self.set_view('overview')
         self._evaluate()
 
     def _mode(self, name):
@@ -323,6 +347,9 @@ class RoboCasaSimulation:
             'task': self.task.copy(), 'evaluation': self.evaluation.copy(), 'playback': self.playback,
             'events': list(self.events), 'blocks': {}, 'has_wrist_camera': self.render_enabled,
             'source': SOURCE_URL, 'compute_backend': 'cpu', 'render_backend': 'mujoco_offscreen',
+            'viewer_profile': 'kitchen-studio-v1',
+            'view_presets': [{'id':'overview','label':'全景'}, {'id':'perspective','label':'操作'},
+                             {'id':'top','label':'俯视'}, {'id':'wrist','label':'腕部'}],
             'model_note': '官方 RoboCasa365 厨房资产与任务判据；PandaOmron 原生 OSC、移动底盘和升降躯干控制。12 维策略输出是归一化原生命令，非关节位置。'}
 
     def cancel_motion(self):
@@ -442,7 +469,7 @@ class RoboCasaSimulation:
         return result
 
     def set_view(self, view):
-        if view not in ('perspective', 'front', 'top', 'wrist'): raise ValueError('未知视角。')
+        if view not in ('overview', 'perspective', 'front', 'top', 'wrist'): raise ValueError('未知视角。')
         self.view = view
         # A fixed world azimuth can start outside a kitchen wall after the
         # mobile robot spawns with a different heading. Initialize the free
@@ -459,16 +486,47 @@ class RoboCasaSimulation:
             self.lookat = np.asarray(self.tcp_pose()['position_m'])
             self.distance, self.elevation = 2.5, -89.
         if view == 'front': self.elevation = -10.
+        if view == 'overview':
+            points=[]
+            for ref in self.env.fixture_refs.values():
+                fixture=ref[0] if isinstance(ref, tuple) else ref
+                position=np.asarray(getattr(fixture,'pos',[]),dtype=float)
+                if position.shape==(3,) and np.isfinite(position).all(): points.append(position)
+            # A fixture center alone can crop the object that begins at the
+            # far end of a counter. Frame the native task objects as well.
+            for body in getattr(self.env,'obj_body_id',{}).values():
+                position=np.asarray(self.sim.data.body_xpos[body])
+                if position.shape==(3,) and np.isfinite(position).all(): points.append(position)
+            if points:
+                points=np.asarray(points)
+                self.lookat[:2]=(points[:,:2].min(axis=0)+points[:,:2].max(axis=0))/2
+            self.lookat[2] = 1.0
+            self.distance, self.elevation = 2.8, -38.
+
+    @property
+    def video_camera_names(self):
+        return tuple(CAMERAS) if self.render_enabled else ()
+
+    def render_video_views(self):
+        images = {}
+        for name, camera in CAMERAS.items():
+            try:
+                images[name] = self._pixels(camera)
+            except Exception as exc:
+                images[name] = exc
+        return images
 
     def render_rgb(self):
-        import mujoco
         if self.view == 'wrist': return self._pixels(CAMERAS['wrist'], 960, 640)
-        context = self.sim._render_context_offscreen
-        if context is None: self._pixels(CAMERAS['front']); context = self.sim._render_context_offscreen
-        context.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
-        context.cam.lookat[:] = self.lookat
-        context.cam.distance, context.cam.azimuth, context.cam.elevation = self.distance, self.azimuth, self.elevation
-        return self._pixels(None, 960, 640)
+        if self.viewer is None:
+            from .robocasa_viewer import KitchenViewer
+            self.viewer = KitchenViewer(self)
+        return self.viewer.render(self)
+
+    def render_video_rgb(self):
+        # Recording the fixed native camera avoids forcing high-resolution
+        # human-view rendering at every video sample.
+        return self._pixels(CAMERAS['front'])
 
     def render(self): return self._jpeg(self.render_rgb())
 
@@ -573,6 +631,7 @@ class RoboCasaSimulation:
         elif action == 'control':
             i, value = payload['index'], payload['value']
             if type(i) is not int or not 0 <= i < 12 or not math.isfinite(value) or not -1 <= value <= 1: raise ValueError('原生命令编号或范围无效。')
+            self.cancel_motion()
             target = np.zeros(12); target[-1] = -1.; target[i] = value
             if 7 <= i <= 9: target[-1] = 1.
             return self.policy_chunk({'generation': self.generation, 'joint_names': ACTION_NAMES, 'actions': [target.tolist()], 'dt_s': .1})
@@ -583,7 +642,7 @@ class RoboCasaSimulation:
         elif action == 'view': self.set_view(payload['view'])
         elif action == 'camera':
             self.view = 'custom'; self.azimuth += payload.get('dx', 0)
-            self.elevation = float(np.clip(self.elevation-payload.get('dy', 0), -89, -1))
+            self.elevation = float(np.clip(self.elevation+payload.get('dy', 0), -89, -1))
             self.distance = float(np.clip(self.distance*math.exp(payload.get('zoom', 0)), .2, 12))
             az, el = math.radians(self.azimuth), math.radians(self.elevation)
             right = np.array([math.sin(az), -math.cos(az), 0.])
@@ -596,6 +655,8 @@ class RoboCasaSimulation:
         return '操作已完成。'
 
     def close(self):
+        viewer, self.viewer = getattr(self, 'viewer', None), None
+        if viewer is not None: viewer.close()
         environment, self.env = getattr(self, 'env', None), None
         self.robot = self.sim = self.controller = self.arm = self.gripper = None
         if environment is not None: environment.close()

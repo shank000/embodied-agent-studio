@@ -1,0 +1,59 @@
+/* Keep the editor compact inside both the main configuration and its nested group. */
+body.studio-ui #agent-config-dialog .autonomy-tools-section{container:autonomy-tools / inline-size;min-width:0;padding-top:18px;margin-top:6px;border-top:1px solid var(--slate-6)}
+body.studio-ui #agent-config-dialog .autonomy-tools-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+body.studio-ui #agent-config-dialog .autonomy-tools-heading h3{margin:0;font-size:14px;line-height:1.5;font-weight:650;color:var(--slate-12)}
+body.studio-ui #agent-config-dialog .autonomy-tools-heading p{margin:4px 0 0;font-size:12px;line-height:1.6;color:var(--slate-11)}
+body.studio-ui #agent-config-dialog .autonomy-tools-actions{display:flex;align-items:center;gap:10px;flex:none}
+body.studio-ui #agent-config-dialog #autonomy-tools-count{font-size:12px;font-variant-numeric:tabular-nums;color:var(--slate-11);white-space:nowrap}
+body.studio-ui #agent-config-dialog #add-autonomy-tool{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;min-height:34px;padding:7px 10px;font-size:12px;font-weight:550;color:var(--indigo-11);background:var(--indigo-2);border:1px solid var(--indigo-6);border-radius:8px;white-space:nowrap}
+body.studio-ui #agent-config-dialog #add-autonomy-tool:hover:not(:disabled){background:var(--indigo-3);border-color:var(--indigo-8)}
+body.studio-ui #agent-config-dialog #add-autonomy-tool:disabled{opacity:.5}
+body.studio-ui #agent-config-dialog #config-autonomy-tools{display:grid;gap:12px;min-width:0}
+body.studio-ui #agent-config-dialog .autonomy-tool{display:block;margin:0;padding:0;min-width:0;max-width:100%;border:1px solid var(--slate-6);border-radius:12px;background:var(--white,#fff);box-shadow:0 2px 6px #18264a03;overflow:visible}
+body.studio-ui #agent-config-dialog .autonomy-tool-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--slate-5);background:linear-gradient(110deg,var(--indigo-2),var(--slate-1));border-radius:11px 11px 0 0}
+body.studio-ui #agent-config-dialog .autonomy-tool-identity{display:flex;align-items:center;gap:10px;min-width:0}
+body.studio-ui #agent-config-dialog .autonomy-tool-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid var(--indigo-5);border-radius:9px;background:var(--white);color:var(--indigo-11)}
+body.studio-ui #agent-config-dialog .autonomy-tools-section svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body.studio-ui #agent-config-dialog .autonomy-tool-heading-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+body.studio-ui #agent-config-dialog .autonomy-tool-title{margin:0;font-size:14px;line-height:1.5;font-weight:600;color:var(--slate-12);overflow-wrap:anywhere}
+body.studio-ui #agent-config-dialog .autonomy-tool-kind{font-size:12px;line-height:1.5;font-weight:400;color:var(--slate-11);white-space:nowrap}
+body.studio-ui #agent-config-dialog .autonomy-tool-remove{display:inline-flex;align-items:center;gap:5px;flex:none;width:auto;min-height:32px;margin:0;padding:6px 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--slate-11);font-size:12px;font-weight:500}
+body.studio-ui #agent-config-dialog .autonomy-tool-remove svg{width:15px;height:15px}
+body.studio-ui #agent-config-dialog .autonomy-tool-remove:hover:not(:disabled){color:var(--red-11);background:var(--red-2);border-color:var(--red-5)}
+body.studio-ui #agent-config-dialog .autonomy-tool-body{display:grid;gap:14px;padding:16px;min-width:0}
+body.studio-ui #agent-config-dialog .autonomy-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;min-width:0;align-items:start}
+body.studio-ui #agent-config-dialog .autonomy-tool-field{display:flex;flex-direction:column;gap:5px;margin:0;min-width:0;font-size:13px;font-weight:500;line-height:1.5;color:var(--slate-11)}
+body.studio-ui #agent-config-dialog .autonomy-tool-field:is([data-field=description],[data-field=endpoint]){grid-column:1/-1}
+body.studio-ui #agent-config-dialog .autonomy-tool-field :is(input,select,textarea){box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid var(--slate-7);border-radius:8px;background:var(--white);color:var(--slate-12);font-family:inherit;font-size:14px;font-weight:400;line-height:1.5;margin:0}
+body.studio-ui #agent-config-dialog .autonomy-tool-field textarea{height:62px;min-height:62px;resize:vertical}
+body.studio-ui #agent-config-dialog .autonomy-tool-field :is(input,textarea)::placeholder{color:var(--slate-10);opacity:1}
+body.studio-ui #agent-config-dialog .autonomy-tool-field :is(input,select,textarea):focus{outline:2px solid var(--indigo-5);outline-offset:1px;border-color:var(--indigo-8)}
+body.studio-ui #agent-config-dialog .autonomy-field-hint{display:block;margin:0;font-size:12px;font-weight:400;line-height:1.6;color:var(--slate-11);overflow-wrap:anywhere}
+body.studio-ui #agent-config-dialog .autonomy-tool-section-title{display:flex;align-items:center;gap:10px;margin:0;font-size:12px;font-weight:600;line-height:1.5;color:var(--slate-12)}
+body.studio-ui #agent-config-dialog .autonomy-tool-section-title::after{content:'';height:1px;background:var(--slate-5);flex:1}
+body.studio-ui #agent-config-dialog .autonomy-tool-advanced{margin:0;padding:0;border:0;border-top:1px solid var(--slate-5);background:transparent}
+body.studio-ui #agent-config-dialog .autonomy-tool-advanced-heading{display:flex;align-items:center;gap:8px;padding:12px 0 0;list-style:none;cursor:pointer;font-size:12px;line-height:1.5;font-weight:500;color:var(--slate-11)}
+body.studio-ui #agent-config-dialog .autonomy-tool-advanced-heading::-webkit-details-marker{display:none}
+body.studio-ui #agent-config-dialog .autonomy-tool-advanced-heading::before{content:'';width:5px;height:5px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .16s ease}
+body.studio-ui #agent-config-dialog .autonomy-tool-advanced[open]>.autonomy-tool-advanced-heading::before{transform:rotate(45deg)}
+body.studio-ui #agent-config-dialog .autonomy-tool-timeout-value{margin-left:auto;font-weight:400;font-variant-numeric:tabular-nums;color:var(--slate-11)}
+body.studio-ui #agent-config-dialog .autonomy-tool-advanced-body{display:grid;grid-template-columns:minmax(120px,160px) minmax(0,1fr);align-items:end;gap:12px;padding-top:12px}
+body.studio-ui #agent-config-dialog .autonomy-tool-advanced-body>p{padding-bottom:8px}
+body.studio-ui #agent-config-dialog .autonomy-tools-empty{display:flex;align-items:center;justify-content:center;gap:14px;padding:28px 18px;border:1px dashed var(--slate-7);border-radius:12px;background:var(--slate-2);min-width:0}
+body.studio-ui #agent-config-dialog .autonomy-empty-icon{color:var(--indigo-10);flex:none}
+body.studio-ui #agent-config-dialog .autonomy-empty-icon svg{width:28px;height:28px}
+body.studio-ui #agent-config-dialog .autonomy-tools-empty strong{font-size:13px;line-height:1.6;font-weight:550;color:var(--slate-12)}
+body.studio-ui #agent-config-dialog .autonomy-tools-empty p,body.studio-ui #agent-config-dialog #autonomy-tools-save-note{font-size:12px;font-weight:400;line-height:1.6;color:var(--slate-11);margin:4px 0 0}
+body.studio-ui #agent-config-dialog #autonomy-tools-save-note{margin-top:10px}
+@container autonomy-tools (max-width:420px){
+ body.studio-ui #agent-config-dialog .autonomy-tools-heading{align-items:flex-start}
+ body.studio-ui #agent-config-dialog .autonomy-tool-grid{grid-template-columns:minmax(0,1fr)}
+ body.studio-ui #agent-config-dialog .autonomy-tool-body,body.studio-ui #agent-config-dialog .autonomy-tool-heading{padding:12px}
+ body.studio-ui #agent-config-dialog .autonomy-tool-advanced-body{grid-template-columns:minmax(0,1fr)}
+ body.studio-ui #agent-config-dialog .autonomy-tool-advanced-body>p{padding:0}
+}
+@media(prefers-reduced-motion:reduce){body.studio-ui #agent-config-dialog .autonomy-tool-advanced-heading::before{transition:none}}
+#autonomy-settings{display:flex;flex-direction:column;gap:14px;padding:16px;border:0.5px solid var(--slate-6);border-radius:var(--radius-control);background:var(--slate-2)}
+#agent-autonomy-activity{margin:16px 0;border:0.5px solid var(--slate-6);border-radius:var(--radius-control);padding:14px;background:var(--slate-2);min-width:0}#agent-autonomy-activity[hidden]{display:none}
+#agent-autonomy-activity h4{font-size:var(--font-body);margin:12px 0;color:var(--slate-12)}#agent-autonomy-activity p,.autonomy-plan{font-size:var(--font-meta);line-height:1.8;color:var(--slate-12);overflow-wrap:anywhere}.autonomy-plan{padding-left:22px}.autonomy-plan li{padding:4px}.autonomy-plan [aria-current]{background:var(--slate-2);border-radius:var(--radius-control);color:var(--slate-12)}.autonomy-plan strong{font-size:var(--font-meta);font-weight:500}
+.autonomy-event{border-top:0.5px solid var(--slate-6);padding:9px 0}.autonomy-event summary{font-size:var(--font-meta);color:var(--slate-12);cursor:pointer;overflow-wrap:anywhere}.autonomy-event time{color:var(--slate-11);white-space:nowrap}.autonomy-event pre{font-size:var(--font-meta);white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;margin:8px 0;line-height:1.6}

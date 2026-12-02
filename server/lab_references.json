@@ -1,0 +1,304 @@
+{
+  "schema_version": "tieract-public-references-v1",
+  "verified_at": "2026-11-08",
+  "origin": "official_public_snapshot_not_workspace_experiments",
+  "groups": [
+    {
+      "benchmark": "RoboDojo",
+      "year": 2026,
+      "track": "sim",
+      "version": "2026.11.03",
+      "source": "https://robodojo-benchmark.com/leaderboard?bench=sim",
+      "source_sha256": "7338fd3cab7b99d7394d1bdaa09cab395d774a2ac2a1157f1bb9450e9c9019cf",
+      "protocol": "官网 average 原值；五维汇总，Score 与 SR (%) 分列，不自行重算 average。精选条目，不构成完整排名。",
+      "columns": [
+        "method",
+        "team",
+        "Score (0–100)",
+        "SR (%)"
+      ],
+      "rows": [
+        {
+          "method": "GO-3 Nano Preview",
+          "team": "AGIBOT",
+          "SR (%)": 56.42,
+          "Score (0–100)": 61.9
+        },
+        {
+          "method": "WALL-OSS-1.0-lite",
+          "team": "X Square Robot",
+          "SR (%)": 34.97,
+          "Score (0–100)": 42.59
+        },
+        {
+          "method": "VPP2",
+          "team": "RobotEra",
+          "SR (%)": 32.26,
+          "Score (0–100)": 39.26
+        },
+        {
+          "method": "HWM-CogWAM",
+          "team": "Horizon Robotics",
+          "SR (%)": 10.34,
+          "Score (0–100)": 14.34
+        }
+      ]
+    },
+    {
+      "benchmark": "RoboDojo",
+      "year": 2026,
+      "track": "论文 Table 1",
+      "version": "arXiv:2611.01560 / Table 1",
+      "verified_at": "2026-11-13",
+      "source": "https://arxiv.org/pdf/2611.01560",
+      "protocol_url": "https://openrua.ai/uni-robot-agent#robodojo-table",
+      "source_sha256": "ffbc3556590a22c177d27461283dc3609fd482c4d5525dea960459208609e92d",
+      "protocol": "uni-robot-agent 论文原表；每格为 SR (%) / Score (0–100)，五维等权得到 Avg.。高亮主结果使用 252 episodes 且不使用 depth；depth 行为论文参考项，不并入主结果排名。GAP (Hybrid)† 包含 π0.5；其他基线保留各自原协议。",
+      "columns": [
+        "model",
+        "harness",
+        "Gen. SR / Score",
+        "Prec. SR / Score",
+        "Long-hor. SR / Score",
+        "Mem. SR / Score",
+        "Open SR / Score",
+        "Avg. SR / Score"
+      ],
+      "rows": [
+        {
+          "group": "VLA & WAM"
+        },
+        {
+          "model": "π0.5",
+          "harness": "–",
+          "Gen. SR / Score": "8.17 / 13.38",
+          "Prec. SR / Score": "5.50 / 12.40",
+          "Long-hor. SR / Score": "14.67 / 23.54",
+          "Mem. SR / Score": "4.67 / 5.89",
+          "Open SR / Score": "1.67 / 1.98",
+          "Avg. SR / Score": "6.93 / 11.44"
+        },
+        {
+          "model": "Hy-Embodied-0.5-VLA",
+          "harness": "–",
+          "Gen. SR / Score": "8.39 / 11.78",
+          "Prec. SR / Score": "8.00 / 13.81",
+          "Long-hor. SR / Score": "14.92 / 25.74",
+          "Mem. SR / Score": "12.11 / 13.37",
+          "Open SR / Score": "0.58 / 0.65",
+          "Avg. SR / Score": "8.80 / 13.07"
+        },
+        {
+          "model": "OpenWAM-α",
+          "harness": "–",
+          "Gen. SR / Score": "14.83 / 20.71",
+          "Prec. SR / Score": "9.25 / 18.45",
+          "Long-hor. SR / Score": "25.33 / 34.93",
+          "Mem. SR / Score": "9.11 / 10.41",
+          "Open SR / Score": "1.08 / 1.41",
+          "Avg. SR / Score": "11.92 / 17.18"
+        },
+        {
+          "model": "Xiaomi-Robotics-1",
+          "harness": "–",
+          "Gen. SR / Score": "17.00 / 23.54",
+          "Prec. SR / Score": "18.83 / 26.69",
+          "Long-hor. SR / Score": "23.67 / 38.39",
+          "Mem. SR / Score": "6.56 / 7.81",
+          "Open SR / Score": "3.58 / 3.94",
+          "Avg. SR / Score": "13.93 / 20.07"
+        },
+        {
+          "group": "Agent"
+        },
+        {
+          "model": "GPT-6 Astra",
+          "harness": "RoboProbe",
+          "Gen. SR / Score": "30.50 / 33.36",
+          "Prec. SR / Score": "4.00 / 12.65",
+          "Long-hor. SR / Score": "8.25 / 21.45",
+          "Mem. SR / Score": "38.67 / 43.04",
+          "Open SR / Score": "31.00 / 34.36",
+          "Avg. SR / Score": "22.48 / 28.97"
+        },
+        {
+          "model": "GPT-6 Astra",
+          "harness": "uni-robot-agent",
+          "kind": "primary",
+          "Gen. SR / Score": "31.94 / 37.15",
+          "Prec. SR / Score": "20.83 / 28.75",
+          "Long-hor. SR / Score": "39.58 / 50.31",
+          "Mem. SR / Score": "80.56 / 80.56",
+          "Open SR / Score": "60.42 / 62.71",
+          "Avg. SR / Score": "46.67 / 51.90"
+        },
+        {
+          "model": "GPT-6 Astra",
+          "harness": "uni-robot-agent + depth",
+          "kind": "reference",
+          "Gen. SR / Score": "43.06 / 47.85",
+          "Prec. SR / Score": "29.17 / 36.04",
+          "Long-hor. SR / Score": "52.08 / 60.31",
+          "Mem. SR / Score": "75.00 / 75.42",
+          "Open SR / Score": "62.50 / 64.17",
+          "Avg. SR / Score": "52.36 / 56.76"
+        },
+        {
+          "model": "Qwen3.8-Flash-Next",
+          "harness": "RoboProbe",
+          "Gen. SR / Score": "0.00 / 0.35",
+          "Prec. SR / Score": "0.00 / 0.83",
+          "Long-hor. SR / Score": "0.00 / 3.75",
+          "Mem. SR / Score": "0.00 / 0.00",
+          "Open SR / Score": "4.17 / 4.58",
+          "Avg. SR / Score": "0.83 / 1.90"
+        },
+        {
+          "model": "Qwen3.8-Flash-Next",
+          "harness": "RPent",
+          "Gen. SR / Score": "5.56 / 9.24",
+          "Prec. SR / Score": "4.17 / 8.02",
+          "Long-hor. SR / Score": "4.17 / 12.40",
+          "Mem. SR / Score": "5.56 / 5.56",
+          "Open SR / Score": "2.08 / 3.54",
+          "Avg. SR / Score": "4.31 / 7.75"
+        },
+        {
+          "model": "Qwen3.8-Flash-Next",
+          "harness": "GAP (Hybrid)†",
+          "Gen. SR / Score": "13.89 / 19.31",
+          "Prec. SR / Score": "8.33 / 16.46",
+          "Long-hor. SR / Score": "18.75 / 28.85",
+          "Mem. SR / Score": "16.67 / 16.67",
+          "Open SR / Score": "22.92 / 23.75",
+          "Avg. SR / Score": "16.11 / 21.01"
+        },
+        {
+          "model": "DeepSeek-V4.1-Flash",
+          "harness": "uni-robot-agent",
+          "kind": "primary",
+          "Gen. SR / Score": "16.67 / 20.35",
+          "Prec. SR / Score": "6.25 / 16.25",
+          "Long-hor. SR / Score": "4.17 / 14.79",
+          "Mem. SR / Score": "36.11 / 38.33",
+          "Open SR / Score": "43.75 / 45.83",
+          "Avg. SR / Score": "21.39 / 27.11"
+        },
+        {
+          "model": "DeepSeek-V4.1-Flash",
+          "harness": "uni-robot-agent + depth",
+          "kind": "reference",
+          "Gen. SR / Score": "18.06 / 21.88",
+          "Prec. SR / Score": "12.50 / 19.79",
+          "Long-hor. SR / Score": "10.42 / 25.31",
+          "Mem. SR / Score": "41.67 / 45.56",
+          "Open SR / Score": "37.50 / 38.54",
+          "Avg. SR / Score": "24.03 / 30.22"
+        },
+        {
+          "model": "Qwen3.8-Flash-Next",
+          "harness": "uni-robot-agent",
+          "kind": "primary",
+          "Gen. SR / Score": "18.06 / 21.60",
+          "Prec. SR / Score": "2.08 / 10.21",
+          "Long-hor. SR / Score": "6.25 / 23.75",
+          "Mem. SR / Score": "52.78 / 54.72",
+          "Open SR / Score": "45.83 / 46.67",
+          "Avg. SR / Score": "25.00 / 31.39"
+        },
+        {
+          "model": "Qwen3.8-Flash-Next",
+          "harness": "uni-robot-agent + depth",
+          "kind": "reference",
+          "Gen. SR / Score": "22.22 / 25.28",
+          "Prec. SR / Score": "18.75 / 26.35",
+          "Long-hor. SR / Score": "14.58 / 29.69",
+          "Mem. SR / Score": "52.78 / 56.25",
+          "Open SR / Score": "39.58 / 41.88",
+          "Avg. SR / Score": "29.58 / 35.89"
+        }
+      ]
+    },
+    {
+      "benchmark": "BEHAVIOR",
+      "year": 2026,
+      "track": "verified",
+      "version": "results.jsonl / 2026-11-08",
+      "source": "https://huggingface.co/spaces/behavior-1k/2026-challenge-leaderboard/blob/main/data/results.jsonl",
+      "protocol_url": "https://behavior.stanford.edu/challenge/evaluation.html",
+      "source_sha256": "dcf35dc3a817e874706f48e2b594682191ef9211dea16a37b6cd1e57dff5bf9c",
+      "protocol": "官方 verified 公开结果；Q 为目标谓词满足比例，SR 为完整成功率，均为 0–1。官方隐藏测试协议；不等于工作台 public_test 301–320。",
+      "columns": [
+        "method",
+        "team",
+        "Q (0–1)",
+        "SR (0–1)"
+      ],
+      "rows": [
+        {
+          "method": "Hiearchical Physical RSI",
+          "team": "The North Star",
+          "Q (0–1)": 0.682838813963814,
+          "SR (0–1)": 0.482
+        },
+        {
+          "method": "VLA WAM",
+          "team": "IF1001",
+          "Q (0–1)": 0.6154689588189589,
+          "SR (0–1)": 0.412
+        },
+        {
+          "method": "A²MEAS",
+          "team": "Anyverse",
+          "Q (0–1)": 0.49752149794649797,
+          "SR (0–1)": 0.3205
+        },
+        {
+          "method": "WAM",
+          "team": "Cyber",
+          "Q (0–1)": 0.5955252407314907,
+          "SR (0–1)": 0.3955
+        },
+        {
+          "method": "A²WLA",
+          "team": "Autolab",
+          "Q (0–1)": 0.495137857975358,
+          "SR (0–1)": 0.3095
+        },
+        {
+          "method": "VLA+RSI",
+          "team": "XYRobot",
+          "Q (0–1)": 0.48437904734154735,
+          "SR (0–1)": 0.289
+        }
+      ]
+    },
+    {
+      "benchmark": "LIBERO",
+      "year": null,
+      "track": "作者报告 / π0.5 微调",
+      "version": "pi05_libero / 30k",
+      "source": "https://github.com/Physical-Intelligence/openpi/blob/main/examples/libero/README.md",
+      "source_sha256": "a2caaf5459c4b01837b73aa93a6f69e8cdf10385b39c34eba36afa85f83fafe9",
+      "protocol": "作者公开 checkpoint pi05_libero，30k 微调；四套件成功率（%）。不含 LIBERO-90，不与其他训练设置作统一排名。",
+      "columns": [
+        "method",
+        "Spatial (%)",
+        "Object (%)",
+        "Goal (%)",
+        "LIBERO-10 (%)",
+        "Average (%)"
+      ],
+      "rows": [
+        {
+          "method": "π0.5 @ 30k (finetuned)",
+          "Spatial (%)": 98.8,
+          "Object (%)": 98.2,
+          "Goal (%)": 98.0,
+          "LIBERO-10 (%)": 92.4,
+          "Average (%)": 96.85
+        }
+      ]
+    }
+  ]
+}

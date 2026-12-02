@@ -3,6 +3,7 @@ dist/
 *.log
 .venv/
 .venv-policy/
+.venv-policy-v07/
 .venv-genesis/
 .venv-maniskill/
 .venv-libero/
@@ -14,10 +15,13 @@ dist/
 .venv-robodojo/
 .venv-robocasa365/
 .venv-omnigibson/
+.venv-omnigibson62/
+.venv-robodojo62/
 .venv-harnesspai/
+.runtime/
 runs/
 __pycache__/
-vendor/
+/vendor/
 methods/
 protocols/
 artifacts/
@@ -31,3 +35,18 @@ artifacts/
 Thumbs.db
 # Local machine validation/history is not part of the source release.
 UPGRADE_NOTES.md
+
+.venv-omnigibson62/
+.venv-robodojo62/
+
+.venv-robot-harness/
+fixture-dist-*
+
+# Local execution and private workspace state
+/.venv-*/
+/lab/
+/deployment/
+/dist-prev-*/
+/review-records/
+/official-cli-runtime/
+/tools/workspaces/libero-agent-runtime.json

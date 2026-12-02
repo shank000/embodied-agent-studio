@@ -1,0 +1,7 @@
+{
+  "source_url": "https://developers.openai.com/api/docs/pricing.md",
+  "fetched_at": "2026-11-04T15:41:12.932878+00:00",
+  "source_sha256": "842ac0dce2324251d274026d197a81473e72ff40eef1194bdd4e6b32833d8f55",
+  "fixture_sha256": "2b8127fdfa2f3129dd25f375b57af475c1edf6afc8e60f61bb8df7148f487d0f",
+  "selection": "Unchanged source headings and table headers; gpt-6-astra, gpt-6.1-sol, gpt-5.4-mini rows, through Standard/Batch/Flex/Fast/Ultrafast tables. Also includes the official gpt-5.6-cyber Standard row with no long-context rate."
+}

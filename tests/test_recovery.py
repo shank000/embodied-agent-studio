@@ -15,7 +15,7 @@ import httpx
 from PIL import Image
 
 from server.agent import AgentConfig, api_action
-from server.recovery import RecoveryCoordinator, invoke_with_recovery
+from server.recovery import RecoveryCoordinator, invoke_with_recovery, recover_execution
 from server.repair import EDITABLE, RepairConfig, RepairController
 from server.runlog import CURRENT_LOG, RunLog
 
@@ -135,6 +135,14 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(analysis['harness'],'workbench')
         self.assertEqual(analysis['total']['calls'],3)
         self.assertEqual(analysis['total']['output_tokens'],21)
+
+    async def test_execution_failure_without_diagnosis_coordinator_is_feedback(self):
+        owner = SimpleNamespace(recovery=None)
+        error = RuntimeError('left_ee_pose 的官方 IK 无解')
+        feedback, config = await recover_execution(owner, error, self.observation, self.owner.config)
+        self.assertIn('IK 无解', feedback)
+        self.assertIn('未重放', feedback)
+        self.assertIs(config, self.owner.config)
 
     async def test_repeated_failures_exhaust_budget_without_infinite_paid_calls(self):
         self.server.always_bad=True

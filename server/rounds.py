@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import time
 
 from .task_verification import environment_success, trusted_evaluation
+from .qwen_public_text import restore_qwen_public_text
 
 
 def evaluation_snapshot(snapshot):
@@ -74,16 +75,41 @@ def transition_evidence(before, after, elapsed_s):
 
 
 class RoundClock:
-    def __init__(self, number):
+    def __init__(self, number, log=None):
         self.number = number
         self.started = self.changed = time.monotonic()
         self.phase = 'observation'
+        self.label = 'observe'
         self.durations = {}
+        self.log = log
+        self.sequence = 0
+        self.phase_started_at = datetime.now(timezone.utc).isoformat()
+        self._write_start()
 
-    def set_phase(self, phase):
+    def _write_start(self):
+        if self.log:
+            self.log.write('phase_start', {'round': self.number, 'phase': self.phase,
+                'label': self.label,
+                'span_id': f'{self.number}:phase:{self.sequence}', 'started_at': self.phase_started_at})
+
+    def close_phase(self, status='complete'):
+        if self.log:
+            self.log.write('phase_end', {'round': self.number, 'phase': self.phase,
+                'label': self.label,
+                'span_id': f'{self.number}:phase:{self.sequence}', 'started_at': self.phase_started_at,
+                'ended_at': datetime.now(timezone.utc).isoformat(),
+                'duration_s': time.monotonic()-self.changed, 'status': status})
+
+    def set_phase(self, phase, label=None, previous_status='complete'):
+        if phase == self.phase: return
+        self.close_phase(previous_status)
         now = time.monotonic()
         self.durations[self.phase] = self.durations.get(self.phase, 0.) + now-self.changed
         self.changed, self.phase = now, phase
+        self.label = label
+        self.phase_started_at = datetime.now(timezone.utc).isoformat()
+        self.sequence += 1
+        self._write_start()
 
     def snapshot(self):
         now = time.monotonic()
@@ -92,16 +118,21 @@ class RoundClock:
         return {'round': self.number, 'elapsed_s': now-self.started, 'phase_s': phases, 'phase': self.phase}
 
 
-def round_phase(log, phase):
+def round_phase(log, phase, label=None, previous_status='complete'):
     clock = getattr(log, '_round_clock', None)
     if clock:
-        clock.set_phase(phase)
+        clock.set_phase(phase, label, previous_status)
 
 
 @asynccontextmanager
-async def measured_round(log, worker, number, state):
+async def measured_round(log, worker, number, state, evidence=None):
+    """Measure one round and reuse an already captured paused observation."""
     before = evaluation_state(worker)
-    clock = RoundClock(number)
+    if evidence is None:
+        evidence = {}
+    elif not isinstance(evidence, dict):
+        raise TypeError('round evidence must be a mutable dictionary')
+    clock = RoundClock(number, log)
     log.current_round = number
     log._round_clock = clock
     decision_id = f'{log.id}:round:{number}'
@@ -120,9 +151,13 @@ async def measured_round(log, worker, number, state):
         if error is None:
             clock.set_phase('feedback')
             try:
-                await worker.execute({'action': 'pause', 'value': True})
-                observation = await worker.execute({'action': 'observe'})
-                saved = log.save_observation(observation, number, phase='after')
+                observation = evidence.get('observation')
+                if observation is None:
+                    await worker.execute({'action': 'pause', 'value': True})
+                    observation = await worker.execute({'action': 'observe'})
+                saved = evidence.get('saved')
+                if saved is None:
+                    saved = log.save_observation(observation, number, phase='after')
                 log.write('observation_after', {'round': number, 'observation': saved})
             except asyncio.CancelledError as exc:
                 status, error = 'cancelled', '执行后观察采集已取消。'
@@ -133,6 +168,7 @@ async def measured_round(log, worker, number, state):
         if error is None and state.get('status') in ('verified', 'blocked', 'limit', 'replan', 'unverified'):
             status = state['status']
         timing = clock.snapshot()
+        clock.close_phase(status)
         log.write('round_end', {**timing, 'decision_id': decision_id, 'status': status, 'error': error,
             'after': after, 'feedback_error': feedback_error,
             **transition_evidence(before, after, timing['elapsed_s']),
@@ -141,7 +177,7 @@ async def measured_round(log, worker, number, state):
         if feedback_cancel is not None: raise feedback_cancel
 
 
-def timeline(run_id):
+def timeline(run_id, *, include_trace=True):
     from .analysis import _events
     from .runlog import run_folder, LIVE_RUNS
     events, issues = _events(run_folder(run_id))
@@ -149,32 +185,83 @@ def timeline(run_id):
     current = 0
     excluded = {'start', 'finish', 'initial_state', 'video_finalized', 'video_failed', 'resources'}
     calls = {}
+    preparation_calls = {}
+    session_calls = {}
+
+    def measured_call(data, number):
+        call = {**data, 'round': number}
+        recorded = call.get('cost')
+        quote = call.get('pricing')
+        if (call.get('status') == 'complete' and isinstance(recorded, dict) and isinstance(quote, dict)
+                and recorded.get('status') == 'partial' and recorded.get('evidence_type') == 'public_model_reference'
+                and not recorded.get('excluded_from_total')):
+            from .pricing_sources import supplement_qwen4_plan_cache
+            patched = supplement_qwen4_plan_cache(quote)
+            if patched is not quote:
+                from .costing import calculate_call_cost
+                cost = calculate_call_cost(call, patched)
+                if cost.get('status') != 'unavailable':
+                    call.update(pricing=patched, cost=cost, recorded_cost=recorded)
+        # Older request records kept the measured provider wall time but did
+        # not promote it to inference_s. Reuse that real measurement; never
+        # infer a duration from round or session wall time.
+        if (call.get('usage_scope') != 'harness_session'
+                and not isinstance(call.get('inference_s'), (int, float))
+                and isinstance(call.get('provider_elapsed_s'), (int, float))):
+            call['inference_s'] = call['provider_elapsed_s']
+        return call
+
     for event in events:
         data = event.get('data') or {}
         if not isinstance(data, dict): continue
         if event['event'] in ('round_start', 'observation'):
             current = data.get('round', data.get('step', current))
         number = data.get('round', data.get('step', current))
+        kind = event['event']
+        if kind in ('inference_start', 'inference'):
+            call = measured_call(data, number)
+            if data.get('usage_scope') == 'harness_session':
+                session_calls[data['call_id']] = call
+                continue
+            # Requests before the first tool round are preparation, not a
+            # session aggregate and not a fabricated extra tool round.
+            if not isinstance(number, int) or number < 1:
+                preparation_calls[data['call_id']] = call
+                continue
         if not isinstance(number, int) or number < 1 or event['event'] in excluded: continue
         row = rounds.setdefault(number, {'round': number, 'status': 'unmeasured', 'elapsed_s': None,
                                          'phase_s': {}, 'calls': [], 'events': []})
-        kind = event['event']
         if kind == 'round_start': row.update(started_at=event['timestamp'], before=data.get('before'), status='running')
         elif kind == 'round_end': row.update(data, ended_at=event['timestamp'])
         elif kind in ('inference_start', 'inference'):
-            calls[data['call_id']] = {**data, 'round': number}
+            calls[data['call_id']] = measured_call(data, number)
+        elif kind in ('phase_start', 'phase_end'): pass
         elif kind not in ('model_output',): row['events'].append(event)
         elif not any(call['round'] == number for call in calls.values()): row['events'].append(event)
     log = LIVE_RUNS.get(run_id)
     clock = getattr(log, '_round_clock', None) if log else None
     if clock and clock.number in rounds: rounds[clock.number].update(clock.snapshot())
     active = bool(log and not log._finished)
-    for call in calls.values():
+    all_calls = [*preparation_calls.values(), *calls.values(), *session_calls.values()]
+    restore_qwen_public_text(events, all_calls)
+    for call in all_calls:
         if call.get('status') == 'running':
             call['status'] = 'running' if active else 'interrupted'
             if active:
-                call['current_wait_s'] = max(0., (datetime.now(timezone.utc)-datetime.fromisoformat(call['started_at'])).total_seconds())
-        rounds[call['round']]['calls'].append(call)
+                elapsed = max(0., (datetime.now(timezone.utc)-datetime.fromisoformat(call['started_at'])).total_seconds())
+                call['current_session_s' if call.get('usage_scope') == 'harness_session' else 'current_wait_s'] = elapsed
+    for call in calls.values(): rounds[call['round']]['calls'].append(call)
     for row in rounds.values():
         if row['status'] == 'running' and not active: row['status'] = 'interrupted'
-    return {'run_id': run_id, 'active': active, 'rounds': list(rounds.values()), 'issues': issues}
+    metadata = next((e.get('data') or {} for e in events if e.get('event') == 'start'), {})
+    result = {'run_id': run_id, 'active': active, 'rounds': list(rounds.values()),
+              'round_numbers': sorted(rounds, reverse=True),
+              'task_instruction': metadata.get('task') if isinstance(metadata.get('task'), str) else None,
+              'preparation_calls': list(preparation_calls.values()),
+              'session_calls': list(session_calls.values()), 'issues': issues}
+    if include_trace:
+        from .execution_trace import execution_trace
+        from .model_router import router_summary
+        result.update(execution_trace=execution_trace(events, all_calls, active),
+                      probability_router=router_summary(all_calls, (metadata.get('settings') or {}).get('router')))
+    return result

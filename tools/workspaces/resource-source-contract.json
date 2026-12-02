@@ -1,0 +1,18 @@
+{
+  "files": {
+    "server/app.py": "12dcb68a812c2fc4b44f12f2e01116793e6103c38d2347cbc7d9688d2a46dd97",
+    "server/backends/process_backend.py": "610ad85d1c7111f4b55582c61dba3da81d495d18ca214e9c16ede0cea7f964ab",
+    "server/behavior_benchmark.py": "f95cc92e01205df740fcb29fcb2abd9af613141ec2ded666da18fc54dec985a7",
+    "server/harnesspai.py": "9941879169d4b903cdb70978e24b7f032155b1321e820b89e25234a3dfb6bb84",
+    "server/loading.py": "f565b351c48fbe84c7d3d6c360efb9af14982d8c78c40d6d6085bde69f48cd32",
+    "server/policy.py": "f1f7aeee747e6d5e7a68e42056f4f89a1fe290e141c793aa40a2e6ec5bbbec10",
+    "server/repair.py": "a9f32375da50a4240cb79123f515e871a6f4170560b513b49a026fea21336053",
+    "server/resource_admission.py": "6374f64bc5027485f73ca6ed410dc66ea3c64b3630a0461e57aa5317da371004",
+    "server/robodojo.py": "d78cde927e9614f199ea7cd93ff58bd9f057f45dce969f9e97d0850c4fe6c24b",
+    "server/runtime_health.py": "ce9b2b9f571c37ae844fc0ff6ed7983bfed802fb6153819afc0b212b593c58be",
+    "tools/workspaces/resource_ledger.py": "f69b12ecb626e47867c124db804835653fc619476c0de00d4fd775cd56ab01c2",
+    "tools/workspaces/resource_runner.py": "3dc2e321bd7aada5b92b94f15f5f2d06721f7dd13ce693f96ece3370270b892f"
+  },
+  "protocol": "native-parent-ack-v1",
+  "schema": "tieract-resource-source-contract-v1"
+}

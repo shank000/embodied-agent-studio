@@ -1,0 +1,23 @@
+# Static official DoH stamps (Cloudflare primary + Google backup), avoids host fake-IP DNS.
+server_names = ['cloudflare', 'google']
+listen_addresses = ['127.0.0.1:53']
+max_clients = 64
+ipv4_servers = true
+ipv6_servers = false
+block_ipv6 = true
+dnscrypt_servers = false
+doh_servers = true
+require_dnssec = true
+require_nolog = false
+require_nofilter = true
+force_tcp = true
+timeout = 10000
+keepalive = 30
+ignore_system_dns = true
+netprobe_timeout = 0
+cache = true
+cache_size = 1024
+[static.'cloudflare']
+stamp = 'sdns://AgcAAAAAAAAABzEuMC4wLjEAEmRucy5jbG91ZGZsYXJlLmNvbQovZG5zLXF1ZXJ5'
+[static.'google']
+stamp = 'sdns://AgUAAAAAAAAABzguOC44LjgACmRucy5nb29nbGUKL2Rucy1xdWVyeQ'

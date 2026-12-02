@@ -1,0 +1,21 @@
+.loading-progress{margin:0 0 12px;padding:12px 14px;background:var(--slate-2);border:0.5px solid var(--slate-6);border-radius:var(--radius-panel);min-width:0}
+.loading-line{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
+.loading-meter{height:4px;margin:10px 0 0;overflow:hidden;border-radius:999px;background:var(--slate-5)}
+.loading-meter span{display:block;height:100%;width:12%;border-radius:inherit;background:var(--indigo-9);transition:width .3s ease}
+.loading-meter[data-mode=indeterminate] span{animation:loading-meter-run 1.2s ease-in-out infinite}
+.loading-progress[data-status=failed] .loading-meter span{background:var(--red-9)}
+@keyframes loading-meter-run{0%{transform:translateX(-110%)}55%{transform:translateX(190%)}100%{transform:translateX(340%)}}
+.loading-label{font-size:var(--font-body);font-weight:600;color:var(--indigo-11)}
+.loading-target{font-size:var(--font-meta);color:var(--slate-11);overflow-wrap:anywhere;min-width:0}
+.loading-elapsed{font-size:var(--font-meta);color:var(--slate-11);font-variant-numeric:tabular-nums;margin-left:auto}
+.loading-stages{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:var(--font-meta);color:var(--slate-11)}
+.loading-error{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;font-size:var(--font-meta);line-height:1.6;color:var(--red-11);margin:10px 0 0}
+.loading-progress[data-status=failed]{background:var(--red-2);border-color:var(--red-6)}
+.loading-progress[data-status=failed] .loading-label{color:var(--red-11)}
+.loading-progress[data-status=succeeded] .loading-label{color:var(--jade-11)}
+.workspace-account-link{display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:var(--font-meta);color:var(--slate-11);white-space:nowrap;text-decoration:none;padding:8px 0}
+.workspace-account-link:hover{color:var(--indigo-11)}
+.workspace-account-link:focus-visible{outline:0.5px solid var(--indigo-11);outline-offset:4px}
+@media(max-width:680px){.loading-progress{padding:10px}.loading-target{flex-basis:100%}.loading-line{gap:8px}.loading-elapsed{margin-left:0}}
+body.studio-ui #studio-physics{font-weight:550;color:var(--slate-12)}body.studio-ui .agent-run-status[data-status=error],body.studio-ui .agent-run-status[data-status=failed]{background:var(--red-3);color:var(--red-11)}body.studio-ui .loading-progress{flex:none}
+

@@ -185,5 +185,6 @@ def catalog():
                 language = language.split("SCENE",1)[1].split(" ",1)[1]
             ids.append(task_id)
             tasks[task_id] = {"name": language, "instruction": language, "criterion": "Official LIBERO BDDL goal predicates; evaluated from simulator state."}
-        scenes[suite] = {"id":suite,"name":suite.upper(),"description":f"Official LIBERO suite ({len(ids)} tasks)","tasks":ids}
+        label = 'LIBERO-Long（LIBERO-10）' if suite == 'libero_10' else suite.upper()
+        scenes[suite] = {"id":suite,"name":label,"description":f"Official LIBERO suite ({len(ids)} tasks)","tasks":ids}
     return scenes, tasks

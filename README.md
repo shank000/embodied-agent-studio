@@ -16,7 +16,7 @@
 ![EmbodiWorks 机械臂仿真工作台](docs/images/workbench.jpg)
 
 **在同一个工作台里，连接模型、执行动作、比较策略。**
-EmbodiWorks 将机器人操作、家庭文字/视觉任务与实验记录放进浏览器。模型提出环境支持的动作，控制链路负责执行，独立环境评价器确认任务结果。
+TierAct（原 EmbodiWorks）将机器人操作、家庭文字与视觉任务以及实验记录放进浏览器。模型提出环境支持的动作，控制链路负责执行，独立环境评价器确认任务结果。
 
 ## 可以做什么
 
@@ -26,9 +26,12 @@ EmbodiWorks 将机器人操作、家庭文字/视觉任务与实验记录放进�
 | RoboDojo | 已接入交互仿真适配器（双 ARX X5、三路原生相机）及独立官方基准；原生验收待 Linux GPU / Isaac Sim 5.1 环境，见[接入与验收指南](docs/robodojo.md)。 |
 | BEHAVIOR / OmniGibson | 已接入 R1Pro 整机控制、RGB/深度与 BDDL/Q 评价，以及官方评估器计划、运行和结果归档；原生 SDK 验收待独立 RTX 主机与许可资产，见[部署与验收](docs/omnigibson.md)。 |
 | 机器人操作 | MuJoCo 支持 Panda、SO-101、RM65 + GaiaHand、双／三 Panda 和七类场景；其他后端提供各自官方机器人与任务。 |
-| Harness 与模型独立配置 | 工作台闭环、Codex CLI、Claude Code、DeepSeek Harness（dsh）、HTTP harness 分别搭配支持的模型 API／路由服务；另支持 SmolVLA 与自定义 VLA/WAM。[配置方法](docs/USAGE.md#harness-与模型分别配置) |
+| 模型 API | 在工作区维护模型和服务商目录，测试连接、查询能力，并从工作台和测评方法选择已配置的模型。模型密钥由用户在各自工作区绑定。 |
+| 智能体工作流 | 在装配画布组合观测、规划与执行模块，从 Robot Harness 库创建模板。工作台闭环和各 CLI Harness 的可用性取决于所选环境、运行器和模型。[配置与验收](docs/QA_HARNESS.md) |
 | 组合决策 | 主 Agent、决策器和动作策略分别配置；支持单决策、级联复核与加权投票。 |
-| 对照实验 | 冻结方法版本与协议，在同一初态、配对种子下比较，保留验证晋升与回滚记录。 |
+| 路由决策 | 模型请求级 Router 按配置选择模型。子任务路由独立保存策略和候选绑定，按执行边界衔接 Agent、VLA 与 Hybrid。正式对照须通过同初态与控制权交接预检。 |
+| 训练与评测 | 冻结方法和执行条件，预检后启动测评。按环境原生验收比较成功率、Token 和耗时，结果保留逐轮证据。 |
+| 仿真采集与训练 | 在配置了隔离运行器的 Linux 工作区，针对 MuJoCo SO-101 采集并冻结开发数据，验证 LeRobot 读取和 SmolVLA 单步训练。其他训练器以各自的实际验收为准。[安装说明](docs/INSTALL.md#可选仿真采集与-smolvla-训练) |
 | 程序策略演化 | [HarnessPAI](docs/HARNESSPAI.md) 官方调度、失败反馈、程序改写与分离种子验收；MuJoCo / Panda 本地适配，冻结模型权重，保存经验和视频。 |
 | 结果可追溯 | 可选轨迹视频、完整逐轮输入输出与阶段耗时、恢复记录、费用归因，以及动作前后观察和原生奖励的训练数据导出。 |
 
@@ -70,6 +73,7 @@ npm start
 ## 文档与参与
 
 - [安装与平台说明](docs/INSTALL.md) · [完整使用指南](docs/USAGE.md)
+- [远程 GPU、前后端分离和独立工作区](docs/REMOTE_SERVER.md)
 - [Harness／模型配置与验收记录](docs/QA_HARNESS.md)：区分真实模型试验、官方 CLI 本机协议验证与待验收范围。
 - [多后端指南](docs/simulators.md) · [家庭环境](docs/household-environments.md) · [LIBERO](docs/libero.md) · [ManiSkill](docs/maniskill.md) · [Isaac](docs/isaac.md)
 - [RoboCasa365 厨房任务](docs/robocasa365.md) · [RoboDojo 基准评测](docs/robodojo.md) · [BEHAVIOR / OmniGibson](docs/omnigibson.md)

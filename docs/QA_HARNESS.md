@@ -2,6 +2,40 @@
 
 [使用指南](USAGE.md#harness-与模型分别配置) · [安装指南](INSTALL.md)
 
+## 2026-11-02 自主工具编排验收
+
+使用方式见 [自主机器人 Harness](AUTONOMOUS_HARNESS.md)。保留默认动作决策模式；新增 Codex CLI、Claude Code 与 dsh 的原生持续会话。新增 MCP 依赖为官方 Python SDK `2.3.0`。
+
+| 验收范围 | 实际结果 |
+| --- | --- |
+| 三套官方 CLI → 本地模型协议服务 → 机器人 MCP | 连续工具调用、新相机反馈、错误、停止与鉴权隔离通过；dsh 覆盖 Responses / Chat / Messages。 |
+| 三套官方 CLI → 官方 MCP → MuJoCo / Panda | 真实相机、视觉 HTTP 工具、连续两次 IK / 物理动作与反馈通过。 |
+| Codex → 配置的 HTTP VLA → MuJoCo | 一个两帧 actuator_targets 动作块执行，实际关节变化及反馈回传通过。 |
+| 真实运动中停止 | 已提交动作停止，迟到工具不能继续执行；失败记录保留。 |
+| 完成声明与环境事实 | 测试模型宣称完成，但未抬起红块，任务保持 unverified；没有放宽环境判据。 |
+| 生命周期与工具单元验收 | 25 项通过，覆盖过期观察、未知/错误参数计数、交互和策略预算、会话超时、环境断线、终态竞争、取消、秘密脱敏、未知计时与配置兼容。 |
+| 浏览器配置操作 | Codex 自主模式保存重开；Claude 工具配置、留空密钥保留；dsh/动作模式/自主模式切换；删除工具保存均通过。 |
+| 浏览器连续执行 | 本地 Messages fixture + Claude Code，5 次工具交互、两次实际动作，墙钟约 4.43 秒、仿真约 1.76 秒，最终 unverified。 |
+| UI 与构建 | 131 项 UI 回归通过；生产构建通过。 |
+
+浏览器实验记录：`20261102T104656-47dcda4220`。测试服务与主程序共用本机时曾出现内存压力引发的渲染分配失败；通过已提供的“重新加载环境”恢复后完成上述执行检查。临时 8023/8024 服务验收后关闭，正式服务使用 8004。
+
+全部模型响应由本机协议 fixture 提供，未调用付费模型。真实 CLI、机器人 MCP、MuJoCo 渲染及动作执行不是 mock；这些结果验证接口和生命周期，不证明真实模型的复合任务成功率，也未重复验收远程 Isaac/OmniGibson 等原生栈。
+
+复现命令（使用项目虚拟环境；官方 CLI 需先 `npm ci`）：
+
+```powershell
+.venv/Scripts/python.exe -m unittest tests.test_autonomy tests.test_autonomy_tools -v
+$env:EMBODIWORKS_AUTONOMY_CLI_TESTS='1'
+$env:EMBODIWORKS_AUTONOMY_NATIVE_TESTS='1'
+$env:RUN_DSH_RUNTIME_TESTS='1'
+.venv/Scripts/python.exe -m unittest tests.test_autonomy_cli tests.test_autonomy_native tests.test_autonomy_dsh -v
+npm run test:ui
+npm run build
+```
+
+Linux 原生渲染验收已纳入现有 OSMesa CI 作业；本次本机验收不等于该 CI 已在 GitHub 运行。
+
 ## 2026-11-02 实际界面验收基线
 
 验收环境为 Windows、MuJoCo 3.13.0、Franka Panda、桌面场景、布局种子 42。操作从浏览器界面完成，包括配置、保存、关闭后重开、切换、启动、停止和失败恢复。本节覆盖工作台视觉闭环、Codex CLI 与自定义 HTTP harness。

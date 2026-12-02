@@ -6,6 +6,7 @@ import time
 from typing import Literal
 from urllib.parse import urlsplit
 
+from .workspace_network import workspace_proxy_enabled
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -107,7 +108,7 @@ async def choose_candidate(config, context, candidates, *, api_key='', cameras=(
                 body['assets'][reference] = {'type': 'image', 'format': 'jpg', 'data_base64': camera['image_base64']}
                 # References are values in state, not merely dictionary keys.
                 state['cameras'][camera['name']] = reference
-    async with httpx.AsyncClient(timeout=config.timeout_s, trust_env=False) as client:
+    async with httpx.AsyncClient(timeout=config.timeout_s, trust_env=workspace_proxy_enabled()) as client:
         response = await client.post(config.endpoint(), json=body, headers=headers)
     try: returned = response.json()
     except ValueError: returned = {'content': response.text}

@@ -111,7 +111,7 @@ def make_model(model_id: str, scene_id='tabletop', seed=42):
 
 
 class Simulation:
-    def __init__(self, model_id='panda', render=True, scene_id='tabletop', seed=42, task_id=None):
+    def __init__(self, model_id='panda', render=True, scene_id='tabletop', seed=42, task_id=None, paused=False):
         self.renderer = None
         self.render_enabled = render
         self.render_suspended = False
@@ -122,14 +122,14 @@ class Simulation:
         self.events = []
         self.event_seq = 0
         self.scene_id, self.seed, self.task_id = scene_id, seed, task_id or SCENES[scene_id]['tasks'][0]
-        self.load(model_id)
+        self.load(model_id, paused=paused)
 
     def event(self, message, kind='info'):
         self.event_seq += 1
         self.events.append({'id': self.event_seq, 'message': message, 'kind': kind})
         self.events = self.events[-25:]
 
-    def load(self, model_id, scene_id=None, seed=None, task_id=None):
+    def load(self, model_id, scene_id=None, seed=None, task_id=None, paused=False):
         if model_id not in MODELS:
             raise ValueError('不支持的机械臂型号。')
         scene_id = scene_id or self.scene_id
@@ -145,7 +145,6 @@ class Simulation:
         self.model, self.data = model, data
         self.model_id, self.platform_config = model_id, MODELS[model_id]
         self.scene_id, self.seed, self.task_id = scene_id, seed, task_id
-        self.generation += 1
         self.cam = mujoco.MjvCamera()
         mujoco.mjv_defaultCamera(self.cam)
         self.opt = mujoco.MjvOption()
@@ -182,7 +181,7 @@ class Simulation:
                 'wrist_camera': prefix+'wrist_cam'}
             self.all_actuators.extend(actuators)
         self._activate_robot('arm1')
-        self.reset(log=False)
+        self.reset(log=False, paused=paused)
         self.set_view('perspective')
         self.set_flags(self.flags)
         if self.render_enabled:
@@ -229,7 +228,10 @@ class Simulation:
             self._activate_robot(previous)
             raise
 
-    def reset(self, log=True):
+    def reset(self, log=True, paused=False):
+        # A reset starts a new physical episode, even when the model is unchanged.
+        # Invalidate observations and actions from the previous episode.
+        self.generation += 1
         mujoco.mj_resetData(self.model, self.data)
         for item in self.all_actuators:
             index = item['index']
@@ -241,7 +243,7 @@ class Simulation:
                 self.data.qpos[item['qpos_index']] = self.home_ctrl[index]
         self.data.ctrl[:] = self.home_ctrl
         self.model.opt.gravity[:] = [0, 0, -9.81]
-        self.paused = False
+        self.paused = bool(paused)
         self.motion = None
         self.pose_goal = None
         self.task = {'status': 'idle', 'title': '等待指令', 'steps': [], 'step': -1, 'progress': 0}
@@ -595,10 +597,10 @@ class Simulation:
         action = payload['action']
         if action != 'replay_frame' and action not in ('view', 'camera', 'flags', 'checkpoint', 'observe'):
             self.playback = None
-        if action == 'load': self.load(payload['model'], payload.get('scene_id'), payload.get('seed'), payload.get('task_id'))
-        elif action == 'scene': self.load(self.model_id, payload['scene_id'], payload.get('seed'), payload.get('task_id'))
+        if action == 'load': self.load(payload['model'], payload.get('scene_id'), payload.get('seed'), payload.get('task_id'), paused=bool(payload.get('paused')))
+        elif action == 'scene': self.load(self.model_id, payload['scene_id'], payload.get('seed'), payload.get('task_id'), paused=bool(payload.get('paused')))
         elif action == 'select_robot': return self.select_robot(payload['robot_id'])
-        elif action == 'reset': self.reset()
+        elif action == 'reset': self.reset(paused=bool(payload.get('paused')))
         elif action == 'pause': self.paused = bool(payload['value'])
         elif action == 'render_suspend':
             self.render_suspended = bool(payload['value'])
@@ -613,7 +615,6 @@ class Simulation:
             self.cancel_motion(); self.paused = True
             self.run_deadline = None; self.stop_on_success = False
         elif action == 'run_limits':
-            self.evaluator = TaskEvaluator(self, self.task_id)
             self.run_deadline = self.data.time + payload['duration_s']
             self.stop_on_success = payload['evaluator_stop']
         elif action == 'verify_task': return self.verify_task(payload['generation'])
@@ -721,6 +722,21 @@ class Simulation:
             raise ValueError('状态记录的 MuJoCo 版本与当前版本不一致。')
         if saved.get('state_schema', 'mujoco-integration-v1') != 'mujoco-integration-v1':
             raise ValueError('不支持的 MuJoCo 状态格式。')
+
+    video_camera_names = ('front', 'side', 'wrist')
+
+    def render_video_views(self):
+        options = mujoco.MjvOption()
+        options.geomgroup[3:] = 0
+        native = ('agent_front', 'agent_side', self.robots[self.active_robot]['wrist_camera'])
+        images = {}
+        for name, camera in zip(self.video_camera_names, native):
+            try:
+                self.renderer.update_scene(self.data, camera=self.model.camera(camera).id, scene_option=options)
+                images[name] = self.renderer.render().copy()
+            except Exception as exc:
+                images[name] = exc
+        return images
 
     def render_rgb(self):
         self.renderer.update_scene(self.data, camera=self.cam, scene_option=self.opt)

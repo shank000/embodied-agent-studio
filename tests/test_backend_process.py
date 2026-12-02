@@ -10,11 +10,14 @@ import time
 import unittest
 from unittest.mock import patch
 
+import numpy as np
 from PIL import Image
 from fastapi import HTTPException
 
 from server.backends.process_backend import BackendProcessError, ProcessBackend, ROOT, _decode_image
 from server.backends.runtime import dispatch
+
+from tests.worker_health import isolate_worker_health as setUpModule
 
 
 FAKE_RUNTIME = r'''
@@ -23,6 +26,8 @@ import os
 import sys
 import time
 import types
+# This protocol fixture renders 2x3 pixels; it needs no BLAS worker pool.
+os.environ['OPENBLAS_NUM_THREADS'] = '1'
 import numpy as np
 from PIL import Image
 sys.path.insert(0, __PROJECT_ROOT__)
@@ -55,6 +60,7 @@ class Simulation:
         elif action == 'hang': time.sleep(10)
         elif action == 'pause_after': self.pause_after = payload['time']
         elif action == 'load': self.model_id = payload['model']; self.generation += 1
+        elif action == 'reset': time.sleep(payload.get('delay',0)); self.time=0.; self.generation+=1
         return 'received 中文'
     def step(self):
         self.time = round(self.time + self.timestep, 8)
@@ -257,6 +263,105 @@ time.sleep(30)
             backend.command({'action': 'hang'})
         self.assertIsNotNone(backend.process.poll())
 
+    def test_other_engine_reset_deadline_is_unchanged_and_never_retried(self):
+        backend=self.backend(startup_timeout_s=2.,command_timeout_s=.05)
+        with self.assertRaisesRegex(BackendProcessError,'0.05 秒'):
+            backend.command({'action':'reset','delay':10})
+        self.assertIsNotNone(backend.process.poll())
+
+    def test_robodojo62_rejects_in_process_initialization_before_sending_any_rpc(self):
+        backend = self.backend()
+        backend.engine_id = 'robodojo'
+        backend._state['backend']['profile'] = 'isaacsim62-research'
+        sequence = backend._sequence
+        for action in ('reset', 'scene', 'load'):
+            with self.assertRaisesRegex(ValueError, '新的原生进程'):
+                backend.command({'action': action})
+            self.assertEqual(backend._sequence, sequence)
+            self.assertIsNone(backend.process.poll())
+        backend.command({'action': 'pause', 'value': True})
+        self.assertTrue(backend.paused)
+
+    def test_omni62_requires_fresh_child_and_legacy_load_uses_initialization_budget(self):
+        backend = self.backend(startup_timeout_s=2.,command_timeout_s=.05)
+        backend.engine_id = 'omnigibson'
+        backend._state['backend']['profile'] = 'isaacsim62-research'
+        sequence = backend._sequence
+        with self.assertRaisesRegex(ValueError,'新的原生进程'):
+            backend.command({'action':'reset'})
+        self.assertEqual(backend._sequence,sequence)
+        backend._state['backend']['profile'] = 'official-5.1'
+        backend.command({'action':'reset','delay':.15})
+        self.assertEqual(backend.state()['time'],0)
+        with self.assertRaisesRegex(BackendProcessError,'0.05 秒'):
+            backend.command({'action':'hang'})
+
+    def test_first_frame_shares_startup_deadline_without_expanding_later_actions(self):
+        source=self.script.read_text(encoding='utf-8').replace('    def render(self):',
+            '    def render(self):\n        time.sleep(.15)')
+        self.script.write_text(source,encoding='utf-8')
+        backend=self.backend(startup_timeout_s=2.,command_timeout_s=.05)
+        self.assertTrue(backend.render())
+        backend.command({'action':'pause','value':True})
+        with self.assertRaisesRegex(BackendProcessError,'0.05 秒'):
+            backend.render()
+
+    def test_omni_constructor_selection_keeps_activity_separate_from_scene(self):
+        source = self.script.read_text(encoding='utf-8').replace('def __init__(self):',
+            "def __init__(self, model_id='default', scene_id='default', task_id='default', seed=0):")
+        source = source.replace("self.model_id = 'panda'", "self.model_id = model_id; self.selection = dict(scene_id=scene_id, task_id=task_id, seed=seed)")
+        source = source.replace("'model': self.model_id,", "**self.selection, 'model': self.model_id,")
+        source = source.replace('genesis_backend','omnigibson_backend').replace('GenesisSimulation','OmniGibsonSimulation')
+        self.script.write_text(source,encoding='utf-8')
+        backend=self.backend(engine_id='omnigibson',initial_selection={
+            'model_id':'r1pro','scene_id':'Rs_int','task_id':'store_batteries','seed':0})
+        self.assertEqual(backend.state()['scene_id'],'Rs_int')
+        self.assertEqual(backend.state()['task_id'],'store_batteries')
+        self.assertEqual(backend._sequence,0)
+
+    def test_initial_selection_reaches_constructor_in_new_child_without_default_scene(self):
+        source = self.script.read_text(encoding='utf-8').replace('def __init__(self):',
+            "def __init__(self, model_id='default', scene_id='default', task_id='default', seed=0):")
+        source = source.replace("self.model_id = 'panda'", "self.model_id = model_id; self.selection = dict(scene_id=scene_id, task_id=task_id, seed=seed)")
+        source = source.replace("'model': self.model_id,", "**self.selection, 'model': self.model_id,")
+        source = source.replace('genesis_backend', 'robodojo_backend').replace('GenesisSimulation', 'RoboDojoSimulation')
+        self.script.write_text(source, encoding='utf-8')
+        backend = self.backend(engine_id='robodojo', initial_selection={
+            'model_id':'arx_x5', 'scene_id':'push_T', 'task_id':'push_T', 'seed':4})
+        self.assertEqual(backend.state()['model'], 'arx_x5')
+        self.assertEqual(backend.state()['task_id'], 'push_T')
+        self.assertEqual(backend.state()['seed'], 4)
+        self.assertEqual(backend._sequence, 0)
+
+    def test_initial_selection_rejects_code_and_unrelated_engine_before_spawn(self):
+        from server.backends.runtime import validate_initial_selection
+        for engine, selection in [('genesis', {'seed': 1}), ('robodojo', {'module':'evil'}),
+                                  ('robodojo', {'seed':True}), ('robodojo', {'scene_id':None})]:
+            with self.subTest(engine=engine, selection=selection), self.assertRaises(ValueError):
+                validate_initial_selection(engine, selection)
+
+    def test_original_startup_error_is_sent_before_fast_shutdown_and_noisy_cleanup(self):
+        # Real subprocess transport: cleanup deliberately exits before Python
+        # could emit anything else, matching Kit fast shutdown's failure mode.
+        source = self.script.read_text(encoding='utf-8')
+        source = source.replace('    def __init__(self):', '''    def __init__(self):
+        from server.backends.native_lifecycle import defer_startup_cleanup
+        def close():
+            os.write(2, b'invalid UsdAttribute cleanup warning\\n' * 2000)
+            os._exit(23)
+        assert defer_startup_cleanup(close)
+        class UnStableError(RuntimeError): pass
+        error=UnStableError('All scene Unstable Error!')
+        error.add_note('task=hang_mugs_random seed=0 eval_seed=0 layout_index=0 layout=official.json')
+        raise error
+''')
+        self.script.write_text(source, encoding='utf-8')
+        with self.assertRaises(BackendProcessError) as failure:
+            self.backend()
+        self.assertTrue(str(failure.exception).startswith('genesis UnStableError: All scene Unstable Error!'))
+        self.assertIn('task=hang_mugs_random seed=0 eval_seed=0 layout_index=0 layout=official.json',str(failure.exception))
+        self.assertNotIn('协议输出已关闭',str(failure.exception))
+
     def test_send_deadline_reaps_child_that_stops_reading_and_reclaims_owned_threads(self):
         payload, _ = self.stalled_input_runtime()
         backend = self.backend(command_timeout_s=.15)
@@ -420,6 +525,21 @@ class RuntimeSamplingTests(unittest.TestCase):
         self.assertEqual(len(result['samples']), 3)
         self.assertIn('native camera failed', result['samples'][0]['rgb_error'])
         self.assertNotIn('png_base64', result['samples'][1])
+
+    def test_video_prefers_cheap_renderer_when_available(self):
+        class Simulation:
+            paused = False
+            render_suspended = False
+            steps = 0
+            def state(self): return {'time': self.steps * .01}
+            def step(self): self.steps += 1
+            def trajectory_frame(self): return {'time': self.steps * .01}
+            def render_rgb(self): raise AssertionError('full observation renderer must not be used')
+            def render_video_rgb(self): return np.array([[[1, 2, 3]]], dtype=np.uint8)
+        result = dispatch(Simulation(), 'advance', {
+            'steps': 2, 'recording': {'video_enabled': True, 'video_fps': 20.}})
+        self.assertTrue(result['samples'][0]['png_base64'])
+        self.assertNotIn('rgb_error', result['samples'][0])
 
 
 if __name__ == '__main__':

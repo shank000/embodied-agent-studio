@@ -4,8 +4,13 @@ No SDK import, asset download or task sampling happens during catalog discovery.
 The bundled entry is the upstream r1pro_behavior.yaml example, not a claim that
 all 1,000 activities have an installed, robot-compatible initial state.
 """
+from copy import deepcopy
 from pathlib import Path
 import re
+from threading import Lock
+
+_CATALOG_LOCK = Lock()
+_CATALOG_CACHE: dict[str, tuple[tuple, dict, dict]] = {}
 
 UPSTREAM = 'https://github.com/StanfordVL/BEHAVIOR-1K'
 SOURCE_REF = 'v3.9.4'
@@ -42,6 +47,18 @@ def catalog(data_path=None):
     # Old asset templates and hidden/public evaluation splits are not silently
     # reinterpreted as compatible research task instances.
     base = root / '2026-challenge-task-instances' / 'scenes'
+    base_key = str(base)
+    try:
+        base_mtime = base.stat().st_mtime_ns
+        scene_dirs = sorted(d for d in base.iterdir() if d.is_dir())
+        dir_sig = (base_mtime, tuple((d.name, (d / 'json').stat().st_mtime_ns)
+                                     for d in scene_dirs if (d / 'json').is_dir()))
+    except OSError:
+        return MODELS.copy(), scenes, tasks
+    with _CATALOG_LOCK:
+        cached = _CATALOG_CACHE.get(base_key)
+        if cached is not None and cached[0] == dir_sig:
+            return MODELS.copy(), deepcopy(cached[1]), deepcopy(cached[2])
     for file in sorted(base.glob('*/json/*_template.json')):
         scene = file.parent.parent.name
         prefix = scene + '_task_'
@@ -63,6 +80,10 @@ def catalog(data_path=None):
         if instance not in instances:
             instances.append(instance)
             instances.sort()
+    with _CATALOG_LOCK:
+        if len(_CATALOG_CACHE) >= 16:
+            _CATALOG_CACHE.clear()
+        _CATALOG_CACHE[base_key] = (dir_sig, deepcopy(scenes), deepcopy(tasks))
     return MODELS.copy(), scenes, tasks
 
 

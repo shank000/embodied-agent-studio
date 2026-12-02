@@ -1,5 +1,9 @@
 # 家庭任务环境：ALFWorld 与 AI2-THOR
 
+当前 Spark 是 ARM64 Linux。平台固定的 AI2-THOR 5.0 与 ALFWorld 所需 AI2-THOR 2.1 官方 Linux Unity 程序使用 x86_64，不能通过安装 ARM Python 包解决。环境目录会显示“当前架构不支持”，安装及加载前明确拒绝，不反复下载、不以文字预览替代视觉环境。按本次部署选择，仅使用 Spark，保留这两项架构阻塞；ALFWorld 文字环境仍可正常使用。
+
+依据：[官方 Linux 构建目标](https://github.com/allenai/ai2thor/blob/main/unity/Assets/Editor/Build.cs)、[官方构建平台](https://github.com/allenai/ai2thor/blob/main/ai2thor/platform.py)。下面的视觉安装与已验收记录适用于对应的 x86_64 本机 / WSL 环境，不代表 Spark 已通过视觉验收。
+
 家庭任务有三个独立入口，使用各自官方 SDK 的状态转换、观察和任务证据：
 
 | 选择项 | 引擎 ID | 观察与任务 |

@@ -1,4 +1,5 @@
 """MJPEG framing works with a paused worker; no native simulation is started."""
+import asyncio
 import io
 from email import policy
 from email.parser import BytesParser
@@ -29,6 +30,22 @@ class Connection:
 
 
 class MjpegStreamTests(unittest.IsolatedAsyncioTestCase):
+    async def test_paused_frame_keeps_flowing_through_a_buffering_proxy(self):
+        image = jpeg('#668877')
+        worker = SimpleNamespace(lock=Lock(), frame=7, jpeg=image, failure=None)
+        with patch('server.app.worker', worker):
+            response = await stream(Connection())
+            chunks = response.body_iterator
+            try:
+                await anext(chunks)
+                first = await anext(chunks)
+                repeated = await asyncio.wait_for(anext(chunks), timeout=3.)
+                self.assertEqual(repeated, first)
+                self.assertEqual(worker.frame, 7)
+                self.assertEqual(worker.jpeg, image)
+            finally:
+                await chunks.aclose()
+
     async def test_paused_first_frame_is_complete_without_waiting_for_another_image(self):
         image = jpeg('#668877')
         worker = SimpleNamespace(lock=Lock(), frame=7, jpeg=image, failure=None)

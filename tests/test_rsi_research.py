@@ -19,6 +19,8 @@ from server.artifacts import register_method
 from server.composition import CompositionController
 from server.runlog import RunLog
 
+from tests.worker_health import isolate_worker_health as setUpModule
+
 
 class IsolatedResearchCase(unittest.TestCase):
     def setUp(self):
@@ -232,7 +234,9 @@ class ResearchIntegrationTests(IsolatedResearchCase):
             for trial in rows:
                 self.assertEqual(trial['video']['status'], 'saved', trial)
                 self.assertGreater(trial['video']['frame_count'], 1)
-                self.assertEqual(trial['video']['fps'], 20)
+                self.assertEqual(trial['video']['fps'], 15)
+                self.assertEqual(trial['video']['source'], 'native')
+                self.assertEqual(trial['video']['dropped_intervals'], 0)
             for body in self.server.requests[-2:]:
                 self.assertEqual([camera['name'] for camera in body['observation']['cameras']], ['front', 'side', 'wrist'])
                 self.assertNotIn('blocks', body['observation'])

@@ -1,0 +1,7 @@
+body.studio-ui .currency-control{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:400;max-width:100%;vertical-align:middle}
+body.studio-ui .currency-switch{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--slate-6);border-radius:7px;background:var(--slate-2);flex:none}
+body.studio-ui .currency-switch>button,body.studio-ui #lab-view .currency-switch>button{border:0;border-radius:4px;background:transparent;color:var(--slate-11);font-weight:500;font-family:inherit;font-size:12px;line-height:1.5;padding:3px 7px;min-height:25px;margin:0;white-space:nowrap;width:auto}
+body.studio-ui .currency-switch>button[aria-pressed=true],body.studio-ui #lab-view .currency-switch>button[aria-pressed=true]{background:var(--indigo-9);color:var(--white);box-shadow:0 1px 2px #1d316412}
+body.studio-ui #lab-view .lab-summary-grid>[data-currency-host]>dt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+body.studio-ui #lab-view .lab-summary-grid>[data-currency-host]{min-width:0;overflow:visible}
+body.studio-ui [data-currency-amount]{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

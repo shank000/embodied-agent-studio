@@ -18,8 +18,11 @@ from urllib.parse import urlsplit, urlunsplit
 from urllib.request import urlopen
 import zipfile
 
+from .thor_runtime import require_native_platform
+
 
 def _build_spec():
+    require_native_platform()
     if version('ai2thor') != '2.1.0':
         raise RuntimeError('ALFWorld 视觉构建需要独立 ai2thor==2.1.0 环境。')
     from ai2thor._builds import BUILDS

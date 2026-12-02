@@ -1,0 +1,22 @@
+/* One page scroller at every width: the viewport shell never scrolls as well. */
+html:has(body.studio-ui[data-studio-page]){height:100%;overflow:hidden;overscroll-behavior:none}
+body.studio-ui[data-studio-page]{height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none}
+body.studio-ui[data-studio-page] .app{height:100dvh;min-height:0;overflow:hidden}
+body.studio-ui[data-studio-page] .shell{box-sizing:border-box;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden}
+body.studio-ui[data-studio-page] main{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;scroll-padding-block:16px}
+body.studio-ui[data-studio-page]:not([data-studio-page=workspace]) main>:is(.research-view,.benchmarks-view){flex:0 0 auto;height:auto;min-height:0;max-height:none;overflow:visible}
+/* Independently sized lists and raw text keep their own intentional scroll,
+   but hitting either boundary must not move the page underneath them. */
+body.studio-ui :is(.lab-history-side,.log-list-panel,.tieract-config-fields,.surface-dialog-fields,.studio-dock-content,.workspace-nav,.library,.layout-fixed-height,textarea,pre){overscroll-behavior-y:contain}
+body.studio-ui :is(.monitor-table-scroll,.result-table-wrap,.evaluation-table-wrap){overscroll-behavior-x:contain}
+body.studio-ui:has(dialog[open]) main{overflow:hidden}
+body.studio-ui dialog{overscroll-behavior:contain}
+@media(max-width:950px){
+ body.studio-ui #lab-view .lab-history-side{position:static;max-height:none;overflow:visible;padding:0}
+}
+@media(max-width:760px){
+ body.studio-ui #logs-view .log-list-panel{position:static;max-height:none;overflow:visible}
+}
+@media print{
+ html:has(body.studio-ui[data-studio-page]),body.studio-ui[data-studio-page],body.studio-ui[data-studio-page] :is(.app,.shell,main){height:auto;max-height:none;overflow:visible}
+}

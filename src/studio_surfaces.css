@@ -1,0 +1,234 @@
+/* Presentation only: shared surfaces for configuration and experiment workspaces. */
+body.studio-ui dialog {
+  color: var(--slate-12);
+  background: var(--white);
+  border: 0.5px solid var(--slate-6);
+  border-radius: var(--radius-panel);
+  padding: 28px;
+  box-shadow: var(--shadow-overlay);
+  scrollbar-gutter: stable;
+}
+body.studio-ui dialog::backdrop { background: var(--slate-a8); backdrop-filter: none; }
+body.studio-ui dialog h2 { color: var(--slate-12); font-size: var(--font-body); font-weight: 650; letter-spacing: -.4px; margin: 0 36px 24px 0; }
+body.studio-ui dialog h3 { color: var(--slate-12); }
+body.studio-ui dialog :is(p, li) { font-size: var(--font-body); line-height: 1.75; overflow-wrap: anywhere; }
+body.studio-ui dialog .eyebrow { color: var(--slate-12); font-size: var(--font-meta); letter-spacing: .8px; margin-bottom: 8px; }
+body.studio-ui .dialog-close { top: 18px; right: 18px; color: var(--slate-12); border-radius: var(--radius-control); background: var(--slate-2); width: 32px; height: 32px; }
+body.studio-ui :is(#agent-config-dialog, #policy-config-dialog) { width: 680px; max-width: calc(100vw - 40px); max-height: calc(100dvh - 48px); }
+body.studio-ui .config-form { gap: 18px; }
+body.studio-ui .config-form label { color: var(--slate-11); font-size: var(--font-body); line-height: 1.6; gap: 7px; min-width: 0; }
+body.studio-ui :is(.config-form, .rsi-view, .analysis-filters, .benchmark-field, .expense-form) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea),
+body.studio-ui :is(#repair-dialog input:not([type=checkbox]), #repair-dialog select, #repair-dialog textarea, .benchmark-json) {
+  background: var(--slate-3);
+  color: var(--slate-12);
+  border: 0.5px solid var(--slate-7);
+  border-radius: var(--radius-panel);
+  padding: 10px 12px;
+  font-size: var(--font-body);
+  line-height: 1.5;
+  min-width: 0;
+  max-width: 100%;
+}
+body.studio-ui :is(.config-form, .rsi-view, .analysis-filters, .benchmark-field, .expense-form) :is(input, select, textarea):focus-visible,
+body.studio-ui :is(#repair-dialog input, #repair-dialog select, #repair-dialog textarea, .benchmark-json):focus-visible {
+  outline: 0.5px solid var(--indigo-11);
+  outline-offset: 2px;
+}
+body.studio-ui .config-form :is(input, select, textarea):disabled { background: var(--slate-3); color: var(--slate-12); }
+body.studio-ui .config-columns { gap: 16px; }
+body.studio-ui .agent-config-section { border-top: 0.5px solid var(--slate-6); margin: 12px 0 0; padding-top: 20px; font-size: var(--font-body); font-weight: 650; color: var(--slate-12); }
+body.studio-ui :is(.config-help, .help-note) { color: var(--slate-11); font-size: var(--font-meta); line-height: 1.75; }
+body.studio-ui :is(.config-error, .round-list-error, .pricing-source-error, #repair-recovery-error) { color: var(--red-11); font-size: var(--font-body); line-height: 1.7; overflow-wrap: anywhere; }
+body.studio-ui :is(.harness-http-fields, #autonomy-settings) { background: var(--slate-2); border: 0.5px solid var(--slate-6); border-radius: var(--radius-control); padding: 16px; }
+body.studio-ui .autonomy-tool { border-color: var(--slate-6); border-radius: var(--radius-control); background: var(--white); gap: 14px; }
+body.studio-ui .autonomy-tool legend { color: var(--slate-12); font-size: var(--font-body); font-weight: 600; }
+body.studio-ui :is(.result-management-dialog, #layout-size-dialog) { width: 530px; max-width: calc(100vw - 32px); }
+body.studio-ui .result-dialog-actions { gap: 10px; padding-top: 14px; border-top: 0.5px solid var(--slate-6); }
+body.studio-ui :is(.result-delete-name, .result-delete-id, .result-batch-delete-list) { color: var(--slate-12); overflow-wrap: anywhere; }
+body.studio-ui .result-danger, body.studio-ui .benchmark-stop { color: var(--red-11); border-color: var(--red-6); }
+body.studio-ui .result-danger-button { background: var(--red-3); border-color: var(--red-7); color: var(--red-11); }
+body.studio-ui .result-danger-button:hover:not(:disabled) { background: var(--slate-4); }
+
+/* Results remain an honest view of existing records; only their presentation changes. */
+body.studio-ui .research-intro { margin: 12px 0 22px; gap: 20px; }
+body.studio-ui .research-intro h2 { color: var(--slate-12); font-size: var(--font-title); font-weight: 650; margin: 4px 0 8px; }
+body.studio-ui :is(.research-intro p, .research-note, .analysis-filters label, .log-list-panel > label) { color: var(--slate-11); font-size: var(--font-body); line-height: 1.7; }
+body.studio-ui .results-tabs { gap: 16px; border-color: var(--slate-6); margin-bottom: 20px; }
+body.studio-ui .results-tabs button { font-size: var(--font-body); padding: 12px 4px; color: var(--slate-12); }
+body.studio-ui .results-tabs button.selected { color: var(--indigo-11); border-bottom-color: var(--indigo-7); font-weight: 650; }
+body.studio-ui .logs-layout:not(.layout-custom-columns) { grid-template-columns: minmax(270px, 310px) minmax(0, 1fr); gap: 16px; }
+body.studio-ui .log-list-panel { padding: 18px; border-radius: var(--radius-control); scrollbar-width: thin; scrollbar-color: var(--slate-8) transparent; }
+body.studio-ui .log-list-panel > label { font-size: var(--font-meta); gap: 6px; margin-bottom: 12px; }
+body.studio-ui .log-list-panel select { width: 100%; min-width: 0; border-color: var(--slate-7); background: var(--slate-3); color: var(--slate-12); border-radius: var(--radius-control); padding: 8px 10px; font-size: var(--font-body); }
+body.studio-ui .run-select-row { border-bottom: 0.5px solid var(--slate-7); }
+body.studio-ui .run-select-control { padding-top: 18px; }
+body.studio-ui .run-select-control input { accent-color: var(--indigo-9); }
+body.studio-ui .run-list-item { border: 0.5px solid transparent; border-radius: var(--radius-control); padding: 14px 10px; }
+body.studio-ui .run-list-item:hover { background: var(--slate-4); border-color: var(--slate-8); }
+body.studio-ui .run-list-item.selected { background: var(--indigo-5); border-color: var(--indigo-7); box-shadow: none; }
+body.studio-ui .run-list-item > span { color: var(--slate-12); font-size: var(--font-meta); line-height: 1.6; }
+body.studio-ui .run-list-item strong { color: var(--slate-12); font-size: var(--font-body); font-weight: 600; line-height: 1.6; margin: 7px 0; }
+body.studio-ui .run-list-item > p { color: var(--slate-12); font-size: var(--font-meta); line-height: 1.65; }
+body.studio-ui .run-list-item small { color: var(--slate-11); font-size: var(--font-meta); overflow-wrap: anywhere; }
+body.studio-ui .result-batch-controls { padding: 12px 0; border-color: var(--slate-6); background: transparent; }
+body.studio-ui .result-batch-controls label { font-size: var(--font-meta); line-height: 1.6; }
+body.studio-ui .result-batch-controls .research-note { font-size: var(--font-meta); }
+body.studio-ui .log-detail-panel { padding: 24px; border-radius: var(--radius-control); }
+body.studio-ui .log-detail-heading { align-items: flex-start; gap: 16px; padding-bottom: 18px; border-bottom: 0.5px solid var(--slate-6); }
+body.studio-ui .log-detail-heading .result-title strong { font-family: inherit; font-size: var(--font-body); font-weight: 650; line-height: 1.5; color: var(--slate-12); }
+body.studio-ui .log-detail-heading .result-title small { font-size: var(--font-meta); color: var(--slate-11); line-height: 1.7; overflow-wrap: anywhere; }
+body.studio-ui .result-actions { margin: 14px 0; gap: 8px; }
+body.studio-ui #result-task-text { font-size: var(--font-body); color: var(--slate-12); padding: 12px 0; line-height: 1.7; }
+body.studio-ui .result-summary { gap: 0; border-top: 0.5px solid var(--slate-7); border-bottom: 0.5px solid var(--slate-7); margin: 22px 0; }
+body.studio-ui .result-summary > div { border: 0; border-radius: 0; background: transparent; padding: 16px 18px; min-width: 0; }
+body.studio-ui .result-summary small { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui .result-summary strong { color: var(--slate-12); font-size: var(--font-body); font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; }
+body.studio-ui :is(.result-evaluation, .result-cost-panel, .chart-panel) { border: 0.5px solid var(--slate-6); border-radius: var(--radius-control); background: var(--white); padding: 18px; }
+body.studio-ui :is(.result-evaluation, .result-cost-panel) { margin: 22px 0; }
+body.studio-ui :is(.evaluation-heading h3, .cost-panel-heading h3, .cost-panel-heading h4, .chart-panel h3, .experiment-expenses h3) { color: var(--slate-12); font-size: var(--font-body); font-weight: 650; }
+body.studio-ui :is(.evaluation-note, .evaluation-card .evaluation-note, .evaluation-hold, .evaluation-card .evaluation-hold) { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui :is(.evaluation-details, .completion-verification, .result-raw, .cost-details, .pricing-monitor) { border-color: var(--slate-6); }
+body.studio-ui :is(.evaluation-details > summary, .completion-verification > summary, .result-raw summary, .cost-details > summary) { color: var(--slate-12); font-size: var(--font-body); line-height: 1.7; }
+body.studio-ui :is(.result-outcome-message, .result-child, .completion-verification) { border-radius: var(--radius-control); border-color: var(--slate-6); background: var(--slate-2); color: var(--slate-12); font-size: var(--font-body); line-height: 1.7; }
+body.studio-ui .result-outcome-message.error { color: var(--red-11); border-color: var(--red-6); background: var(--red-3); }
+body.studio-ui .result-child strong { color: var(--slate-12); font-size: var(--font-body); }
+body.studio-ui .result-child small { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui .result-pill { font-size: var(--font-meta); color: var(--slate-12); background: var(--slate-2); border-color: var(--slate-6); border-radius: var(--radius-control); padding: 3px 7px; line-height: 1.5; }
+body.studio-ui .result-pill.success { color: var(--jade-11); background: var(--jade-3); border-color: var(--jade-6); }
+body.studio-ui .cost-amounts { gap: 24px; }
+body.studio-ui .cost-amounts small { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui .cost-amounts strong { color: var(--slate-12); font-size: var(--font-body); font-variant-numeric: tabular-nums; }
+body.studio-ui .cost-reference { color: var(--slate-12); font-size: var(--font-meta); }
+body.studio-ui :is(.cost-warnings, .benchmark-plan-warnings, .evaluation-failures) { color: var(--red-11); font-size: var(--font-meta); line-height: 1.8; }
+body.studio-ui :is(.pricing-provider, .call-cost) { border-radius: var(--radius-control); border-color: var(--slate-6); background: var(--slate-2); }
+body.studio-ui .pricing-provider :is(p, small), body.studio-ui .call-cost p { color: var(--slate-11); font-size: var(--font-meta); overflow-wrap: anywhere; }
+body.studio-ui .pricing-provider strong { color: var(--slate-12); }
+body.studio-ui .metric-chart text { fill: var(--slate-12); font-size: var(--font-meta); }
+body.studio-ui .metric-chart .chart-grid line { stroke: var(--slate-6); }
+body.studio-ui .metric-chart .chart-series polyline { stroke: var(--indigo-9); }
+body.studio-ui .metric-chart .chart-series circle { fill: var(--indigo-9); }
+body.studio-ui :is(.result-table, .evaluation-checks, .cost-breakdown-table) { font-variant-numeric: tabular-nums; }
+body.studio-ui :is(.result-table, .evaluation-checks, .cost-breakdown-table) th { color: var(--slate-12); background: var(--slate-2); font-size: var(--font-meta); font-weight: 600; padding: 12px 14px; border-color: var(--slate-6); }
+body.studio-ui :is(.result-table, .evaluation-checks, .cost-breakdown-table) td { color: var(--slate-12); font-size: var(--font-body); padding: 13px 14px; border-color: var(--slate-6); }
+body.studio-ui .result-table td :is(small, code) { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui .result-table td strong { color: var(--slate-12); font-size: var(--font-body); }
+body.studio-ui .result-table a { color: var(--slate-12); font-size: var(--font-meta); }
+body.studio-ui .evaluation-check.passed { color: var(--jade-11); }
+body.studio-ui .evaluation-check.failed { color: var(--red-11); }
+body.studio-ui .evaluation-check.unknown { color: var(--slate-12); }
+body.studio-ui .expense-form label { color: var(--slate-11); font-size: var(--font-body); }
+body.studio-ui .experiment-expenses { padding: 18px 0; border-top: 0.5px solid var(--slate-6); }
+body.studio-ui .analysis-setup { padding: 22px; }
+body.studio-ui .analysis-filters { gap: 14px; }
+
+/* Per-round details use a timeline-like edge, not nested pale green cards. */
+body.studio-ui .round-record.round-complete { padding: 14px 16px; margin: 10px 0; border-color: var(--slate-6); border-radius: var(--radius-control); background: var(--white); }
+body.studio-ui .round-complete[open] { }
+body.studio-ui .round-complete > summary { font-size: var(--font-body); line-height: 1.7; align-items: baseline; }
+body.studio-ui .round-complete > summary strong { color: var(--slate-12); font-size: var(--font-body); font-weight: 600; overflow-wrap: anywhere; }
+body.studio-ui .round-complete > summary span { color: var(--slate-12); font-size: var(--font-meta); }
+body.studio-ui :is(.round-list-note, .round-list-count, .round-phase-times) { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui :is(.round-complete p, .round-call h4, .round-call h5, .round-event summary) { color: var(--slate-12); font-size: var(--font-body); line-height: 1.7; }
+body.studio-ui .round-call { border-color: var(--slate-6); }
+body.studio-ui .round-cameras figcaption { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui :is(.round-complete pre, .result-call pre, #log-detail, #repair-dialog pre, .rsi-version pre, .benchmark-command pre) { color: var(--slate-12); background: var(--slate-2); border-color: var(--slate-6); border-radius: var(--radius-panel); font-size: var(--font-meta); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+body.studio-ui .result-call { border-color: var(--slate-6); border-radius: var(--radius-control); }
+body.studio-ui .result-call summary { background: var(--slate-3); color: var(--slate-12); font-size: var(--font-body); }
+body.studio-ui .result-call summary > span, body.studio-ui .result-call .call-meta { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui .result-call h4 { color: var(--slate-12); font-size: var(--font-meta); }
+body.studio-ui .call-error { background: var(--red-3); color: var(--red-11); border: 0.5px solid var(--red-6); border-radius: var(--radius-control); font-size: var(--font-meta); }
+body.studio-ui .run-video-panel { border-color: var(--slate-6); border-radius: var(--radius-control); }
+body.studio-ui :is(.run-video-panel video, .harnesspai-trial video, .benchmark-video-grid video) { border-radius: var(--radius-control); }
+
+/* RSI, comparison and official benchmarks share the same instrument-panel language. */
+body.studio-ui :is(.rsi-overview, .comparison-placeholder) { background: var(--slate-2); }
+body.studio-ui .rsi-overview { padding: 20px; gap: 20px; }
+body.studio-ui .rsi-overview strong { color: var(--slate-12); font-size: var(--font-body); font-weight: 600; }
+body.studio-ui :is(.rsi-overview small, .rsi-overview > p, .rsi-view .rsi-help) { color: var(--slate-11); font-size: var(--font-meta); line-height: 1.75; }
+body.studio-ui :is(.rsi-card, .comparison-setup, .benchmark-readiness, .benchmark-setup, .benchmark-job, .benchmark-plan-output, .benchmark-import, .benchmark-history) { padding: 22px; border-radius: var(--radius-control); }
+body.studio-ui .rsi-view h3 { color: var(--slate-12); font-size: var(--font-body); font-weight: 650; }
+body.studio-ui .rsi-card-heading { padding-bottom: 14px; border-bottom: 0.5px solid var(--slate-6); margin-bottom: 18px; }
+body.studio-ui .rsi-view label { color: var(--slate-11); font-size: var(--font-body); }
+body.studio-ui :is(.rsi-fields, .rsi-main-grid, .rsi-side-stack, .rsi-bottom-grid) { gap: 16px; }
+body.studio-ui :is(.rsi-config-summary, .rsi-run-feedback, .rsi-decision-fields) { color: var(--slate-12); background: var(--slate-3); border-color: var(--slate-7); border-radius: var(--radius-control); }
+body.studio-ui :is(.rsi-advanced summary, .rsi-runtime summary, .rsi-run-feedback summary) { color: var(--slate-11); font-size: var(--font-body); }
+body.studio-ui .rsi-flow span { background: var(--slate-2); color: var(--slate-12); border-radius: var(--radius-control); font-size: var(--font-meta); }
+body.studio-ui :is(.rsi-method-choices label, .comparison-methods label) { border-color: var(--slate-6); border-radius: var(--radius-control); background: var(--white); padding: 14px; }
+body.studio-ui :is(.rsi-method-choices label, .comparison-methods label):has(input:checked) { border-color: var(--indigo-7); background: var(--indigo-5); }
+body.studio-ui :is(.rsi-method-choices strong, .comparison-methods strong) { color: var(--slate-12); font-size: var(--font-body); }
+body.studio-ui :is(.rsi-method-choices small, .comparison-methods small) { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui :is(.rsi-check input, .rsi-method-choices input, .comparison-methods input, .benchmark-task-option > input) { accent-color: var(--indigo-9); }
+body.studio-ui .rsi-version { border-color: var(--slate-6); }
+body.studio-ui .rsi-version strong { color: var(--slate-12); font-size: var(--font-body); }
+body.studio-ui :is(.rsi-version p, .rsi-version small, .rsi-version code, .rsi-run-metrics small) { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui .rsi-run-metrics strong { color: var(--slate-12); font-size: var(--font-body); }
+body.studio-ui .rsi-score-grid > div { background: var(--white); border-color: var(--slate-6); border-radius: var(--radius-control); }
+body.studio-ui .rsi-score-grid strong { color: var(--slate-12); font-size: var(--font-body); }
+body.studio-ui .rsi-score-grid span { color: var(--slate-12); font-variant-numeric: tabular-nums; }
+body.studio-ui .rsi-score-grid small { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui :is(.rsi-alert, .repair-recovery) { color: var(--slate-12); background: var(--slate-2); border-color: var(--slate-6); border-radius: var(--radius-control); }
+body.studio-ui .comparison-card { border-radius: var(--radius-control); }
+body.studio-ui .comparison-card-heading { border-bottom: 0.5px solid var(--slate-6); padding: 15px 18px; }
+body.studio-ui .comparison-card-heading strong { color: var(--slate-12); }
+body.studio-ui :is(.comparison-card-heading span, .comparison-card > p, .comparison-toolbar p, .comparison-progress p) { color: var(--slate-12); font-size: var(--font-meta); }
+body.studio-ui .comparison-card-metrics strong { color: var(--slate-12); font-variant-numeric: tabular-nums; }
+body.studio-ui .comparison-card-metrics small { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui .benchmarks-view { color: var(--slate-12); margin: 12px 0 30px; }
+body.studio-ui .benchmark-page-heading h2 { color: var(--slate-12); font-size: var(--font-title); font-weight: 650; }
+body.studio-ui .benchmark-page-heading p { color: var(--slate-12); font-size: var(--font-body); }
+body.studio-ui .benchmarks-view h3 { color: var(--slate-12); font-size: var(--font-body); font-weight: 650; }
+body.studio-ui .benchmark-boundary { background: var(--slate-2); border-color: var(--slate-6); border-radius: var(--radius-control); }
+body.studio-ui .benchmark-boundary strong { color: var(--slate-12); }
+body.studio-ui .benchmark-boundary p { color: var(--slate-12); font-size: var(--font-body); }
+body.studio-ui .benchmark-readiness { background: var(--slate-2); border-color: var(--slate-6); }
+body.studio-ui .benchmark-readiness.ready { background: var(--slate-2); border-color: var(--slate-6); }
+body.studio-ui :is(.benchmark-readiness > p, .benchmark-check p, .benchmark-muted, .benchmark-field, .benchmark-job > p:not(.benchmark-revision), .benchmark-history-note, .benchmark-history-meta) { color: var(--slate-11); font-size: var(--font-meta); line-height: 1.75; }
+body.studio-ui .benchmark-check strong { color: var(--slate-12); font-size: var(--font-body); }
+body.studio-ui .check-pass { color: var(--jade-11); background: var(--jade-3); }
+body.studio-ui .check-fail { color: var(--red-11); background: var(--red-3); }
+body.studio-ui .check-pending { color: var(--slate-12); background: var(--slate-2); }
+body.studio-ui .benchmark-tasks { border-color: var(--slate-6); border-radius: var(--radius-control); background: var(--white); }
+body.studio-ui .benchmark-task-option { border-radius: var(--radius-control); }
+body.studio-ui .benchmark-task-option:hover { background: var(--slate-4); }
+body.studio-ui .benchmark-task-option:has(input:checked) { background: var(--indigo-5); }
+body.studio-ui .benchmark-task-option strong { color: var(--slate-12); font-size: var(--font-meta); }
+body.studio-ui :is(.benchmark-task-option small, .benchmark-revision, .benchmark-section-heading > span, .benchmark-selection > span) { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui :is(.benchmark-command, .benchmark-history-row) { background: var(--white); border-color: var(--slate-6); border-radius: var(--radius-control); }
+body.studio-ui .benchmark-command summary { color: var(--slate-12); font-size: var(--font-meta); }
+body.studio-ui .benchmark-history-heading strong { color: var(--slate-12); }
+body.studio-ui .benchmark-history-heading > span { color: var(--slate-12); font-size: var(--font-meta); }
+body.studio-ui .benchmark-history-metrics > div { background: var(--slate-2); border: 0; border-radius: var(--radius-control); }
+body.studio-ui .benchmark-history-metrics strong { color: var(--slate-12); font-variant-numeric: tabular-nums; }
+body.studio-ui .benchmark-history-metrics small { color: var(--slate-11); font-size: var(--font-meta); }
+body.studio-ui .benchmark-message:not(:empty) { color: var(--slate-12); background: var(--slate-2); border-color: var(--slate-6); border-radius: var(--radius-control); }
+body.studio-ui .benchmark-message.error { color: var(--red-11); border-color: var(--red-6); background: var(--red-3); }
+body.studio-ui .harnesspai-trial { border-color: var(--slate-6); border-radius: var(--radius-control); padding: 16px; background: var(--white); }
+body.studio-ui .harnesspai-trial summary { color: var(--slate-12); font-size: var(--font-body); }
+body.studio-ui .empty-state { color: var(--slate-12) !important; font-size: var(--font-body) !important; }
+
+@media (max-width: 1100px) {
+  body.studio-ui .logs-layout:not(.layout-custom-columns) { grid-template-columns: minmax(240px, 275px) minmax(0, 1fr); }
+  body.studio-ui .log-detail-panel { padding: 18px; }
+  body.studio-ui .result-summary strong { font-size: var(--font-body); }
+  body.studio-ui .log-detail-heading { flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  body.studio-ui dialog { padding: 22px 18px; }
+  body.studio-ui :is(#agent-config-dialog, #policy-config-dialog) { max-height: calc(100dvh - 24px); max-width: calc(100vw - 24px); }
+  body.studio-ui .logs-layout:not(.layout-custom-columns) { display: block; }
+  body.studio-ui .log-list-panel { margin-bottom: 16px; max-height: 380px; }
+  body.studio-ui .result-summary > div { padding: 12px 10px; }
+  body.studio-ui .result-summary strong { font-size: var(--font-body); }
+  body.studio-ui .log-detail-heading .result-title strong { font-size: var(--font-body); }
+  body.studio-ui :is(.rsi-card, .comparison-setup, .benchmark-readiness, .benchmark-setup, .benchmark-job, .benchmark-plan-output, .benchmark-import, .benchmark-history) { padding: 18px; }
+  body.studio-ui :is(.result-table, .evaluation-checks, .cost-breakdown-table) :is(td, th) { padding: 10px; }
+}
+
+/* Result fields use spatial grouping instead of a joined metadata sentence. */
+body.studio-ui .result-metadata{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px 20px;margin:16px 0;padding:16px 0;border-block:0.5px solid var(--slate-6)}
+body.studio-ui .result-metadata>div{min-width:0}
+body.studio-ui .result-metadata dt{color:var(--slate-11);font-size:var(--font-meta);margin-bottom:4px}
+body.studio-ui .result-metadata dd{margin:0;color:var(--slate-12);font-size:var(--font-body);overflow-wrap:anywhere}
+body.studio-ui .run-list-item .run-task-summary{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.6;margin:6px 0}
+body.studio-ui .run-list-item>strong{font-size:var(--font-body);line-height:1.5;margin:6px 0}
+body.studio-ui .run-list-item>small{display:block;color:var(--slate-11);font-size:var(--font-meta)}

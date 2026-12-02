@@ -1,0 +1,7 @@
+{
+  "source_url": "https://developers.openai.com/api/docs/models/gpt-6-astra.md",
+  "fetched_at": "2026-11-04T15:42:11.341890+00:00",
+  "source_sha256": "b7c19b3bb89e87a392a0f3f8b732c5e7c9f0bf558cbe3022c491575a947fcef8",
+  "fixture_sha256": "559a2ce9d658b2ceb1b96114c27579c89e9d95abf434fb3fb9c69c2114f5b3f1",
+  "selection": "Exact title and full-request input-length pricing sentence from the official exact model page."
+}

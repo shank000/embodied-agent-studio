@@ -158,7 +158,9 @@ class ALFWorldVisualContracts(unittest.TestCase):
         self.assertFalse(self.controller.calls)
 
     def test_foreign_sdk_is_rejected_before_constructing_a_native_controller(self):
-        with patch('server.backends.alfworld_thor_backend.version', return_value='5.0.0'):
+        # SDK fixtures model the supported x86 build; ARM refusal is tested separately.
+        with patch.object(assets.platform, 'machine', return_value='x86_64'), \
+                patch('server.backends.alfworld_thor_backend.version', return_value='5.0.0'):
             with self.assertRaisesRegex(RuntimeError, 'ai2thor==2.1.0'):
                 ALFWorldThorSimulation(data_path=self.root)
 
@@ -168,7 +170,8 @@ class ALFWorldVisualContracts(unittest.TestCase):
         executable = self.root/'isolated-official-build'
         # This contract checks SDK construction, without starting a native
         # display. Display ownership is covered by ThorDisplayLifecycleTests.
-        with patch.object(sim, '_start_display') as start_display, \
+        with patch.object(assets.platform, 'machine', return_value='x86_64'), \
+                patch.object(sim, '_start_display') as start_display, \
                 patch.object(assets, 'executable_path', return_value=executable), patch.dict('sys.modules', {
                 'alfworld.env.thor_env': SimpleNamespace(ThorEnv=constructor)}):
             self.assertIs(sim._create_controller(), self.controller)
@@ -245,7 +248,8 @@ class ALFWorldBuildIsolationTests(unittest.TestCase):
 
     def test_sdk_metadata_keeps_the_official_digest_and_upgrades_url_to_https(self):
         metadata = {'Linux': {'url': 'http://official.invalid/builds/thor-201909061227-Linux64.zip', 'sha256': 'a'*64}}
-        with patch.object(assets, 'version', return_value='2.1.0'), patch.object(assets.platform, 'system', return_value='Linux'), patch.dict('sys.modules', {'ai2thor._builds': SimpleNamespace(BUILDS=metadata)}):
+        with patch.object(assets.platform, 'machine', return_value='x86_64'), \
+                patch.object(assets, 'version', return_value='2.1.0'), patch.object(assets.platform, 'system', return_value='Linux'), patch.dict('sys.modules', {'ai2thor._builds': SimpleNamespace(BUILDS=metadata)}):
             build, url, checksum, relative = assets._build_spec()
         self.assertEqual(url, 'https://official.invalid/builds/thor-201909061227-Linux64.zip')
         self.assertEqual(checksum, 'a'*64); self.assertEqual(relative, Path(build))

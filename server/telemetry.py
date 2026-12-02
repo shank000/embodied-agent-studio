@@ -62,48 +62,81 @@ def usage_tokens(usage):
 
 
 def reasoning_text(value):
-    """Extract only returned, readable fields; never request encrypted/private state."""
-    segments = []
-    def visit(item, source='response', explicit=False):
-        if isinstance(item, dict):
-            if item.get('type') == 'summary_text' and isinstance(item.get('text'), str):
-                segments.append((source, item['text']))
-            for key, content in item.items():
-                if key in ('reasoning_content', 'thinking', 'returned_reasoning') and isinstance(content, str) and content:
-                    segments.append((source + '.' + key, content))
-                elif key == 'reasoning' and isinstance(content, str) and content:
-                    segments.append((source + '.' + key, content))
-                elif explicit and key in ('summary', 'text') and isinstance(content, str) and content:
-                    segments.append((source + '.' + key, content))
-                elif key not in ('encrypted_content', 'signature', 'image_base64', 'cameras'):
-                    if key in ('summary', 'reasoning', 'returned_reasoning') and isinstance(content, list):
-                        for part in content:
-                            if isinstance(part, dict) and isinstance(part.get('text'), str) and (explicit or key != 'summary' or part.get('type') == 'summary_text'): segments.append((source + '.' + key, part['text']))
-                            else: visit(part, source + '.' + key, explicit or key in ('reasoning', 'returned_reasoning'))
-                    else: visit(content, source + '.' + key, explicit or key in ('reasoning', 'returned_reasoning'))
-        elif isinstance(item, list):
-            for part in item: visit(part, source, explicit)
-    visit(value)
-    unique = list(dict.fromkeys(segments))
-    return {'availability': 'returned' if unique else 'unavailable',
-            'text': '\n\n'.join(text for _, text in unique) if unique else None,
-            'source': ', '.join(source for source, _ in unique) if unique else None}
+    """Expose only summaries the provider or the trusted CLI marks as public."""
+    from .provider_output import public_response_fields
+    if not isinstance(value, dict):
+        value = {}
+    cli = value.get('public_reasoning_summary')
+    if (isinstance(cli, dict) and cli.get('source') == 'codex_cli_public_summary'
+            and isinstance(cli.get('text'), str) and cli['text'].strip()):
+        return {'availability': 'returned', 'text': cli['text'][:128 * 1024], 'source': cli['source']}
+    body = value.get('response') if isinstance(value.get('response'), dict) else value
+    _, summary, _ = public_response_fields(body)
+    # Older direct Responses captures stored typed summary parts separately.
+    legacy = body.get('reasoning')
+    if not summary and isinstance(legacy, list):
+        items = [{'type': 'reasoning', 'summary': item['summary']} for item in legacy
+                 if isinstance(item, dict) and isinstance(item.get('summary'), list)]
+        _, summary, _ = public_response_fields({'output': items})
+    return {'availability': 'returned' if summary else 'unavailable',
+            'text': summary[:128 * 1024] if summary else None,
+            'source': 'provider_public_summary' if summary else None}
 
 
 def response_text(data):
-    if not isinstance(data, dict): return str(data) if data is not None else None
-    for key in ('content', 'text', 'summary', 'output'):
+    from .provider_output import public_response_fields
+    if not isinstance(data, dict):
+        return data if isinstance(data, str) else None
+    for key in ('content', 'text', 'summary'):
         value = data.get(key)
-        if isinstance(value, str) and value: return value
-        if value:
-            return json.dumps(value, ensure_ascii=False)
-    choices = data.get('choices') or []
-    values = [choice.get('content') or (choice.get('message') or {}).get('content') for choice in choices if isinstance(choice, dict)]
-    if any(values): return '\n'.join(value for value in values if isinstance(value, str))
-    if isinstance(data.get('response'), dict): return response_text(data['response'])
-    if data.get('actions'): return json.dumps(data['actions'], ensure_ascii=False)
-    if data.get('answers'): return json.dumps(data['answers'], ensure_ascii=False)
+        if isinstance(value, str) and value:
+            return value
+        if isinstance(value, list) and value and all(isinstance(item, str) for item in value):
+            return '\n'.join(value)
+    if isinstance(data.get('response'), dict):
+        return response_text(data['response'])
+    text, _, _ = public_response_fields(data)
+    if text:
+        return text
+    choices = data.get('choices')
+    if isinstance(choices, list):
+        values = [choice['content'] for choice in choices if isinstance(choice, dict)
+                  and isinstance(choice.get('content'), str) and choice['content']]
+        if values:
+            return '\n'.join(values)
+    for key in ('output', 'actions', 'answers'):
+        value = data.get(key)
+        if value and (key != 'output' or isinstance(value, (str, dict))):
+            return value if isinstance(value, str) else json.dumps(model_output_evidence(value), ensure_ascii=False)
     return None
+
+
+def model_output_evidence(value):
+    """Keep private thinking payloads out of archived model-output events."""
+    if isinstance(value, list):
+        return [model_output_evidence(item) for item in value
+                if not (isinstance(item, dict) and item.get('type') in
+                        ('thinking', 'redacted_thinking', 'reasoning_text'))]
+    if not isinstance(value, dict):
+        return value
+    if value.get('type') in ('thinking', 'redacted_thinking', 'reasoning_text'):
+        return {}
+    if value.get('type') == 'reasoning':
+        parts = value.get('summary')
+        return {'type': 'reasoning', 'summary': [
+            {'type': 'summary_text', 'text': part['text']} for part in parts
+            if isinstance(part, dict) and part.get('type') == 'summary_text'
+            and isinstance(part.get('text'), str)] if isinstance(parts, list) else []}
+    public = {key: model_output_evidence(item) for key, item in value.items()
+              if key not in ('reasoning', 'thinking', 'reasoning_content', 'returned_reasoning',
+                             'encrypted_content', 'signature')}
+    legacy = value.get('reasoning')
+    if isinstance(legacy, list):
+        explicit = [model_output_evidence({'type': 'reasoning', 'summary': item['summary']})
+                    for item in legacy if isinstance(item, dict) and isinstance(item.get('summary'), list)]
+        if explicit:
+            public['reasoning'] = explicit
+    return public
 
 
 def note_response(data):
@@ -115,7 +148,7 @@ def note_response(data):
     response = data.get('response') if isinstance(data.get('response'), dict) else data
     usage = data.get('usage') if data.get('usage') is not None else response.get('usage')
     if isinstance(usage, dict): record['usage'] = usage
-    for field in ('cli_num_turns', 'cli_model_usage', 'cli_total_cost_usd', 'dsh_assistant_messages'):
+    for field in ('cli_num_turns', 'cli_model_usage', 'cli_total_cost_usd', 'dsh_assistant_messages', 'model_usage_models'):
         if data.get(field) is not None: record[field] = data[field]
     if response.get('model'): record['model'] = response['model']
     metadata = response.get('metadata') if isinstance(response.get('metadata'), dict) else {}
@@ -149,13 +182,18 @@ def track_inference(phase):
         @wraps(function)
         async def traced(config, *args, **kwargs):
             from .runlog import CURRENT_LOG
-            from .pricing import quote_for_call
+            from .pricing import catalog, needs_service_quote, quote_for_call, record_pending_price
             from .costing import calculate_call_cost
+            from .model_router import CURRENT_ROUTE
             log = CURRENT_LOG.get()
             if log is None: return await function(config, *args, **kwargs)
             settings = config.model_dump(exclude={'api_key', 'harness_api_key'}) if hasattr(config, 'model_dump') else {
                 key: value for key, value in dict(config).items() if key not in ('api_key', 'harness_api_key')}
-            pricing = await quote_for_call(settings)
+            route = CURRENT_ROUTE.get()
+            key = config.get('api_key') if isinstance(config,dict) else getattr(config,'api_key',None)
+            price_settings = {**settings, 'api_key':key}
+            configured_price = route.get('quote') if route else None
+            pricing = configured_price or await quote_for_call(price_settings)
             effort = effective_reasoning(settings)
             current_phase = 'repair_diagnosis' if kwargs.get('schema_name') == 'workbench_repair' else 'planning' if getattr(kwargs.get('response_type'), '__name__', '') == 'PlannerOutput' else phase
             if kwargs.get('schema_name') in ('harnesspai_edit', 'harnesspai_diagnosis', 'harnesspai_memory'):
@@ -173,7 +211,10 @@ def track_inference(phase):
                       'status': 'running', 'public_text': None, 'response_returned': False, 'usage': None,
                       'pricing': pricing,
                       'reasoning': {'availability': 'unavailable', 'text': None, 'source': None}, 'error': None}
+            if phase == 'routing_decision':
+                record.update(request_kind='auxiliary_routing_decision', usage_scope='request')
             if RECOVERY_CONTEXT.get(): record.update(RECOVERY_CONTEXT.get())
+            if route: record['probability_router'] = dict(route['choice'])
             started = time.monotonic()
             token = CURRENT_CALL.set(record)
             log.begin_inference(record, started)
@@ -192,12 +233,15 @@ def track_inference(phase):
                 record.update(inference_s=time.monotonic() - started, ended_at=utc_now())
                 try:
                     record.update(usage_tokens(record['usage']))
-                    if record.get('model') and record['model'] != settings.get('model'):
-                        from .pricing import catalog
-                        pricing = catalog.quote({**settings, 'model': record['model']})
+                    if record.get('model') and (record['model'] != settings.get('model') or needs_service_quote(pricing)):
+                        price_settings = {**price_settings, 'model':record['model']}
+                        if record['model'] != settings.get('model'):
+                            price_settings.pop('price', None)
+                        pricing = catalog.quote(price_settings)
                         record['pricing'] = pricing
                     record['cost'] = calculate_call_cost(record, pricing)
                     log.end_inference(record)
+                    record_pending_price(log, price_settings, record, pricing)
                 finally: CURRENT_CALL.reset(token)
         return traced
     return decorate

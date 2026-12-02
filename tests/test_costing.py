@@ -162,6 +162,19 @@ class CostingTests(unittest.TestCase):
         self.assertEqual(cancelled['status'], 'unavailable'); self.assertIsNone(cancelled['amount_usd'])
         self.assertNotIn('amount_min_usd', cancelled)
 
+    def test_deepseek_canonical_cached_tokens_are_mapped_without_losing_input_split(self):
+        prices = quote(provider='deepseek',
+                       peak={'input_per_million': .3, 'output_per_million': 1.2, 'cached_input_per_million': .006},
+                       off_peak={'input_per_million': .15, 'output_per_million': .6, 'cached_input_per_million': .003},
+                       off_peak_utc=[[0, 360]])
+        usage = {'input_tokens': 1000, 'output_tokens': 200,
+                 'input_tokens_details': {'cached_tokens': 400}}
+        result = calculate_call_cost({'usage': usage, 'started_at': '2026-10-22T13:59:59+08:00'}, prices)
+        self.assertEqual(result['status'], 'complete')
+        self.assertEqual({row['component']: row['tokens'] for row in result['breakdown']},
+                         {'input': 600, 'cached_input': 400, 'output': 200})
+        self.assertAlmostEqual(result['amount_usd'], .0002112)
+
     def test_long_context_applies_to_whole_call_and_counts_anthropic_cache(self):
         prices = quote(long_context_threshold=1000, long_context_rates={
             'input_per_million': 2., 'output_per_million': 8., 'cached_input_per_million': .2})

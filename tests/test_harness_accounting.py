@@ -160,7 +160,8 @@ class HarnessAccountingTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(saved.status_code, 200, saved.text)
                         loaded = await client.get('/api/agent/config')
                         self.assertEqual(loaded.status_code, 200)
-                        self.assertEqual(saved.json(), loaded.json())
+                        self.assertEqual(saved.json(), {key:value for key,value in loaded.json().items()
+                                                       if key != 'model_router_strategies'})
                         public = loaded.json()
                         for field in ('harness', 'provider', 'model', 'base_url'):
                             self.assertEqual(public[field], payload[field])
@@ -178,7 +179,7 @@ class HarnessAccountingTests(unittest.IsolatedAsyncioTestCase):
     async def test_invalid_harness_config_does_not_echo_keys_or_url_query(self):
         application = importlib.import_module('server.app')
         cases = [
-            {'harness': 'workbench', 'provider': 'codex'},
+            {'harness': 'workbench', 'provider': 'codex', 'model':'fixture'},
             {'harness': 'http', 'provider': 'openai',
              'harness_url': 'https://harness.example/action?key=query-private'},
             {'harness': 'workbench', 'provider': 'openai',

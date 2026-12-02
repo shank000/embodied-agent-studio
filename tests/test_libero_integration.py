@@ -20,6 +20,8 @@ from server.agent import AgentConfig, AgentController, AgentStart
 from server.app import Worker
 from server.video import find_ffmpeg
 
+from tests.worker_health import isolate_worker_health as setUpModule
+
 
 @unittest.skipUnless(os.getenv('EMBODI_TEST_LIBERO') == '1', 'Opt-in native LIBERO process acceptance')
 class LiberoIntegrationTests(unittest.IsolatedAsyncioTestCase):
@@ -69,7 +71,7 @@ class LiberoIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 summary = json.loads((saved/'summary.json').read_text(encoding='utf-8'))
                 self.assertEqual(summary['backend']['engine_id'], 'libero')
                 self.assertGreater(summary['artifacts']['trajectory_frames'], 10)
-                self.assertEqual(summary['artifacts']['observation_count'], 2)
+                self.assertEqual(summary['artifacts']['observation_count'], 4)
                 events = [json.loads(line) for line in (saved/'events.jsonl').read_text(encoding='utf-8').splitlines()]
                 verification = next(e['data'] for e in events if e['event'] == 'completion_verification')
                 self.assertFalse(verification['accepted'])

@@ -1,0 +1,5 @@
+.request-progress{position:fixed;inset:0 0 auto;height:3px;z-index:1000;pointer-events:none;background:transparent;overflow:hidden;opacity:0;transition:opacity .16s ease}
+.request-progress[data-active=true]{opacity:1}
+.request-progress span{display:block;width:32%;height:100%;border-radius:0 999px 999px 0;background:var(--indigo-9);box-shadow:0 0 8px color-mix(in srgb,var(--indigo-9) 70%,transparent);transform:translateX(-110%);animation:request-progress-run 1.15s ease-in-out infinite}
+@keyframes request-progress-run{0%{transform:translateX(-110%)}55%{transform:translateX(190%)}100%{transform:translateX(340%)}}
+@media(prefers-reduced-motion:reduce){.request-progress span{animation-duration:2.4s}}

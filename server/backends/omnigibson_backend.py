@@ -35,15 +35,16 @@ class OmniGibsonSimulation:
         self.events, self.event_id = deque(maxlen=30), 0
         try:
             self.session = NativeSession(model_id, scene_id, task_id, seed, render=render)
-            self._reset_state()
+            self._reset_state(scenes=scenes)
         except BaseException as exc:
             try: self.close()
             except Exception as cleanup: exc.add_note(f'OmniGibson 初始化清理失败：{cleanup}')
             raise
         self.event('已加载 BEHAVIOR 官方预采样实例；R1Pro 物理控制、BDDL 验收与 Q 分数。原生执行尚需本机验收。')
 
-    def _reset_state(self):
-        _, scenes, _ = catalog()
+    def _reset_state(self, scenes=None):
+        if scenes is None:
+            _, scenes, _ = catalog()
         self.seed_max = max(0, len(scenes.get(self.scene_id, {}).get('instances', {}).get(self.task_id, []))-1)
         self.timestep = self.session.timestep
         self.time, self.physics_steps = 0., 0
@@ -57,6 +58,9 @@ class OmniGibsonSimulation:
             'camera_names': list(self.session.camera_map), 'observation_cameras': list(self.session.camera_map),
             'action_space': deepcopy(self.action_space), 'evaluation_track': 'interactive_research',
             'grasping_mode': 'physical', 'inference_timing': 'turn_based', 'native_acceptance': 'pending'}
+        identity = getattr(self.session, 'runtime_identity', None)
+        if identity:
+            self.backend.update(identity, engine_version=identity['source_ref'])
         self.task = {'status': 'idle', 'title': '等待全身原生动作', 'steps': [], 'step': -1, 'progress': 0.}
         self._evaluation = self._evaluate()
 
@@ -93,7 +97,7 @@ class OmniGibsonSimulation:
     def state(self):
         robots = self.robot_states()
         r = robots[0]
-        return {'ready': True, 'engine': 'OmniGibson / Isaac Sim', 'version': SOURCE_REF,
+        return {'ready': True, 'engine': 'OmniGibson / Isaac Sim', 'version': self.backend['engine_version'],
             'backend': deepcopy(self.backend), 'model': self.model_id, 'name': 'R1Pro 移动双臂',
             'active_robot': 'robot0', 'robots': robots, 'generation': self.generation, 'paused': self.paused,
             'speed': self.speed, 'time': self.time, 'steps': self.physics_steps, 'timestep': self.timestep,
@@ -169,9 +173,11 @@ class OmniGibsonSimulation:
     def step(self):
         if self._evaluation['terminated'] or self._evaluation['truncated']:
             self.paused = True
-            return
+            return False
         action = self.pending[0] if self.pending else self.session.hold_action()
-        self.session.advance(action)
+        # Native physics and task evaluation still run for every action. RGB
+        # is synchronized by render()/observe(), including video sample reads.
+        self.session.advance(action, render=False)
         self.held_action = list(action)
         self.time, self.physics_steps = self.session.elapsed, self.session.steps
         if self.pending:
@@ -189,6 +195,7 @@ class OmniGibsonSimulation:
         elif self.run_deadline is not None and self.time >= self.run_deadline-1e-8:
             self.pending.clear(); self.paused = True
             self.task.update(status='limit', title='实验仿真时间预算耗尽')
+        return True
 
     def cancel_motion(self):
         self.pending.clear()
@@ -228,6 +235,13 @@ class OmniGibsonSimulation:
             'action_space': deepcopy(self.action_space), 'native_action_spec': deepcopy(self.action_space),
             'task_instruction': self.session.instruction(), 'cameras': cameras}
 
+    @property
+    def video_camera_names(self):
+        return tuple(self.session.camera_map) if self.render_enabled and self.session else ()
+
+    def render_video_views(self):
+        return self.session.video_images() if self.video_camera_names else {}
+
     def render_rgb(self):
         if not self.render_enabled: raise ValueError('原生相机未启用。')
         return self.session.viewer_rgb() if self.view == 'perspective' else self.session.images()[self.view]['rgb']
@@ -258,7 +272,13 @@ class OmniGibsonSimulation:
         if action in ('load', 'scene', 'reset'):
             model = payload.get('model', self.model_id)
             scene = payload.get('scene_id', self.scene_id)
-            task = payload.get('task_id', self.task_id)
+            task = payload.get('task_id')
+            if not task:
+                if scene == self.scene_id:
+                    task = self.task_id
+                else:
+                    _, scenes, _ = catalog()
+                    task = (scenes.get(scene, {}).get('tasks') or [DEFAULT_TASK])[0]
             seed = payload.get('seed', self.seed)
             resolve_selection(model, scene, task, seed)
             try:
@@ -296,7 +316,9 @@ class OmniGibsonSimulation:
             index, value = payload.get('index'), payload.get('value')
             if type(index) is not int or not 0 <= index < len(self.held_action): raise ValueError('原生控制编号无效。')
             row = self.session.hold_action(); row[index] = value
-            self._schedule(self._validate_rows([row]), '手动原生控制一步')
+            validated = self._validate_rows([row])
+            self.cancel_motion()
+            self._schedule(validated, '手动原生控制一步')
         elif action == 'select_robot':
             if payload['robot_id'] != 'robot0': raise ValueError('当前会话为一台 R1Pro，双臂由同一原生动作控制。')
             return {'active_robot': 'robot0', 'generation': self.generation}

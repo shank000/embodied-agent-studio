@@ -1,0 +1,4 @@
+# Install in .venv-robot-harness, separately from simulation and model SDKs.
+uni-robot-agent-runtime==0.2.0
+strands-agents[openai,anthropic]==1.64.0
+mcp==2.3.0

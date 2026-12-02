@@ -33,6 +33,9 @@ def dsh_command():
     candidates = [Path(override)] if override else [
         root / 'node_modules' / '@deepseek-ai' / 'dsh' / 'lib' / 'bin.js']
     if not override:
+        from .harness_runtimes import managed_entry
+        if installed := managed_entry('dsh'):
+            candidates.insert(0, Path(installed))
         system = shutil.which('dsh') or shutil.which('dsh.cmd')
         if system:
             candidates.append(Path(system))
@@ -166,6 +169,7 @@ class _SdkRun:
         self.usage = None
         self.finish = None
         self.model = None
+        self.usage_models = set()
         self.seen = set()
         self.assistant_messages = 0
 
@@ -188,7 +192,9 @@ class _SdkRun:
             # Do not execute an earlier JSON if the final response is empty.
             self.content = ''.join(texts) or None
             self.reasoning.extend(b['text'] for b in blocks if b.get('type') == 'reasoning' and isinstance(b.get('text'), str))
-            self.model = (response.get('source') or {}).get('model') or self.model
+            reported_model = (response.get('source') or {}).get('model')
+            self.model = reported_model or self.model
+            self.usage_models.add(reported_model if isinstance(reported_model, str) else None)
             usage = _usage(data.get('usage'), self.usage_provider)
             if self.assistant_messages == 0:
                 self.usage = usage
@@ -322,7 +328,8 @@ async def dsh_action(config, prompt, cameras, *, response_type=PoseAction,
                 model_output({'provider': config.provider, 'harness': 'dsh',
                               'model': result.model or config.model, 'content': result.content,
                               'usage': result.usage, 'returned_reasoning': '\n\n'.join(result.reasoning) or None,
-                              'dsh_assistant_messages': result.assistant_messages})
+                              'dsh_assistant_messages': result.assistant_messages,
+                              'model_usage_models': sorted(result.usage_models, key=lambda model: model or '')})
         detail = diagnostics.decode('utf-8', 'replace').replace(key, '[REDACTED]')[-1800:]
         if isinstance(failure, asyncio.CancelledError):
             raise failure

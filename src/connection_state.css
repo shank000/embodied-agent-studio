@@ -1,0 +1,2 @@
+body.studio-ui #connection[data-connection=uncertain] i{background:var(--amber-9)}
+body.studio-ui #connection:is([data-connection=offline],[data-connection=unauthorized],[data-connection=forbidden],[data-connection=render_error]) i{background:var(--red-9)}

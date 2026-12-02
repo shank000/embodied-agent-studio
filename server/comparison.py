@@ -20,7 +20,7 @@ class ComparisonStart(BaseModel):
     scene_id: str = 'tabletop'
     task_id: str = 'lift_red'
     seeds: list[int] = Field(default_factory=lambda:[42], min_length=1, max_length=10)
-    methods: list[Literal['agent','smolvla','vla','wam']] = Field(default_factory=lambda:['agent','smolvla'], min_length=2, max_length=4)
+    methods: list[Literal['agent','smolvla','lerobot','vla','wam']] = Field(default_factory=lambda:['agent','smolvla'], min_length=2, max_length=5)
     max_sim_time_s: float = Field(default=30, ge=1, le=300)
     record_video: bool = False
 
@@ -57,14 +57,19 @@ class ComparisonController:
         if 'restore' not in backend_identity(engine)['capabilities']:
             raise ValueError('当前环境尚不支持恢复完整物理初态，不能执行配对比较；请使用单次实验或官方评测流程。')
         if engine != request.engine_id: raise ValueError('请先切换到本次对比指定的仿真后端。')
+        agent_config = None
         for method in request.methods:
-            if method != 'agent': self.policy.validate_start(method, request.robot)
-            else: validate_agent_access(self.agent.config)
+            if method != 'agent':
+                self.policy.validate_start(method, request.robot)
+                continue
+            config_resolver = getattr(self.agent, 'model_config_resolver', None)
+            agent_config = self.agent.runtime_model_config() if config_resolver else None
+            validate_agent_access(agent_config if agent_config is not None else self.agent.config)
         rows = [{'method': method, 'seed': seed, 'initial_state_id': '', 'status': 'queued',
                  'message': '等待运行。', 'run_id': None, 'metrics': None}
                 for seed in request.seeds for method in request.methods]
         self.state = {'active':True, 'status':'preparing', 'message':'准备共享初始场景。', 'rows':rows, 'request':request.model_dump()}
-        self.task = asyncio.create_task(self.run(request))
+        self.task = asyncio.create_task(self.run(request, agent_config))
         await enter_recorded_run(self.task, self.state)
         return self.state
 
@@ -79,7 +84,7 @@ class ComparisonController:
             for row in self.state.get('rows', []):
                 if row['status'] in ('queued', 'running'): row.update(status='stopped', message='实验尚未开始执行该试验。')
 
-    async def run(self, request):
+    async def run(self, request, agent_config=None):
         with self.worker.lock: backend = self.worker.snapshot.get('backend')
         instruction = supported_catalog(request.engine_id)[2][request.task_id]['instruction']
         log = RunLog('comparison', {'task':instruction, 'settings':request.model_dump(),
@@ -90,16 +95,20 @@ class ComparisonController:
         self.run_log = log
         log.snapshot_provider = self.snapshot
         self.state['run_id'] = log.id; started = time.monotonic()
-        self.policy.retain_local_service = 'smolvla' in request.methods
+        self.policy.retain_local_service = bool({'smolvla', 'lerobot'} & set(request.methods))
         active_trial = None
         try:
             await self.worker.execute({'action':'stop'})
-            if 'smolvla' in request.methods:
-                self.state['message'] = '预加载 SmolVLA；加载时间不计入各方法的试验耗时。'
-                await self.policy.warmup()
+            if {'smolvla', 'lerobot'} & set(request.methods):
+                self.state['message'] = '预加载本地策略；加载时间不计入各方法的试验耗时。'
+                for local_method in ('smolvla', 'lerobot'):
+                    if local_method in request.methods:
+                        await self.policy.warmup(local_method)
             for seed in request.seeds:
                 await self.worker.execute({'action':'load','model':request.robot,'scene_id':request.scene_id,'task_id':request.task_id,'seed':seed})
                 await self.worker.execute({'action':'settle'})
+                with self.worker.lock:
+                    ep_instruction = (self.worker.snapshot.get('evaluation') or {}).get('instruction') or instruction
                 checkpoint = await self.worker.execute({'action':'checkpoint'})
                 log.write('initial_state', checkpoint)
                 for method in request.methods:
@@ -113,17 +122,21 @@ class ComparisonController:
                                     'previous_run_id': child.snapshot().get('run_id')}
                     self._active_trial = active_trial
                     if method == 'agent':
-                        await self.agent.start(AgentStart(task=instruction,
-                            max_sim_time_s=request.max_sim_time_s,evaluator_stop=True,record_video=request.record_video))
+                        trial = AgentStart(task=ep_instruction, max_sim_time_s=request.max_sim_time_s,
+                                           evaluator_stop=True, record_video=request.record_video)
+                        if agent_config is None:
+                            await self.agent.start(trial)
+                        else:
+                            await self.agent.start(trial, runtime_config=agent_config)
                         await self.agent.task
                         result = self.agent.snapshot()
                     else:
-                        await self.policy.start(PolicyStart(kind=method,task=instruction,
+                        await self.policy.start(PolicyStart(kind=method,task=ep_instruction,
                             max_sim_time_s=request.max_sim_time_s,record_video=request.record_video))
                         await self.policy.task
                         result = self.policy.snapshot()
                     row.update(status=result['status'],message=result['message'],run_id=result.get('run_id'),
-                               metrics=result.get('metrics'),video=result.get('video'))
+                               metrics=result.get('metrics'),video=result.get('video'),video_views=result.get('video_views'))
                     if row['run_id']:
                         with self.worker.lock: jpeg = self.worker.jpeg
                         (run_folder(row['run_id'])/'final.jpg').write_bytes(jpeg)
@@ -154,7 +167,7 @@ class ComparisonController:
                 if run_id and run_id != cancelled_trial['previous_run_id']:
                     row = cancelled_trial['row']
                     row.update(status=result['status'], message=result['message'], run_id=run_id,
-                               metrics=result.get('metrics'), video=result.get('video'))
+                               metrics=result.get('metrics'), video=result.get('video'), video_views=result.get('video_views'))
                     with self.worker.lock: jpeg = self.worker.jpeg
                     (run_folder(run_id)/'final.jpg').write_bytes(jpeg)
                     log.write('trial_result', row)

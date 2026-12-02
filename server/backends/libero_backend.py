@@ -6,6 +6,7 @@ geometry, goal predicates or controller equations are replaced by this adapter.
 from __future__ import annotations
 
 import base64
+import codecs
 from copy import deepcopy
 from collections import deque
 import hashlib
@@ -16,9 +17,11 @@ import json
 import math
 import os
 from pathlib import Path
+import pickle
 import shutil
 import sys
 import tempfile
+import zipfile
 
 import numpy as np
 from PIL import Image
@@ -46,6 +49,8 @@ def configure_libero():
     if not (package/'assets').is_dir():
         raise ValueError('LIBERO 官方资产缺失；请按 requirements-libero.txt 从固定官方源码以 editable 模式安装。无需下载演示数据。')
     config_folder = Path(sys.prefix)/'libero-config'
+    if os.environ.get('TIERACT_WORKSPACE') == '1':
+        config_folder = Path(os.environ['XDG_CACHE_HOME']) / 'embodiworks' / Path(sys.prefix).name
     if os.name == 'nt':
         suite_spec, mujoco_spec = importlib.util.find_spec('robosuite'), importlib.util.find_spec('mujoco')
         suite_folder = Path(suite_spec.origin).parent
@@ -103,7 +108,13 @@ def configure_libero():
         values = {'benchmark_root': str(package), 'bddl_files': str(package/'bddl_files'),
                   'init_states': str(package/'init_files'), 'assets': str(package/'assets'),
                   'datasets': str(package.parent/'datasets')}
-        config.write_text(yaml.safe_dump(values), encoding='utf-8')
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=folder, delete=False) as handle:
+            yaml.safe_dump(values, handle)
+        pending = Path(handle.name)
+        try:
+            pending.replace(config)
+        finally:
+            pending.unlink(missing_ok=True)
     return package
 
 
@@ -133,6 +144,71 @@ def source_revision(package):
     return value if len(value) == 40 and all(c in '0123456789abcdef' for c in value) else None
 
 
+def _safe_latin1_encode(value, encoding='latin1'):
+    if not isinstance(value, str) or encoding != 'latin1':
+        raise pickle.UnpicklingError(f'不允许的编码参数：{encoding!r}')
+    return codecs.encode(value, 'latin1')
+
+
+def load_safe_initial_states(path):
+    """Load LIBERO initial states without arbitrary pickle execution.
+
+    Prefers a verified sibling .npy array (allow_pickle=False) when present;
+    otherwise decodes the upstream PyTorch ZIP archive using a strict unpickler
+    restricted exclusively to NumPy array reconstruction primitives.
+    """
+    path = Path(path)
+    npy_path = path.with_suffix('.npy')
+    if npy_path.is_file() and not npy_path.is_symlink():
+        try:
+            states = np.load(npy_path, allow_pickle=False)
+        except Exception as exc:
+            raise ValueError(f'LIBERO 初态 .npy 文件无效：{exc}') from exc
+    else:
+        if not path.is_file() or path.is_symlink():
+            raise ValueError(f'LIBERO 初态文件无效：{path.name}')
+        size = path.stat().st_size
+        if not 0 < size <= 16 * 1024 * 1024:
+            raise ValueError('LIBERO 初态文件大小超出允许范围。')
+        raw = path.read_bytes()
+        if int(np.__version__.partition('.')[0]) >= 2:
+            from numpy._core.multiarray import _reconstruct
+        else:
+            from numpy.core.multiarray import _reconstruct
+        allowed = {
+            ('numpy.core.multiarray', '_reconstruct'): _reconstruct,
+            ('numpy._core.multiarray', '_reconstruct'): _reconstruct,
+            ('numpy', 'ndarray'): np.ndarray,
+            ('numpy', 'dtype'): np.dtype,
+            ('_codecs', 'encode'): _safe_latin1_encode,
+        }
+
+        class InitialStateUnpickler(pickle.Unpickler):
+            def find_class(self, module, name):
+                try:
+                    return allowed[module, name]
+                except KeyError:
+                    raise pickle.UnpicklingError(f'未核验的 LIBERO 初态全局名称：{module}.{name}') from None
+
+        try:
+            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                records = [entry for entry in archive.infolist()
+                           if entry.filename == 'data.pkl' or entry.filename.endswith('/data.pkl')]
+                if len(records) != 1 or not 0 < records[0].file_size <= 8 * 1024 * 1024:
+                    raise ValueError('LIBERO 初态档案的数据记录不符合已核准的格式。')
+                states = InitialStateUnpickler(io.BytesIO(archive.read(records[0]))).load()
+        except ValueError:
+            raise
+        except (zipfile.BadZipFile, pickle.UnpicklingError, EOFError, OSError, TypeError) as exc:
+            raise ValueError(f'LIBERO 官方初态安全解析失败：{exc}') from exc
+
+    if (type(states) is not np.ndarray or states.ndim != 2
+            or not 0 < states.shape[0] <= 10000 or not 0 < states.shape[1] <= 8192
+            or states.dtype.kind != 'f' or not np.isfinite(states).all()):
+        raise ValueError('LIBERO 官方初态必须是有限二维浮点状态数组。')
+    return np.ascontiguousarray(states)
+
+
 def native_initial_state_identity(path, states, *, task_id, scene_id, seed):
     """Fingerprint the already-loaded official pool, including content aliases."""
     if len(states) == 0: raise ValueError('LIBERO 官方初态文件为空。')
@@ -153,7 +229,13 @@ def native_initial_state_identity(path, states, *, task_id, scene_id, seed):
 
 
 class LiberoSimulation:
-    def __init__(self, model_id='panda', render=True, scene_id='libero_spatial', seed=42, task_id=None):
+    engine_id = 'libero'
+    engine_label = 'LIBERO / MuJoCo'
+    default_scene = 'libero_spatial'
+    task_map = TASK_MAP
+
+    def __init__(self, model_id='panda', render=True, scene_id=None, seed=42, task_id=None):
+        scene_id = scene_id or self.default_scene
         self._validate(model_id, scene_id, task_id or f'{scene_id}:0')
         global Rotation, Slerp
         from scipy.spatial.transform import Rotation, Slerp
@@ -164,28 +246,35 @@ class LiberoSimulation:
         self.render_enabled, self.render_suspended = render, False
         self.generation, self.speed, self.active_robot = 1, 1., 'arm1'
         self.model_id, self.scene_id, self.task_id, self.seed = model_id, scene_id, task_id or f'{scene_id}:0', seed
-        self.backend = {**backend_identity('libero', version('libero')),
+        self.backend = {**backend_identity(self.engine_id, version('libero')),
                         'capabilities': CAPABILITIES.copy(),
                         'source_revision': source_revision(package), 'physics_engine': 'mujoco',
                         'runtime_packages': {name: version(name) for name in ('mujoco', 'robosuite', 'numpy', 'torch')}}
         self.flags = {'contacts': False, 'joints': False, 'collision': False}
         self.events, self.event_id = deque(maxlen=30), 0
         self.env = None
+        self._configure_tasks()
         self._load()
 
-    @staticmethod
-    def _validate(model, scene, task):
-        if model != 'panda' or scene not in TASK_MAP or task not in {f'{scene}:{i}' for i in range(len(TASK_MAP[scene]))}:
+    def _configure_tasks(self):
+        self.task_catalog = catalog()[1]
+
+    @classmethod
+    def _validate(cls, model, scene, task):
+        if model != 'panda' or scene not in cls.task_map or task not in {f'{scene}:{i}' for i in range(len(cls.task_map[scene]))}:
             raise ValueError('LIBERO 仅支持官方 Panda 和当前任务套件中的任务编号。')
 
+    def _task_file(self, category, suffix):
+        index = int(self.task_id.split(':')[1])
+        return Path(self._libero_path(category)) / self.scene_id / (self.task_map[self.scene_id][index] + suffix)
+
     def _load(self):
+        bddl = self._task_file('bddl_files', '.bddl')
+        if not bddl.is_file():
+            raise ValueError(f'缺少官方 BDDL 文件：{bddl}')
         if self.env is not None:
             self.env.close()
             self.env = None
-        index = int(self.task_id.split(':')[1])
-        bddl = Path(self._libero_path('bddl_files'))/self.scene_id/(TASK_MAP[self.scene_id][index]+'.bddl')
-        if not bddl.is_file():
-            raise ValueError(f'缺少官方 BDDL 文件：{bddl}')
         self.env = self._environment_class(bddl_file_name=str(bddl), robots=['Panda'],
             camera_names=list(CAMERAS.values()), camera_heights=426, camera_widths=640,
             use_camera_obs=False, has_offscreen_renderer=self.render_enabled,
@@ -214,18 +303,19 @@ class LiberoSimulation:
     def time(self):
         return float(self.sim.data.time)
 
+    def _load_initial_states(self, path):
+        # Load official LIBERO numpy initial states safely without torch.load(weights_only=False).
+        return load_safe_initial_states(path)
+
     def reset(self):
-        import torch
         self.env.seed(self.seed)
         # Call the official native reset directly so unexpected errors retain
         # their cause instead of the upstream wrapper's unbounded retry loop.
         self.native.reset()
-        index = int(self.task_id.split(':')[1])
-        initial = Path(self._libero_path('init_states'))/self.scene_id/(TASK_MAP[self.scene_id][index]+'.pruned_init')
+        initial = self._task_file('init_states', '.pruned_init')
         if not initial.is_file():
             raise ValueError(f'缺少官方初态：{initial}；不需要演示数据。')
-        # These states come from the pinned official LIBERO source checkout.
-        states = torch.load(initial, map_location='cpu', weights_only=False)
+        states = self._load_initial_states(initial)
         self.native_initial_state = native_initial_state_identity(initial, states,
             task_id=self.task_id, scene_id=self.scene_id, seed=self.seed)
         self.initial_state_pool = deepcopy(self.native_initial_state)
@@ -263,13 +353,13 @@ class LiberoSimulation:
             predicates.append({'key': ' '.join(expression), 'label': ' '.join(expression),
                                'actual': value, 'expected': True, 'passed': value})
         checks = [{'key': 'state_finite', 'label': '仿真状态数值有效', 'actual': finite, 'expected': True, 'passed': finite}, *predicates]
-        task = catalog()[1][self.task_id]
-        self.evaluation = {'task_id': self.task_id, **task, 'source': 'libero_bddl_state',
-            'version': 'libero-bddl-v1', 'success': success, 'ever_success': self.ever_success,
+        task = self.task_catalog[self.task_id]
+        self.evaluation = {'task_id': self.task_id, **task, 'source': self.backend['evaluator_source'],
+            'version': self.backend['evaluator_version'], 'success': success, 'ever_success': self.ever_success,
             'currently_satisfied': success, 'status': 'success' if success else 'unsatisfied',
             'progress': sum(c['passed'] for c in predicates)/max(1, len(predicates)),
             'evaluated_at_sim_s': self.time, 'values': {'suite': self.scene_id,
-                'official_task_name': TASK_MAP[self.scene_id][int(self.task_id.split(':')[1])],
+                'official_task_name': self.task_map[self.scene_id][int(self.task_id.split(':')[1])],
                 'init_state_index': self.init_state_index, 'native_check_success': raw},
             'checks': checks, 'failure_reasons': [c['label'] for c in checks if not c['passed']]}
 
@@ -297,7 +387,7 @@ class LiberoSimulation:
 
     def state(self):
         robots = self.robot_states()
-        return {'engine': 'LIBERO / MuJoCo', 'version': version('libero'), 'backend': self.backend.copy(),
+        return {'engine': self.engine_label, 'version': version('libero'), 'backend': self.backend.copy(),
                 'model': 'panda', 'name': 'Franka Panda · LIBERO', 'active_robot': 'arm1', 'robots': robots,
                 'generation': self.generation, 'paused': self.paused, 'speed': self.speed,
                 'time': self.time, 'timestep': self.timestep, 'steps': self.physics_steps,
@@ -314,19 +404,20 @@ class LiberoSimulation:
                 'compute_backend': 'cpu', 'render_backend': 'mujoco_offscreen'}
 
     def cancel_motion(self):
-        if self.motion is not None:
+        if self.motion is not None or self.task.get('status') == 'settling':
             self.task['status'] = 'cancelled'
         self.motion, self.pose_goal = None, None
         self.hold_pose = self.tcp_pose()
         self.ctrl[:7] = self.sim.data.qpos[self.robot._ref_joint_pos_indexes]
 
-    def _start(self, mode, targets, duration, title):
-        if self.motion is not None:
+    def _start(self, mode, targets, duration, title, *, settle=True):
+        if self.motion is not None or self.task.get('status') == 'settling':
             raise ValueError('当前动作未结束，请等待或先停止。')
         self._mode(mode)
         if mode == 'JOINT_POSITION':
             self.ctrl[:7] = self.sim.data.qpos[self.robot._ref_joint_pos_indexes]
         self.motion = {'targets': targets, 'duration': duration, 'elapsed': 0., 'index': 0,
+                       'settle': bool(settle),
                        'initial': self.ctrl.copy() if mode == 'JOINT_POSITION' else self.tcp_pose()}
         self.paused = False
         self.task = {'status': 'running', 'title': title, 'steps': [title]*len(targets), 'step': 0, 'progress': 0.}
@@ -364,7 +455,7 @@ class LiberoSimulation:
                             np.minimum(upper, previous+np.r_[[2.]*7, 255.]*dt))
             limited += int(np.sum(np.abs(value-action) > 1e-8))
             values.append(value); previous = value
-        self._start('JOINT_POSITION', values, dt, '官方关节位置控制器 · 策略动作块')
+        self._start('JOINT_POSITION', values, dt, '官方关节位置控制器 · 策略动作块', settle=False)
         return {'robot_id': 'arm1', 'frames': len(values), 'limited_targets': limited,
                 'executed_targets': [v.tolist() for v in values]}
 
@@ -411,8 +502,11 @@ class LiberoSimulation:
             motion['index'] += 1
             if motion['index'] >= len(motion['targets']):
                 self.motion = None
-                self.task['status'] = 'settling'
-                self.settle_deadline = self.time+2.
+                if motion.get('settle', True):
+                    self.task['status'] = 'settling'
+                    self.settle_deadline = self.time+2.
+                else:
+                    self.task['status'] = 'complete'
             else:
                 motion['elapsed'], motion['initial'] = 0., self.ctrl.copy()
                 self.task['step'] = motion['index']
@@ -444,22 +538,45 @@ class LiberoSimulation:
         output = io.BytesIO(); Image.fromarray(rgb).save(output, 'JPEG', quality=88)
         return output.getvalue()
 
-    def observe(self):
+    def observe(self, *, calibrated=False):
         robots = self.robot_states()
         cameras = []
+        width, height = 640, 426
+        if calibrated:
+            from robosuite.utils.camera_utils import get_camera_extrinsic_matrix, get_camera_intrinsic_matrix
+            gripper_ids = [self.sim.model.joint_name2id(name) for name in self.robot.gripper_joints]
+            ranges = np.asarray(self.sim.model.jnt_range[gripper_ids], dtype=float)
+            # Panda finger slides have opposite signs. Use the actuator asset's
+            # own closed and fully-open magnitudes to calibrate the observed qpos.
+            bounds = np.sort(np.abs(ranges), axis=1).mean(axis=0)
+            robots[0]['gripper']['opening_range_m_per_finger'] = bounds.tolist()
         for name, native in CAMERAS.items():
             camera_id = self.sim.model.camera_name2id(native)
-            cameras.append({'name': name, 'image_base64': base64.b64encode(self._jpeg(self._pixels(native))).decode(),
-                            'width': 640, 'height': 426, 'time': self.time,
-                            'position_world_m': self.sim.data.cam_xpos[camera_id].tolist(),
-                            'rotation_camera_to_world': self.sim.data.cam_xmat[camera_id].reshape(3, 3).tolist(),
-                            'fovy_deg': float(self.sim.model.cam_fovy[camera_id])})
-        return {'backend': {k: self.backend[k] for k in ('engine_id', 'engine_version', 'control_frame')},
+            camera = {'name': name, 'image_base64': base64.b64encode(self._jpeg(self._pixels(native))).decode(),
+                      'width': width, 'height': height, 'time': self.time,
+                      'position_world_m': self.sim.data.cam_xpos[camera_id].tolist(),
+                      'rotation_camera_to_world': self.sim.data.cam_xmat[camera_id].reshape(3, 3).tolist(),
+                      'fovy_deg': float(self.sim.model.cam_fovy[camera_id])}
+            if calibrated:
+                intrinsic = get_camera_intrinsic_matrix(self.sim, native, height, width)
+                # The rendering viewport center uses pixel-edge coordinates.
+                intrinsic[:2, 2] -= .5
+                camera.update(intrinsic_K=intrinsic.tolist(),
+                              T_world_camera=get_camera_extrinsic_matrix(self.sim, native).tolist(),
+                              calibration={'status': 'valid', 'source': 'render_projection',
+                                           'camera_axes': 'ros_optical', 'frame': 'world', 'units': 'metres',
+                                           'pixel_coordinates': 'integer_pixel_centers',
+                                           'render_resolution': [width, height]})
+            cameras.append(camera)
+        observation = {'backend': {k: self.backend[k] for k in ('engine_id', 'engine_version', 'control_frame')},
                 'generation': self.generation, 'time': self.time, 'robot': 'panda', 'active_robot': 'arm1',
                 'robots': robots, 'arm_dof': 7, 'tcp': self.tcp_pose(), 'joints': robots[0]['joints'],
                 'gripper': robots[0]['gripper'], 'actuators': robots[0]['actuators'], 'hand_joints': [],
                 'limits': {'translation_per_round_m': .12, 'rotation_per_round_deg': 35,
                            'position_tolerance_m': .008, 'orientation_tolerance_rad': .07}, 'cameras': cameras}
+        if calibrated:
+            observation.update(task_id=self.task_id, steps=self.physics_steps)
+        return observation
 
     def set_view(self, view):
         if view not in ('perspective', 'front', 'top', 'wrist'):
@@ -469,6 +586,19 @@ class LiberoSimulation:
         self.distance, self.azimuth, self.elevation = 1.7, 145., -30.
         if view == 'top': self.elevation = -89.
         if view == 'front': self.azimuth, self.elevation = 180., -10.
+
+    @property
+    def video_camera_names(self):
+        return tuple(CAMERAS) if self.render_enabled else ()
+
+    def render_video_views(self):
+        images = {}
+        for name, camera in CAMERAS.items():
+            try:
+                images[name] = self._pixels(camera)
+            except Exception as exc:
+                images[name] = exc
+        return images
 
     def render_rgb(self):
         import mujoco
@@ -483,13 +613,16 @@ class LiberoSimulation:
     def render(self):
         return self._jpeg(self.render_rgb())
 
-    def checkpoint(self):
+    def checkpoint(self, *, include_state_pool=True):
         state = np.asarray(self.env.get_sim_state()).tolist()
+        initial_state = deepcopy(self.native_initial_state)
+        if not include_state_pool and isinstance(initial_state, dict):
+            initial_state.pop('state_sha256_by_index', None)
         result = {'backend': self.backend.copy(), 'model': 'panda', 'scene_id': self.scene_id,
                   'task_id': self.task_id, 'seed': self.seed, 'time': self.time, 'state': state,
                   'ctrl': self.ctrl.tolist(), 'hold_pose': self.hold_pose, 'mode': self.mode,
                   'init_state_index': self.init_state_index,
-                  'native_initial_state': deepcopy(self.native_initial_state),
+                  'native_initial_state': initial_state,
                   'gripper_command': self.robot.gripper.current_action.tolist(),
                   'native_ctrl': self.sim.data.ctrl.tolist(),
                   'qacc_warmstart': self.sim.data.qacc_warmstart.tolist(),
@@ -522,15 +655,24 @@ class LiberoSimulation:
         origin = value.get('native_initial_state')
         if origin is not None and not isinstance(origin, dict):
             raise ValueError('LIBERO 检查点的原生初态证据格式无效。')
+        restored_origin = None
         if origin is not None and origin.get('status') == 'verified':
             current = self.initial_state_pool
             if any(origin.get(key) != current.get(key) for key in
-                    ('schema_version', 'task_id', 'scene_id', 'file', 'file_sha256', 'state_count', 'state_sha256_by_index')):
+                    ('schema_version', 'task_id', 'scene_id', 'file', 'file_sha256', 'state_count')):
+                raise ValueError('LIBERO 检查点的官方初态目录与当前资产不一致。')
+            if 'state_sha256_by_index' in origin and origin.get('state_sha256_by_index') != current.get('state_sha256_by_index'):
                 raise ValueError('LIBERO 检查点的官方初态目录与当前资产不一致。')
             if origin.get('state_index') != value['init_state_index'] or value['init_state_index'] != value['seed'] % origin['state_count']:
                 raise ValueError('LIBERO 检查点的原生初态编号无效。')
-            if origin.get('state_sha256') != origin['state_sha256_by_index'][value['init_state_index']]:
+            pool_hashes = origin.get('state_sha256_by_index', current['state_sha256_by_index'])
+            if origin.get('state_sha256') != pool_hashes[value['init_state_index']]:
                 raise ValueError('LIBERO 检查点的原生初态内容标识无效。')
+            restored_origin = deepcopy(origin)
+            if 'state_sha256_by_index' not in restored_origin:
+                restored_origin['state_sha256_by_index'] = list(current['state_sha256_by_index'])
+        elif isinstance(origin, dict):
+            restored_origin = deepcopy(origin)
         additional = {}
         for key, shape in [('gripper_command', (2,)), ('native_ctrl', self.sim.data.ctrl.shape),
                            ('qacc_warmstart', self.sim.data.qacc_warmstart.shape), ('controller_initial_joint', (7,))]:
@@ -541,7 +683,7 @@ class LiberoSimulation:
         self.env.set_init_state(state)
         self.cancel_motion()
         self.ctrl, self.seed, self.init_state_index = ctrl, value['seed'], value['init_state_index']
-        self.native_initial_state = deepcopy(origin) if isinstance(origin, dict) else {
+        self.native_initial_state = restored_origin if restored_origin is not None else {
             'status': 'unverified_legacy', 'reason': '旧检查点没有原生初态目录证据，不能确认数据划分独立性。'}
         self.native.timestep, self.native.cur_time = value['env_timestep'], value['env_cur_time']
         self.physics_steps = value['physics_steps']; self.mode = None
@@ -558,7 +700,7 @@ class LiberoSimulation:
 
     def trajectory_frame(self):
         return {'time': self.time, 'backend': self.backend.copy(), 'active_robot': 'arm1',
-                'checkpoint': self.checkpoint(), 'qpos': self.sim.data.qpos.tolist(), 'qvel': self.sim.data.qvel.tolist(),
+                'checkpoint': self.checkpoint(include_state_pool=False), 'qpos': self.sim.data.qpos.tolist(), 'qvel': self.sim.data.qvel.tolist(),
                 'ctrl': self.ctrl.tolist(), 'actuator_force': self.sim.data.actuator_force.tolist(),
                 'contacts': int(self.sim.data.ncon), 'contact_scope': 'whole_scene', 'evaluation': self.evaluation.copy()}
 
@@ -570,7 +712,7 @@ class LiberoSimulation:
         return self.playback
 
     def verify_task(self, generation, on_step=None):
-        if generation != self.generation or not self.paused or self.motion is not None:
+        if generation != self.generation or not self.paused or self.motion is not None or self.task.get('status') == 'settling':
             raise ValueError('请在当前场景动作结束并暂停后验收任务。')
         self._evaluate()
         return {**self.evaluation, 'verification_sim_time_s': 0.}
@@ -601,7 +743,7 @@ class LiberoSimulation:
         elif action == 'select_robot':
             if payload['robot_id'] != 'arm1': raise ValueError('LIBERO 当前仅支持 arm1。')
             return {'active_robot': 'arm1', 'generation': self.generation}
-        elif action == 'observe': return self.observe()
+        elif action == 'observe': return self.observe(calibrated=payload.get('calibrated') is True)
         elif action == 'move_tcp': return self.move_tcp(payload)
         elif action == 'policy_chunk': return self.policy_chunk(payload)
         elif action == 'checkpoint': return self.checkpoint()
@@ -624,7 +766,7 @@ class LiberoSimulation:
         elif action == 'view': self.set_view(payload['view'])
         elif action == 'camera':
             self.view = 'custom'; self.azimuth += payload.get('dx', 0)
-            self.elevation = float(np.clip(self.elevation-payload.get('dy', 0), -89, -1))
+            self.elevation = float(np.clip(self.elevation+payload.get('dy', 0), -89, -1))
             self.distance = float(np.clip(self.distance*math.exp(payload.get('zoom', 0)), .2, 6))
             az, el = math.radians(self.azimuth), math.radians(self.elevation)
             right, up = np.array([math.sin(az), -math.cos(az), 0.]), np.array([-math.sin(el)*math.cos(az), -math.sin(el)*math.sin(az), math.cos(el)])

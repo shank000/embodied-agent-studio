@@ -1,0 +1,13 @@
+.task-library-filter{display:flex;gap:4px;padding:4px;background:var(--surface-soft,#f2f4fa);border-radius:10px;margin:4px 0 12px}
+.task-library-tab{flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--muted,#6b7280);padding:8px 6px;font-size:13px;line-height:1.4;font-weight:600;transition:background .16s,color .16s,box-shadow .16s}
+.task-library-tab[aria-pressed=true]{background:var(--accent,#3e5edb);color:#fff;box-shadow:0 2px 5px #1e3a8a18}
+.task-library-guide{padding:12px 14px;border-radius:10px;background:linear-gradient(120deg,#f2f5ff,#f8fafc);border:1px solid #e0e6f3;margin:-2px 0 14px;min-width:0}
+.task-library-category{font-size:12px;font-weight:600;color:#3955b6;line-height:1.5}
+.task-library-guide .task-library-outline{margin:6px 0 0;color:#48536a;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.household-shortcut{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;margin:12px 0;border:1px solid #dce3f4;border-radius:11px;background:linear-gradient(110deg,#eef2ff,#f9fbff);color:#2e4ca8;text-align:left}
+.household-shortcut strong{font-size:14px;line-height:1.5;display:block}
+.household-shortcut small{display:block;margin-top:3px;color:#69748a;font-size:12px;font-weight:400;line-height:1.5}
+.household-shortcut:hover:not(:disabled){border-color:#9eafe8;box-shadow:0 4px 12px #3e5edb0e}
+.task-library-filter[hidden],.task-library-guide[hidden],.household-shortcut[hidden]{display:none!important}
+.scene-settings:has(#task-library-filter:not([hidden])){display:flex;flex-direction:column}
+@media(prefers-reduced-motion:reduce){.task-library-tab{transition:none}}

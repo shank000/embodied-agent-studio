@@ -41,6 +41,19 @@ SCENES = {'isaac_tabletop': {'name': 'Isaac Panda 桌面', 'description': '官�
 JOINTS = [f'panda_joint{i}' for i in range(1, 8)]+['panda_finger_joint1']
 
 
+def require_kit_license(sdk_spec):
+    """Recognize existing Kit consent; never prompt on the worker RPC stdin."""
+    if os.environ.get('OMNI_KIT_ACCEPT_EULA', 'N').lower() in ('y', 'yes', '1'):
+        return
+    marker = Path(sdk_spec.origin).resolve().parent/'kit/EULA_ACCEPTED'
+    if marker.is_file():
+        with marker.open(encoding='utf-8') as stream:
+            if stream.readline().strip().lower() in ('y', 'yes', '1'):
+                return
+    raise ValueError('Isaac Sim 未收到已确认的 NVIDIA Omniverse 许可配置。请维护者核对并传入 OMNI_KIT_ACCEPT_EULA=YES，'
+                     '或保留该 SDK 已有的 EULA_ACCEPTED；工作台不会自动接受许可或在 RPC 中等待交互输入。')
+
+
 def array(value):
     if hasattr(value, 'torch'): value = value.torch
     return value.detach().cpu().numpy() if hasattr(value, 'detach') else np.asarray(value)
@@ -60,6 +73,19 @@ def xyzw(wxyz_value): return np.asarray(wxyz_value)[[1, 2, 3, 0]].tolist()
 def rotate(quat_wxyz, vector):
     from scipy.spatial.transform import Rotation
     return Rotation.from_quat(xyzw(quat_wxyz)).apply(vector)
+
+
+def wrist_camera_pose(tcp):
+    """Fixed wide-angle wrist mount, tilted 45 degrees toward the grasp workspace.
+
+    The mount follows the hand's complete rotation; it never targets an object's
+    privileged pose. Returned camera axes use ROS (+Z forward, -Y up).
+    """
+    from scipy.spatial.transform import Rotation
+    hand = Rotation.from_quat(xyzw(tcp['quaternion_wxyz']))
+    position = np.asarray(tcp['position_m']) + hand.apply([.045, 0, -.04])
+    orientation = (hand * Rotation.from_euler('y', -45, degrees=True)).as_quat()
+    return position, orientation
 
 
 def rotation_error(a, b):
@@ -112,8 +138,11 @@ class IsaacSimulation:
 
     def __init__(self, model_id='panda', render=True, scene_id='isaac_tabletop', seed=42, task_id=None):
         self._validate(model_id, scene_id, task_id or 'isaac_lift_red')
-        if self.ENGINE_ID == 'isaacsim' and importlib.util.find_spec('isaacsim') is None:
-            raise ImportError('完整 Isaac Sim 未安装。请在独立 .venv-isaacsim 按 docs/isaac.md 安装并自行接受 NVIDIA 许可；该入口不会改用 Newton。')
+        if self.ENGINE_ID == 'isaacsim':
+            sdk_spec = importlib.util.find_spec('isaacsim')
+            if sdk_spec is None:
+                raise ImportError('完整 Isaac Sim 未安装。请在独立 .venv-isaacsim 按 docs/isaac.md 安装并自行接受 NVIDIA 许可；该入口不会改用 Newton。')
+            require_kit_license(sdk_spec)
         self._warp_directory = None
         spec = importlib.util.find_spec('warp')
         if spec is not None and os.name == 'nt' and not str(spec.origin).isascii():
@@ -177,8 +206,12 @@ class IsaacSimulation:
             renderer = NewtonWarpRendererCfg(use_cuda_graph=True, enable_textures=False)
         else:
             from isaaclab_physx.physics import PhysxCfg
-            from isaaclab_physx.renderers import IsaacRtxRendererCfg
+            from isaaclab_physx.renderers import IsaacRtxRendererCfg, IsaacRtxRendererGlobalSettingsCfg
             physics, renderer = PhysxCfg(), IsaacRtxRendererCfg()
+            if self.backend['runtime_packages']['isaacsim'].startswith('6.2.'):
+                from .rtx_rendering import SETTINGS
+                renderer.global_settings = IsaacRtxRendererGlobalSettingsCfg(
+                    antialiasing_mode=None, enable_dl_denoiser=False, carb_settings=dict(SETTINGS))
         robot_cfg = replace(FRANKA_PANDA_HIGH_PD_CFG, prim_path='{ENV_REGEX_NS}/Robot')
         robot_cfg.spawn.variants['Physics'] = 'mujoco' if self.ENGINE_ID == 'isaac' else 'physx'
         if self.ENGINE_ID == 'isaac':
@@ -186,6 +219,11 @@ class IsaacSimulation:
             # The maintained Franka reach IK preset authors both the PhysX
             # disable-gravity flag and MJWarp's native gravcomp attribute.
             robot_cfg.spawn.rigid_props = [clone(robot_cfg.spawn.rigid_props), MujocoRigidBodyCfg(gravcomp=1.)]
+
+        # This is our custom tabletop's light, not a benchmark asset. Its
+        # Newton brightness is retained; PathTracing needs less irradiance.
+        light_intensity = (300. if self.ENGINE_ID == 'isaacsim'
+                           and self.backend['runtime_packages']['isaacsim'].startswith('6.2.') else 2500.)
 
         @configclass
         class SceneCfg(InteractiveSceneCfg):
@@ -201,15 +239,17 @@ class IsaacSimulation:
                     mass_props=sim_utils.MassCfg(mass=.08), collision_props=sim_utils.UsdPhysicsCollisionCfg(),
                     visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(.8, .18, .13))),
                 init_state=RigidObjectCfg.InitialStateCfg(pos=(.4, -.2, .08)))
-            light = AssetBaseCfg(prim_path='/World/Light', spawn=sim_utils.DomeLightCfg(intensity=2500.))
+            light = AssetBaseCfg(prim_path='/World/Light', spawn=sim_utils.DomeLightCfg(intensity=light_intensity))
 
         scene_cfg = SceneCfg(num_envs=1, env_spacing=2.)
         if self.render_enabled:
             for name in ('main', 'front', 'side', 'wrist'):
+                camera_spawn = sim_utils.PinholeCameraCfg(focal_length=12. if name == 'wrist' else 24., horizontal_aperture=23.4,
+                                                         clipping_range=(.01, 10.))
                 setattr(scene_cfg, name, CameraCfg(prim_path='{ENV_REGEX_NS}/Camera_'+name,
                     height=640 if name == 'main' else 426, width=960 if name == 'main' else 640,
                     update_period=0, data_types=['rgb'], renderer_cfg=clone(renderer),
-                    spawn=sim_utils.PinholeCameraCfg(focal_length=24., horizontal_aperture=23.4, clipping_range=(.01, 10.))))
+                    spawn=camera_spawn))
         sim_cfg = sim_utils.SimulationCfg(dt=.01, device='cuda:0', physics=physics, create_stage_in_memory=True)
         self.launcher = launch_simulation(SimpleNamespace(sim=sim_cfg, scene=scene_cfg),
             {'headless': True, 'device': 'cuda:0', 'enable_cameras': self.render_enabled, 'visualizer': []})
@@ -249,6 +289,10 @@ class IsaacSimulation:
         # The final reset must leave usable observations at t=0, not merely
         # after an unrecorded settle/physics step.
         if self.cameras: self.observe()
+        if self.ENGINE_ID == 'isaacsim' and self.backend['runtime_packages']['isaacsim'].startswith('6.2.'):
+            from .rtx_rendering import describe_profile
+            self.backend['render_profile'] = describe_profile()
+            self.backend['render_profile']['dome_light_intensity'] = light_intensity
 
     def event(self, message, kind='info'):
         self.event_id += 1
@@ -474,17 +518,17 @@ class IsaacSimulation:
                                                   torch.tensor([target], device=self.sim.device, dtype=torch.float32))
 
     def _wrist(self):
-        tcp = self.tcp_pose(); pos = np.asarray(tcp['position_m'])+rotate(tcp['quaternion_wxyz'], [.045, 0, -.04])
-        # Preserve the physical mount's full orientation, including roll, even
-        # when the optical axis aligns with world Z (ROS forward +Z, up -Y).
+        pos, orientation = wrist_camera_pose(self.tcp_pose())
         self.cameras['wrist'].set_world_poses(
             positions=torch.tensor([pos.tolist()], device=self.sim.device, dtype=torch.float32),
-            orientations=torch.tensor([xyzw(tcp['quaternion_wxyz'])], device=self.sim.device, dtype=torch.float32),
+            orientations=torch.tensor([orientation.tolist()], device=self.sim.device, dtype=torch.float32),
             convention='ros')
 
-    def _camera_rgb(self, name):
+    def _camera_rgb(self, name, *, render_scene=True):
         camera = self.cameras[name]
-        self.sim.render(); camera.update(0., force_recompute=True)
+        if render_scene:
+            self.sim.render()
+        camera.update(0., force_recompute=True)
         return array(camera.data.output['rgb'])[0, ..., :3].astype(np.uint8)
 
     def observe(self):
@@ -494,12 +538,13 @@ class IsaacSimulation:
             cam = self.cameras[name]; rgb = self._camera_rgb(name)
             calibration = {'position_world_m': array(cam.data.pos_w)[0].tolist(),
                            'quaternion_world_xyzw': array(cam.data.quat_w_world)[0].tolist(),
+                           'quaternion_ros_xyzw': array(cam.data.quat_w_ros)[0].tolist(),
                            'intrinsic_cv': array(cam.data.intrinsic_matrices)[0].tolist()}
             for field, value in calibration.items():
                 if not np.isfinite(value).all():
                     raise ValueError(f'Isaac 相机 {name}.{field} 含 NaN/Infinity，SDK 尚未返回有效标定；请重新加载环境。')
             cameras.append({'name': name, 'image_base64': base64.b64encode(self._jpeg(rgb, 88)).decode(),
-                'width': 640, 'height': 426, 'time': self.time, **calibration})
+                'width': 640, 'height': 426, 'time': self.time, 'orientation_convention': 'world', **calibration})
         robots = self.robot_states()
         return {'backend': {'engine_id': self.ENGINE_ID, 'engine_version': self.backend['engine_version'], 'control_frame': 'world_z_up_m_wxyz'},
                 'generation': self.generation, 'time': self.time, 'robot': 'panda', 'active_robot': 'arm1', 'robots': robots,
@@ -512,6 +557,29 @@ class IsaacSimulation:
         self.view, self.lookat, self.distance = view, np.array([.24, 0, .3]), 2.15
         self.azimuth = {'perspective': -48, 'top': -90, 'front': -90, 'wrist': 0}[view]
         self.elevation = {'perspective': 26, 'top': 89, 'front': 8, 'wrist': 0}[view]
+
+    @property
+    def video_camera_names(self):
+        return tuple(name for name in ('front', 'side', 'wrist') if name in self.cameras)
+
+    def render_video_views(self):
+        views = {}
+        names = self.video_camera_names
+        if 'wrist' in names:
+            try:
+                self._wrist()
+            except Exception as exc:
+                views['wrist'] = exc
+        if names:
+            self.sim.render()
+        for name in names:
+            if name in views:
+                continue
+            try:
+                views[name] = self._camera_rgb(name, render_scene=False)
+            except Exception as exc:
+                views[name] = exc
+        return views
 
     def render_rgb(self):
         if not self.cameras: raise ValueError('Isaac 渲染器未开启。')
@@ -554,7 +622,7 @@ class IsaacSimulation:
             self.cancel_motion(); self.ctrl[index] = value
         elif action == 'home': self.start_motion([{'name': '回到初始关节姿态', 'ctrl': self.home.copy(), 'duration': 2.5}], '机械臂归位')
         elif action == 'stop': self.cancel_motion(); self.paused = True; self.run_deadline = None; self.stop_on_success = False
-        elif action == 'run_limits': self.evaluator = IsaacEvaluator(self); self.run_deadline = self.time+payload['duration_s']; self.stop_on_success = payload['evaluator_stop']
+        elif action == 'run_limits': self.run_deadline = self.time+payload['duration_s']; self.stop_on_success = payload['evaluator_stop']
         elif action == 'select_robot':
             if payload['robot_id'] != 'arm1': raise ValueError('Isaac 当前仅支持 arm1。')
             return {'active_robot': 'arm1', 'generation': self.generation}

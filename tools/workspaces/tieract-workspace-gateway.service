@@ -1,0 +1,18 @@
+[Unit]
+Description=TierAct authenticated private workspace gateway
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/tieract
+Environment=EMBODI_PUBLIC_ACCESS_FILE=/srv/tieract/.runtime/access/temporary-public.json
+Environment=TIERACT_GATEWAY_DATA=/srv/tieract/.runtime/workspace-gateway
+ExecStart=/srv/tieract/.venv/bin/python -m uvicorn server.workspace_gateway:create_app --factory --host 127.0.0.1 --port 8083 --no-access-log --no-proxy-headers
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

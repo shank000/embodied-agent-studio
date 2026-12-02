@@ -1,0 +1,29 @@
+/* Shared hierarchy across workbench, experiments, benchmarks and result subpages. */
+body.studio-ui :is(.panel,.rsi-card,.lab-pane,.comparison-card){line-height:1.65}
+body.studio-ui :is(.panel,.rsi-card,.lab-pane,.comparison-card) :is(h2,h3,h4){color:var(--slate-12,#20283c);font-weight:600;line-height:1.45;letter-spacing:0}
+body.studio-ui :is(.panel,.rsi-card,.lab-pane,.comparison-card) h2{font-size:18px}
+body.studio-ui :is(.panel,.rsi-card,.lab-pane,.comparison-card) h3{font-size:16px}
+body.studio-ui :is(.panel,.rsi-card,.lab-pane,.comparison-card) h4{font-size:14px}
+body.studio-ui :is(.config-form,.lab-pane,.rsi-card,.benchmark-form) label{font-size:13px;font-weight:500;line-height:1.6;color:var(--slate-11,#63718a)}
+body.studio-ui :is(.config-form,.lab-pane,.rsi-card,.benchmark-form) label :is(input,select,textarea){color:var(--slate-12,#20283c);font-weight:400;line-height:1.5}
+body.studio-ui :is(.lab-tabs,.results-tabs,.rsi-tabs){gap:6px;align-items:center}
+body.studio-ui :is(.lab-tabs,.results-tabs,.rsi-tabs)>button{padding:8px 12px;font-size:13px;line-height:1.5;font-weight:500;border-radius:6px;white-space:nowrap}
+body.studio-ui :is(.lab-tabs,.results-tabs,.rsi-tabs)>button[aria-selected=true]{font-weight:600;color:var(--indigo-11,#3458c7);background:var(--indigo-3,#eef2ff)}
+body.studio-ui :is(.rsi-card,.lab-pane,.benchmark-setup)>p:not([role]):not(.error):not(.config-error){max-width:85ch;font-size:13px;line-height:1.8;color:var(--slate-11,#63718a);margin-block:8px 14px}
+body.studio-ui :is(.lab-method-card,.run-list-item,.comparison-card) small{line-height:1.65;font-size:12px;color:var(--slate-11,#63718a)}
+body.studio-ui :is(.call-meta,.round-phase-times,.lab-progress-counts){font-size:12px;line-height:1.9;color:var(--slate-11,#63718a);padding:8px 10px;border-radius:6px;background:var(--slate-2,#f7f9fc);overflow-wrap:anywhere}
+body.studio-ui :is(.lab-fields,.rsi-fields,.benchmark-filters,.config-columns){column-gap:16px;row-gap:14px;align-items:start}
+body.studio-ui :is(.lab-actions,.rsi-actions,.result-actions){gap:8px;flex-wrap:wrap}
+body.studio-ui :is(.config-help,.rsi-help,.research-note,.evaluation-note,.model-note,.simulator-description){font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+body.studio-ui :is(.config-error,.rsi-alert,[role=alert],.call-error){font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+body.studio-ui :is(.empty-state,.no-records){padding:24px 16px;line-height:1.8;font-size:14px;color:var(--slate-11,#63718a)}
+body.studio-ui :is(table th,table td){line-height:1.65;vertical-align:top}
+body.studio-ui table th{white-space:nowrap;font-weight:550}
+body.studio-ui table td>small{display:block;margin-top:4px}
+.context-explanation{margin-block:6px 12px;font-size:12px;line-height:1.8;color:var(--slate-11,#63718a)}
+.context-explanation>summary{cursor:pointer;width:fit-content;padding:3px 0;color:var(--slate-11,#63718a)}
+.context-explanation[open]{padding:10px 12px;background:var(--slate-2,#f7f9fc);border:1px solid var(--slate-6,#dde4ef);border-radius:7px}
+.context-explanation[open]>summary{margin-bottom:6px}
+.context-explanation>p{margin:0}
+.context-explanation[hidden]{display:none!important}
+@media(max-width:680px){body.studio-ui :is(.lab-tabs,.results-tabs,.rsi-tabs){overflow-x:auto;flex-wrap:nowrap;padding-bottom:8px}body.studio-ui :is(.lab-tabs,.results-tabs,.rsi-tabs)>button{flex-shrink:0}}

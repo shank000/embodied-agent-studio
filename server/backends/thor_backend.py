@@ -16,6 +16,7 @@ import shutil
 import sys
 
 from .alfworld_backend import DiscreteEnvironment
+from .thor_runtime import require_native_platform
 
 TASKS = {
     'thor_open_object': {'name': '打开容器', 'instruction': '找到并打开环境指定的容器。',
@@ -68,6 +69,7 @@ class ThorSimulation(DiscreteEnvironment):
 
     def reset(self):
         if self.controller is None:
+            require_native_platform()
             self._start_display()
             from ai2thor.controller import Controller
             self.controller = Controller(scene=self.scene_id, agentMode='default',

@@ -1,32 +1,46 @@
 """Direct action-chunk policies, independent of the language-agent control loop."""
 import asyncio
 import base64
+from copy import deepcopy
 import math
 import os
 from pathlib import Path
+from .data_paths import data_path
 import subprocess
 import time
 from typing import Literal
 from urllib.parse import urlsplit
 
+from .workspace_network import workspace_proxy_enabled
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 
 from . import recovery as recovery_module
 from .control import PoseAction
+from .execution import ExecutionFailure, ExecutionWatchdog
 from .runlog import RunLog, CURRENT_LOG, model_output
 from .rounds import measured_round, round_phase
 from .telemetry import track_inference, controller_timing, enter_recorded_run
 from .task_verification import verify_completion, environment_success, environment_stop
+from .vla_models import (
+    compatible, find_installed, find_spec, infer_profile, local_policy_port,
+    preferred_model, public_specs,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY_KINDS = ('smolvla', 'vla', 'wam')
+POLICY_KINDS = ('smolvla', 'lerobot', 'vla', 'wam')
 _local_process = None
+_local_processes = {}
+LOCAL_POLICY_VENVS = {
+    8010: ('.venv-policy', 'policy-server'),
+    8011: ('.venv-policy-v07', 'policy-server-v07'),
+}
+LOCAL_SERVICE_STARTUP_TIMEOUT_S = 60.0
 
 
 class PolicyConfig(BaseModel):
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
-    kind: Literal['smolvla', 'vla', 'wam'] = 'smolvla'
+    kind: Literal['smolvla', 'lerobot', 'vla', 'wam'] = 'smolvla'
     model: str = Field(default='lerobot/smolvla_base', min_length=1, max_length=300)
     endpoint: str = ''
     api_key: SecretStr = SecretStr('')
@@ -35,6 +49,13 @@ class PolicyConfig(BaseModel):
     dt_s: float = Field(default=.05, ge=.02, le=.5)
     timeout_s: int = Field(default=120, ge=15, le=600)
     max_chunks: int = Field(default=60, ge=1, le=600)
+
+    @model_validator(mode='after')
+    def check_artifact_kind(self):
+        from .policy_artifact_registry import artifact_id
+        if artifact_id(self.model) and (self.kind!='smolvla' or self.endpoint):
+            raise ValueError('已登记训练产物只能走本地 SmolVLA 策略侧车。')
+        return self
 
     @field_validator('endpoint')
     @classmethod
@@ -50,7 +71,7 @@ class PolicyConfig(BaseModel):
 
 class PolicyStart(BaseModel):
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
-    kind: Literal['smolvla', 'vla', 'wam'] = 'smolvla'
+    kind: Literal['smolvla', 'lerobot', 'vla', 'wam'] = 'smolvla'
     task: str = Field(min_length=1, max_length=2000)
     one_chunk: bool = False
     record_video: bool = False
@@ -72,6 +93,7 @@ class PolicyOutput(BaseModel):
     summary: str = Field(default='', max_length=2000)
     model_output: list | dict | str | None = None
     mapping: dict | None = None
+    artifact_evidence: dict[str, str] | None = Field(default=None, exclude_if=lambda value: value is None)
     usage: dict | None = None
     reasoning_content: str | None = None
     thinking: str | None = None
@@ -102,46 +124,86 @@ def policy_chunk_command(output, generation):
     return command
 
 
-async def ensure_local_service():
+async def ensure_local_service(port=8010):
     global _local_process
-    async with httpx.AsyncClient(timeout=5, trust_env=False) as client:
+    if port not in LOCAL_POLICY_VENVS:
+        raise ValueError(f'未登记本地策略端口 {port}。')
+    venv_name, log_name = LOCAL_POLICY_VENVS[port]
+    base_url = f'http://127.0.0.1:{port}'
+    async with httpx.AsyncClient(timeout=5, trust_env=workspace_proxy_enabled()) as client:
         try:
-            response = await client.get('http://127.0.0.1:8010/health')
+            response = await client.get(base_url + '/health')
             response.raise_for_status()
-            if response.json().get('service') != 'embodied-smolvla': raise ValueError('8010 端口被其他服务占用。')
+            if response.json().get('service') not in ('embodied-smolvla', 'embodied-local-vla'):
+                raise ValueError(f'{port} 端口被其他服务占用。')
             return
         except (httpx.ConnectError, httpx.ConnectTimeout): pass
-        python = ROOT / '.venv-policy' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
-        if not python.exists(): raise ValueError('缺少本地策略环境；请按 docs/INSTALL.md 安装 .venv-policy。')
-        with (ROOT / 'policy-server.log').open('ab') as out, (ROOT / 'policy-server-error.log').open('ab') as err:
-            _local_process = subprocess.Popen([str(python), '-m', 'uvicorn', 'server.policy_service:app', '--host', '127.0.0.1', '--port', '8010', '--no-access-log'],
+        python = ROOT / venv_name / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+        if not python.exists():
+            if port == 8011:
+                raise ValueError(
+                    '缺少 WALL-OSS/LingBot 的 LeRobot 0.7.0 插件环境；'
+                    '请安装 .venv-policy-v07（见 docs/VLA_MODELS.md）。')
+            raise ValueError('缺少本地策略环境；请按 docs/INSTALL.md 安装 .venv-policy。')
+        from .resource_admission import guarded_command
+        arguments = guarded_command([str(python), '-m', 'uvicorn', 'server.policy_service:app',
+                                     '--host', '127.0.0.1', '--port', str(port), '--no-access-log'])
+        out_path = data_path('artifacts', log_name + '.log')
+        err_path = data_path('artifacts', log_name + '-error.log')
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with out_path.open('ab') as out, err_path.open('ab') as err:
+            process = subprocess.Popen(arguments,
                 cwd=ROOT, stdout=out, stderr=err, creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
-        for _ in range(40):
+        _local_processes[port] = process
+        _local_process = process
+        deadline = time.monotonic() + LOCAL_SERVICE_STARTUP_TIMEOUT_S
+        while time.monotonic() < deadline:
+            if process.poll() is not None:
+                break
             await asyncio.sleep(.25)
             try:
-                response = await client.get('http://127.0.0.1:8010/health')
-                if response.is_success and response.json().get('service') == 'embodied-smolvla': return
+                response = await client.get(base_url + '/health')
+                if response.is_success and response.json().get('service') in ('embodied-smolvla', 'embodied-local-vla'):
+                    return
             except (httpx.ConnectError, httpx.ConnectTimeout): pass
-    raise RuntimeError('SmolVLA 服务未能启动，请查看 policy-server-error.log。')
+    # A waiting sidecar must not start later after its caller has reported failure.
+    await release_local_service(port)
+    raise RuntimeError(f'本地策略服务 {port} 未能在启动期限内就绪（含资源等待），请查看 artifacts/{log_name}-error.log。')
 
 
-async def release_local_service():
-    """Release only the sidecar process tree launched by this workbench."""
-    global _local_process
-    process = _local_process
-    if process is None: return False
+async def _terminate_local_process(process):
+    if process is None:
+        return False
     if process.poll() is None:
         if os.name == 'nt':
-            # Windows venv python.exe is a launcher with a child interpreter.
-            # Terminating the launcher alone leaves the model and its RAM alive.
             await asyncio.to_thread(subprocess.run,
                 ['taskkill', '/PID', str(process.pid), '/T', '/F'],
                 capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
         else:
             process.terminate()
     await asyncio.to_thread(process.wait, timeout=10)
-    _local_process = None
     return True
+
+
+async def release_local_service(port=None):
+    """Release sidecar process trees; with no port, release both runtimes."""
+    global _local_process
+    ports = list(_local_processes) if port is None else [port]
+    released = False
+    released_processes = []
+    for selected in ports:
+        process = _local_processes.pop(selected, None)
+        if process is not None:
+            released = await _terminate_local_process(process) or released
+            released_processes.append(process)
+    # Preserve compatibility with tests/callers that inject _local_process.
+    legacy = _local_process
+    if (legacy is not None
+            and all(legacy is not process for process in _local_processes.values())
+            and all(legacy is not process for process in released_processes)):
+        released = await _terminate_local_process(legacy) or released
+    _local_process = next(reversed(_local_processes.values()), None) if _local_processes else None
+    return released
 
 
 def http_result(response):
@@ -177,7 +239,9 @@ def validate_policy_timestep(config, observation):
 async def predict_policy(config, body, client=None):
     """Inference only. The episode owner controls observation and execution."""
     validate_policy_timestep(config, body.get('observation', {}))
-    endpoint = 'http://127.0.0.1:8010/predict' if config.kind == 'smolvla' else config.endpoint
+    port = local_policy_port(config.model)
+    endpoint = (f'http://127.0.0.1:{port}/predict'
+                if config.kind in ('smolvla', 'lerobot') else config.endpoint)
     headers = {'Authorization': 'Bearer ' + config.api_key.get_secret_value()} if config.api_key.get_secret_value() else {}
     from .telemetry import routing_request_context
     headers.update({f'X-EmbodiWorks-{name.replace("_", "-")}': value
@@ -185,34 +249,114 @@ async def predict_policy(config, body, client=None):
     if client is not None:
         response = await client.post(endpoint, json=body, headers=headers, timeout=config.timeout_s)
     else:
-        async with httpx.AsyncClient(timeout=config.timeout_s, trust_env=False) as session:
+        async with httpx.AsyncClient(timeout=config.timeout_s, trust_env=workspace_proxy_enabled()) as session:
             response = await session.post(endpoint, json=body, headers=headers)
     try: raw = response.json()
     except ValueError: raw = {'content': response.text}
     model_output({'provider': config.kind, 'model': config.model, 'response': raw})
-    return http_result(response)
+    result=http_result(response)
+    from .policy_artifact_registry import check_receipt
+    check_receipt(config.model,result)
+    return result
 
 
 async def warmup_policy(worker, config):
-    await ensure_local_service()
+    port = local_policy_port(config.model)
+    await ensure_local_service(port)
     await worker.execute({'action':'render_suspend', 'value':True})
     try:
-        async with httpx.AsyncClient(timeout=600, trust_env=False) as client:
-            return http_result(await client.post('http://127.0.0.1:8010/load', json={'model': config.model, 'device': config.device}))
+        async with httpx.AsyncClient(timeout=600, trust_env=workspace_proxy_enabled()) as client:
+            result=http_result(await client.post(
+                f'http://127.0.0.1:{port}/load',
+                json={'model': config.model, 'device': config.device}))
+            from .policy_artifact_registry import check_receipt
+            check_receipt(config.model,result)
+            return result
     finally:
         if not worker.failure:
             await worker.execute({'action':'render_suspend', 'value':False})
 
 
+def default_lerobot_model():
+    """Prefer the installed RoboDojo π0.5 checkpoint over a remote download."""
+    return preferred_model('x5_joint14') or 'Myungkyu/pi05_robodojo_vanilla_b128_60k'
+
+
+def default_smolvla_model():
+    return preferred_model('so101_norm6') or 'lerobot/smolvla_base'
+
+
+def validate_local_model(kind, model, robot):
+    """Reject a known-incompatible checkpoint before spending time loading it."""
+    from .policy_artifact_registry import artifact_id, artifact_manifest
+    if key := artifact_id(model):
+        _,manifest=artifact_manifest(key)
+        if kind!='smolvla' or manifest['robot']!=robot:
+            raise ValueError('训练产物的机器人动作契约与当前本体不一致。')
+        return
+    spec = find_spec(model)
+    if spec:
+        ok, reason = compatible(spec, robot)
+        if not ok:
+            raise ValueError(reason)
+        return
+    path = Path(model)
+    if path.is_dir():
+        profile, reason = infer_profile(path, robot)
+        if profile == 'unsupported':
+            raise ValueError(reason)
+        return
+    if kind == 'smolvla' and robot != 'so101':
+        raise ValueError('默认 SmolVLA 当前适配 SO-101。其他机器人请接入对应 VLA/WAM 策略。')
+    if kind == 'lerobot' and robot not in ('arx_x5', 'so101'):
+        raise ValueError('本地 LeRobot VLA 当前适配双 X5 与 SO-101；其他机器人请配置外部接口。')
+
+
+async def wait_for_policy_motion(worker, generation, sim_deadline, *,
+                                 timeout_s=600, stall_timeout_s=60, clock=time.monotonic):
+    """Wait for policy motion using ExecutionWatchdog across all engines."""
+    with worker.lock:
+        initial = worker.snapshot.copy()
+    watchdog = ExecutionWatchdog(
+        initial, timeout_s=timeout_s, stall_timeout_s=stall_timeout_s, clock=clock)
+    while True:
+        await asyncio.sleep(.04)
+        with worker.lock:
+            current = worker.snapshot.copy()
+        if not current.get('ready'):
+            raise RuntimeError(current.get('error') or '仿真服务未就绪。')
+        if current['generation'] != generation:
+            raise RuntimeError('场景已切换，策略运行结束。')
+        if current['time'] >= sim_deadline or environment_stop(current):
+            await worker.execute({'action': 'stop'})
+            return current
+        task = current['task']
+        if task['status'] == 'failed':
+            raise RuntimeError(task.get('message') or task.get('title') or '仿真器拒绝执行策略动作。')
+        if task['status'] not in ('running', 'settling'):
+            return current
+        try:
+            watchdog.check(current)
+        except ExecutionFailure:
+            try:
+                await worker.execute({'action': 'stop'})
+            except Exception:
+                pass
+            raise
+
+
 class PolicyController:
     def __init__(self, worker):
         self.worker = worker
-        self.configs = {kind: PolicyConfig(kind=kind, model='lerobot/smolvla_base' if kind == 'smolvla' else kind.upper() + ' 自定义模型') for kind in POLICY_KINDS}
+        self.configs = {kind: PolicyConfig(kind=kind, dt_s=.04 if kind == 'lerobot' else .05,
+            device='cuda' if kind == 'lerobot' else 'cpu', horizon=50 if kind == 'lerobot' else 10,
+            model=default_smolvla_model() if kind == 'smolvla' else
+                  default_lerobot_model() if kind == 'lerobot' else
+                  kind.upper() + ' 自定义模型') for kind in POLICY_KINDS}
         self.state = {'active': False, 'status': 'idle', 'round': 0, 'message': '选择策略模型后开始。'}
         self.observation = None; self.observation_id = 0; self.task = None
         self._accepting = False
         self.retain_local_service = False
-
     def configure(self, config):
         if self.state['active'] and self.state.get('status') != 'repair_paused': raise ValueError('请先停止策略运行。')
         previous = self.configs[config.kind]
@@ -222,7 +366,11 @@ class PolicyController:
 
     def public_config(self, kind):
         config = self.configs[kind]
-        return {**config.model_dump(exclude={'api_key'}), 'has_api_key': bool(config.api_key.get_secret_value())}
+        snapshot = getattr(getattr(self, 'worker', None), 'snapshot', {}) or {}
+        robot = snapshot.get('model') if isinstance(snapshot, dict) else None
+        return {**config.model_dump(exclude={'api_key'}),
+                'has_api_key': bool(config.api_key.get_secret_value()),
+                'catalog': public_specs(robot=robot)}
 
     def snapshot(self):
         return {**controller_timing(self.state, getattr(self, 'run_log', None)), 'observation_id': self.observation_id,
@@ -239,13 +387,14 @@ class PolicyController:
 
     def validate_start(self, kind, robot):
         config = self.configs[kind]
-        if kind == 'smolvla' and robot != 'so101': raise ValueError('默认 SmolVLA 当前适配 SO-101。其他机器人请接入对应 VLA/WAM 策略。')
-        if kind != 'smolvla' and not config.endpoint: raise ValueError(f'请先配置 {kind.upper()} 推理接口。')
+        if kind in ('smolvla', 'lerobot'):
+            validate_local_model(kind, config.model, robot)
+        if kind in ('vla', 'wam') and not config.endpoint: raise ValueError(f'请先配置 {kind.upper()} 推理接口。')
         with self.worker.lock: snapshot = self.worker.snapshot.copy()
         validate_policy_timestep(config, snapshot)
 
-    async def warmup(self):
-        return await warmup_policy(self.worker, self.configs['smolvla'])
+    async def warmup(self, kind='smolvla'):
+        return await warmup_policy(self.worker, self.configs[kind])
 
     async def start(self, request):
         if self.state['active']: raise ValueError('已有策略任务在运行。')
@@ -284,6 +433,7 @@ class PolicyController:
                          'one_chunk':request.one_chunk, 'record_video':request.record_video}},
                          [config.api_key.get_secret_value()], record_video=request.record_video)
         self.state['run_id'] = log.id
+        self.state['video_views'] = []
         self.run_log = log
         context = CURRENT_LOG.set(log)
         recording = False
@@ -292,10 +442,12 @@ class PolicyController:
             recording = True
             await self.worker.execute({'action': 'record_start', 'log': log})
             await self.worker.execute({'action':'run_limits', 'duration_s':request.max_sim_time_s, 'evaluator_stop':True})
-            if config.kind == 'smolvla':
-                self.state['message'] = '加载官方 SmolVLA 权重；首次下载可能需要数分钟。'
-                await self.warmup()
-            async with httpx.AsyncClient(timeout=config.timeout_s, trust_env=False) as client:
+            if config.kind in ('smolvla', 'lerobot'):
+                self.state['message'] = '加载本地策略权重；首次下载可能需要数分钟。'
+                warmed=await self.warmup(config.kind)
+                if warmed.get('artifact_evidence'):
+                    log.write('policy_artifact_loaded', warmed['artifact_evidence'])
+            async with httpx.AsyncClient(timeout=config.timeout_s, trust_env=workspace_proxy_enabled()) as client:
                 for number in range(1, self.state['max_rounds']+1):
                     with self.worker.lock: current = self.worker.snapshot.copy()
                     remaining = request.max_sim_time_s - (current['time']-initial['time'])
@@ -318,6 +470,9 @@ class PolicyController:
                         round_phase(log, 'inference')
                         self.state.update(status='thinking', message=f'{config.model} 正在预测动作块。')
                         async def infer(feedback, effective_config):
+                            from .policy_artifact_registry import artifact_id
+                            if artifact_id(config.model) and effective_config.model!=config.model:
+                                raise ValueError('训练产物的冻结绑定不得在执行恢复时替换。')
                             attempt_body = {**body, 'model': effective_config.model, 'device': effective_config.device,
                                 'horizon': min(effective_config.horizon, max(1, int(remaining/effective_config.dt_s))),
                                 'dt_s': effective_config.dt_s, **({'recovery_feedback': feedback} if feedback else {})}
@@ -348,16 +503,8 @@ class PolicyController:
                         else:
                             result = await self.worker.execute(policy_chunk_command(output, obs['generation']))
                             frames += result['frames']; limited += result['limited_targets']
-                        deadline = time.monotonic()+60
-                        while time.monotonic() < deadline:
-                            await asyncio.sleep(.04)
-                            with self.worker.lock: current = self.worker.snapshot.copy()
-                            if not current.get('ready'): raise RuntimeError(current.get('error','仿真服务未就绪。'))
-                            if current['generation'] != obs['generation']: raise RuntimeError('场景已切换，策略运行结束。')
-                            if current['time']-initial['time'] >= request.max_sim_time_s or environment_stop(current):
-                                await self.worker.execute({'action':'stop'}); break
-                            if current['task']['status'] not in ('running','settling'): break
-                        else: raise TimeoutError('策略动作执行超过 60 秒。')
+                        current = await wait_for_policy_motion(
+                            self.worker, obs['generation'], initial['time'] + request.max_sim_time_s)
                         await self.worker.execute({'action':'pause', 'value':True})
                         record = {'round': number, 'latency_s': latencies[-1], 'execution': result, 'evaluation': current.get('evaluation')}
                         log.write('execution', record)
@@ -373,7 +520,11 @@ class PolicyController:
             message = str(getattr(exc, 'detail', exc)) or type(exc).__name__
             for key in log.secrets:
                 if key: message = message.replace(key, '[已隐藏密钥]')
-            self.state.update(status='error', message=message[:2400]); log.write('error', {'message':message[:2400]})
+            self.state.update(status='error', message=message[:2400])
+            error_event = {'message': message[:2400]}
+            if isinstance(exc, ExecutionFailure):
+                error_event.update(reason=exc.reason, details=exc.details)
+            log.write('error', error_event)
         finally:
             try: await self.worker.execute({'action':'stop'})
             except Exception: pass
@@ -391,7 +542,7 @@ class PolicyController:
                 'mean_inference_s': log.timing_snapshot()['timing']['inference_elapsed_s']/log._inference_count if log._inference_count else None,
                 'action_frames':frames, 'limited_targets':limited, 'evaluation':final.get('evaluation')}
             try:
-                if config.kind == 'smolvla' and not self.retain_local_service:
+                if config.kind in ('smolvla', 'lerobot') and not self.retain_local_service:
                     released = await release_local_service()
                     log.write('resources', {'local_service_released':released})
             except Exception as exc:
@@ -403,4 +554,5 @@ class PolicyController:
                 try:
                     log.finish({'status':self.state['status'], 'message':self.state['message'], 'metrics':self.state['metrics']})
                     self.state['video'] = log.artifacts.get('video', {}).copy()
+                    self.state['video_views'] = deepcopy(log.artifacts.get('video_views', []))
                 finally: CURRENT_LOG.reset(context)

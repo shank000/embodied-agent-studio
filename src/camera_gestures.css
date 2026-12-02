@@ -1,0 +1,11 @@
+body.studio-ui .camera-drag-modes{display:flex;gap:2px;margin-left:auto;padding:3px;border:1px solid #dce3f1;border-radius:9px;background:rgba(255,255,255,.96);pointer-events:auto;box-shadow:0 2px 8px #17255409}
+body.studio-ui .camera-drag-modes[hidden]{display:none}
+body.studio-ui .camera-drag-modes button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 10px;border:0;border-radius:6px;background:transparent;color:var(--slate-11);font-size:12px;font-weight:550;transition:background .18s,color .18s,box-shadow .18s}
+body.studio-ui .camera-drag-modes button .camera-mode-svg{width:13px;height:13px;flex:none}
+body.studio-ui .camera-drag-modes button:hover:not([aria-pressed=true]){background:var(--indigo-2);color:var(--indigo-11)}
+body.studio-ui .camera-drag-modes button[aria-pressed=true]{background:#3653b3;color:white;box-shadow:0 2px 5px #3653b325}
+body.studio-ui .camera-drag-modes button:focus-visible{outline:2px solid var(--indigo-8);outline-offset:2px}
+#sim-frame[data-camera-mode]{touch-action:none;user-select:none;-webkit-user-drag:none}
+#sim-frame[data-camera-mode=pan]{cursor:grab}
+#sim-frame.camera-dragging{cursor:grabbing}
+@media(prefers-reduced-motion:reduce){body.studio-ui .camera-drag-modes button{transition:none}}

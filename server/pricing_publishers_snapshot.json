@@ -1,0 +1,6112 @@
+{
+  "kimi": {
+    "provider": "kimi",
+    "source_url": "https://platform.kimi.com/docs/pricing/chat",
+    "currency": "CNY",
+    "region": "china",
+    "unit": "per_million_tokens",
+    "service_tier": "standard",
+    "fetched_at": "2026-11-19T11:26:35.484009+00:00",
+    "models": [
+      {
+        "model": "kimi-k3.1-pro",
+        "input_per_million": 13.0,
+        "output_per_million": 68.0,
+        "cached_input_per_million": 1.3,
+        "cache_write_5m_per_million": 13.0,
+        "cache_write_1h_per_million": 26.0
+      },
+      {
+        "model": "kimi-k3.1-pro-highspeed",
+        "input_per_million": 26.0,
+        "output_per_million": 136.0,
+        "cached_input_per_million": 1.3,
+        "cache_write_5m_per_million": 26.0,
+        "cache_write_1h_per_million": 52.0
+      },
+      {
+        "model": "kimi-k3",
+        "input_per_million": 20.0,
+        "output_per_million": 100.0,
+        "cached_input_per_million": 2.0,
+        "cache_write_5m_per_million": 20.0,
+        "cache_write_1h_per_million": 40.0
+      },
+      {
+        "model": "kimi-k2.7-code",
+        "input_per_million": 6.5,
+        "output_per_million": 27.0,
+        "cached_input_per_million": 1.3
+      },
+      {
+        "model": "kimi-k2.7-code-highspeed",
+        "input_per_million": 13.0,
+        "output_per_million": 54.0,
+        "cached_input_per_million": 2.6
+      },
+      {
+        "model": "kimi-k2.6",
+        "input_per_million": 6.5,
+        "output_per_million": 27.0,
+        "cached_input_per_million": 1.1
+      }
+    ],
+    "scope": "first_party_public_token_rates",
+    "issues": []
+  },
+  "kimi-intl": {
+    "provider": "kimi-intl",
+    "source_url": "https://platform.kimi.ai/docs/pricing/chat",
+    "currency": "USD",
+    "region": "international",
+    "unit": "per_million_tokens",
+    "service_tier": "standard",
+    "fetched_at": "2026-11-19T11:26:34.109041+00:00",
+    "models": [
+      {
+        "model": "kimi-k3.1-pro",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_5m_per_million": 2.0,
+        "cache_write_1h_per_million": 4.0
+      },
+      {
+        "model": "kimi-k3.1-pro-highspeed",
+        "input_per_million": 4.0,
+        "output_per_million": 20.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_5m_per_million": 4.0,
+        "cache_write_1h_per_million": 8.0
+      },
+      {
+        "model": "kimi-k3",
+        "input_per_million": 3.0,
+        "output_per_million": 15.0,
+        "cached_input_per_million": 0.3,
+        "cache_write_5m_per_million": 3.0,
+        "cache_write_1h_per_million": 6.0
+      },
+      {
+        "model": "kimi-k2.7-code",
+        "input_per_million": 0.95,
+        "output_per_million": 4.0,
+        "cached_input_per_million": 0.19
+      },
+      {
+        "model": "kimi-k2.7-code-highspeed",
+        "input_per_million": 1.9,
+        "output_per_million": 8.0,
+        "cached_input_per_million": 0.38
+      },
+      {
+        "model": "kimi-k2.6",
+        "input_per_million": 0.95,
+        "output_per_million": 4.0,
+        "cached_input_per_million": 0.16
+      }
+    ],
+    "scope": "first_party_public_token_rates",
+    "issues": []
+  },
+  "zhipu": {
+    "provider": "zhipu",
+    "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+    "currency": "CNY",
+    "region": "china",
+    "unit": "per_million_tokens",
+    "service_tier": "standard",
+    "fetched_at": "2026-11-19T11:26:01.665239+00:00",
+    "models": [
+      {
+        "model": "glm-5.3",
+        "input_per_million": 8.0,
+        "output_per_million": 28.0,
+        "cached_input_per_million": 2.0
+      },
+      {
+        "model": "glm-5.3-flash",
+        "input_per_million": 0.8,
+        "output_per_million": 2.8,
+        "cached_input_per_million": 0.23
+      },
+      {
+        "model": "glm-5.3-flashx",
+        "input_per_million": 2.0,
+        "output_per_million": 7.0,
+        "cached_input_per_million": 0.57
+      },
+      {
+        "model": "glm-5.3-flashx-legal",
+        "input_per_million": 2.0,
+        "output_per_million": 7.0,
+        "cached_input_per_million": 0.57
+      },
+      {
+        "model": "glm-5.2",
+        "input_per_million": 8.0,
+        "output_per_million": 28.0,
+        "cached_input_per_million": 2.0
+      },
+      {
+        "model": "glm-5.1",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "32K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 6.0,
+              "output_per_million": 24.0,
+              "cached_input_per_million": 1.3
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "32K",
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 8.0,
+              "output_per_million": 28.0,
+              "cached_input_per_million": 2.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "glm-5-turbo",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "32K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 5.0,
+              "output_per_million": 22.0,
+              "cached_input_per_million": 1.2
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "32K",
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 7.0,
+              "output_per_million": 26.0,
+              "cached_input_per_million": 1.8
+            }
+          }
+        ]
+      },
+      {
+        "model": "glm-5",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "32K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 18.0,
+              "cached_input_per_million": 1.0
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "32K",
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 6.0,
+              "output_per_million": 22.0,
+              "cached_input_per_million": 1.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "glm-4.7",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "32K"
+              ],
+              "output": [
+                "0",
+                "0.2K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 8.0,
+              "cached_input_per_million": 0.4
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "0",
+                "32K"
+              ],
+              "output": [
+                "0.2K",
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 3.0,
+              "output_per_million": 14.0,
+              "cached_input_per_million": 0.6
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "32K",
+                "200K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 16.0,
+              "cached_input_per_million": 0.8
+            }
+          }
+        ]
+      },
+      {
+        "model": "glm-4.5-air",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "32K"
+              ],
+              "output": [
+                "0",
+                "0.2K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.8,
+              "output_per_million": 2.0,
+              "cached_input_per_million": 0.16
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "0",
+                "32K"
+              ],
+              "output": [
+                "0.2K",
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.8,
+              "output_per_million": 6.0,
+              "cached_input_per_million": 0.16
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "32K",
+                "128K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 1.2,
+              "output_per_million": 8.0,
+              "cached_input_per_million": 0.24
+            }
+          }
+        ]
+      },
+      {
+        "model": "glm-4.7-flashx",
+        "input_per_million": 0.5,
+        "output_per_million": 3.0,
+        "cached_input_per_million": 0.1
+      },
+      {
+        "model": "glm-4.7-flash",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "cached_input_per_million": 0.0
+      },
+      {
+        "model": "glm-4-plus",
+        "input_per_million": 5.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 2.5
+      },
+      {
+        "model": "glm-4-air-250414",
+        "input_per_million": 0.5,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.25
+      },
+      {
+        "model": "glm-4-airx",
+        "input_per_million": 10.0,
+        "output_per_million": 10.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-4-long",
+        "input_per_million": 1.0,
+        "output_per_million": 1.0,
+        "cached_input_per_million": 0.5
+      },
+      {
+        "model": "glm-4-assistant",
+        "input_per_million": 5.0,
+        "output_per_million": 5.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-z1-air",
+        "input_per_million": 0.5,
+        "output_per_million": 0.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-z1-airx",
+        "input_per_million": 5.0,
+        "output_per_million": 5.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-z1-flashx",
+        "input_per_million": 0.1,
+        "output_per_million": 0.1,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-4-flashx-250414",
+        "input_per_million": 0.1,
+        "output_per_million": 0.1,
+        "cached_input_per_million": 0.05
+      },
+      {
+        "model": "glm-4-flash-250414",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-z1-flash",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-ocr",
+        "input_per_million": 0.2,
+        "output_per_million": 0.2,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-5v-turbo",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "32K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 5.0,
+              "output_per_million": 22.0,
+              "cached_input_per_million": 1.2
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "32K",
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 7.0,
+              "output_per_million": 26.0,
+              "cached_input_per_million": 1.8
+            }
+          }
+        ]
+      },
+      {
+        "model": "glm-4.6v",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "32K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 1.0,
+              "output_per_million": 3.0,
+              "cached_input_per_million": 0.2
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "32K",
+                "128K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 6.0,
+              "cached_input_per_million": 0.4
+            }
+          }
+        ]
+      },
+      {
+        "model": "glm-4.6v-flashx",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "32K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.15,
+              "output_per_million": 1.5,
+              "cached_input_per_million": 0.03
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "32K",
+                "128K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.3,
+              "output_per_million": 3.0,
+              "cached_input_per_million": 0.03
+            }
+          }
+        ]
+      },
+      {
+        "model": "glm-4.6v-flash",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "cached_input_per_million": 0.0
+      },
+      {
+        "model": "glm-4.5v",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "32K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 6.0,
+              "cached_input_per_million": 0.4
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "32K",
+                "64K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 12.0,
+              "cached_input_per_million": 0.8
+            }
+          }
+        ]
+      },
+      {
+        "model": "glm-4v-plus-0111",
+        "input_per_million": 4.0,
+        "output_per_million": 4.0,
+        "cached_input_per_million": 2.0
+      },
+      {
+        "model": "glm-4v-flash",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-4.1v-thinking-flashx",
+        "input_per_million": 2.0,
+        "output_per_million": 2.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-4.1v-thinking-flash",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      }
+    ],
+    "scope": "first_party_public_token_rates",
+    "issues": []
+  },
+  "zhipu-intl": {
+    "provider": "zhipu-intl",
+    "source_url": "https://docs.z.ai/guides/overview/pricing",
+    "currency": "USD",
+    "region": "international",
+    "unit": "per_million_tokens",
+    "service_tier": "standard",
+    "fetched_at": "2026-11-19T11:26:01.745556+00:00",
+    "models": [
+      {
+        "model": "glm-5.3",
+        "input_per_million": 1.4,
+        "output_per_million": 4.4,
+        "cached_input_per_million": 0.26
+      },
+      {
+        "model": "glm-5.3-flash",
+        "input_per_million": 0.15,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.03
+      },
+      {
+        "model": "glm-5.3-flashx",
+        "input_per_million": 0.37,
+        "output_per_million": 1.25,
+        "cached_input_per_million": 0.075
+      },
+      {
+        "model": "glm-5.3-flashx-legal",
+        "input_per_million": 0.37,
+        "output_per_million": 1.25,
+        "cached_input_per_million": 0.075
+      },
+      {
+        "model": "glm-5.2",
+        "input_per_million": 1.4,
+        "output_per_million": 4.4,
+        "cached_input_per_million": 0.26
+      },
+      {
+        "model": "glm-5.1",
+        "input_per_million": 1.4,
+        "output_per_million": 4.4,
+        "cached_input_per_million": 0.26
+      },
+      {
+        "model": "glm-5",
+        "input_per_million": 1.0,
+        "output_per_million": 3.2,
+        "cached_input_per_million": 0.2
+      },
+      {
+        "model": "glm-4.7",
+        "input_per_million": 0.6,
+        "output_per_million": 2.2,
+        "cached_input_per_million": 0.11
+      },
+      {
+        "model": "glm-4.6",
+        "input_per_million": 0.6,
+        "output_per_million": 2.2,
+        "cached_input_per_million": 0.11
+      },
+      {
+        "model": "glm-4.7-flashx",
+        "input_per_million": 0.07,
+        "output_per_million": 0.4,
+        "cached_input_per_million": 0.01
+      },
+      {
+        "model": "glm-4.5",
+        "input_per_million": 0.6,
+        "output_per_million": 2.2,
+        "cached_input_per_million": 0.11
+      },
+      {
+        "model": "glm-4.5-x",
+        "input_per_million": 2.2,
+        "output_per_million": 8.9,
+        "cached_input_per_million": 0.45
+      },
+      {
+        "model": "glm-4.5-air",
+        "input_per_million": 0.2,
+        "output_per_million": 1.1,
+        "cached_input_per_million": 0.03
+      },
+      {
+        "model": "glm-4.5-airx",
+        "input_per_million": 1.1,
+        "output_per_million": 4.5,
+        "cached_input_per_million": 0.22
+      },
+      {
+        "model": "glm-4-32b-0414-128k",
+        "input_per_million": 0.1,
+        "output_per_million": 0.1,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-4.7-flash",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "cached_input_per_million": 0.0
+      },
+      {
+        "model": "glm-4.5-flash",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "cached_input_per_million": 0.0
+      },
+      {
+        "model": "glm-4.6v",
+        "input_per_million": 0.3,
+        "output_per_million": 0.9,
+        "cached_input_per_million": 0.05
+      },
+      {
+        "model": "glm-ocr",
+        "input_per_million": 0.03,
+        "output_per_million": 0.03,
+        "no_cache_discount": true
+      },
+      {
+        "model": "glm-4.6v-flashx",
+        "input_per_million": 0.04,
+        "output_per_million": 0.4,
+        "cached_input_per_million": 0.004
+      },
+      {
+        "model": "glm-4.5v",
+        "input_per_million": 0.6,
+        "output_per_million": 1.8,
+        "cached_input_per_million": 0.11
+      },
+      {
+        "model": "glm-4.6v-flash",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "cached_input_per_million": 0.0
+      }
+    ],
+    "scope": "first_party_public_token_rates",
+    "issues": []
+  },
+  "siliconflow": {
+    "provider": "siliconflow",
+    "source_url": "https://www.siliconflow.cn/pricing",
+    "currency": "CNY",
+    "region": "china",
+    "unit": "per_million_tokens",
+    "service_tier": "standard",
+    "fetched_at": "2026-11-19T11:26:35.523309+00:00",
+    "models": [
+      {
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "publisher_tiers": [
+          {
+            "when": {
+              "minutes_utc": [
+                0,
+                1080
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 8.0,
+              "cached_input_per_million": 0.04
+            }
+          },
+          {
+            "when": {
+              "minutes_utc": [
+                1080,
+                0
+              ]
+            },
+            "rates": {
+              "input_per_million": 1.0,
+              "output_per_million": 4.0,
+              "cached_input_per_million": 0.02
+            }
+          }
+        ]
+      },
+      {
+        "model": "zai-org/GLM-5.3-Flash",
+        "output_per_million": 2.8,
+        "cached_input_per_million": 0.23,
+        "input_per_million": 0.8
+      },
+      {
+        "model": "tencent/Hy4-preview",
+        "cached_input_per_million": 0.3,
+        "input_per_million": 6.0,
+        "output_per_million": 18.0
+      },
+      {
+        "model": "zai-org/GLM-5.3",
+        "cached_input_per_million": 2.0,
+        "input_per_million": 8.0,
+        "output_per_million": 28.0
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-V4-Flash",
+        "publisher_tiers": [
+          {
+            "when": {
+              "minutes_utc": [
+                1080,
+                0
+              ]
+            },
+            "rates": {
+              "input_per_million": 1.5,
+              "output_per_million": 4.5,
+              "cached_input_per_million": 0.15
+            }
+          },
+          {
+            "when": {
+              "minutes_utc": [
+                0,
+                1080
+              ]
+            },
+            "rates": {
+              "input_per_million": 3.0,
+              "output_per_million": 9.0,
+              "cached_input_per_million": 0.3
+            }
+          }
+        ]
+      },
+      {
+        "model": "meituan-longcat/LongCat-2.0",
+        "input_per_million": 5.0,
+        "output_per_million": 20.0,
+        "cached_input_per_million": 0.1
+      },
+      {
+        "model": "zai-org/GLM-5.2",
+        "cached_input_per_million": 2.0,
+        "input_per_million": 8.0,
+        "output_per_million": 28.0
+      },
+      {
+        "model": "moonshotai/Kimi-K2.7-Code",
+        "cached_input_per_million": 1.3,
+        "input_per_million": 6.5,
+        "output_per_million": 27.0
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-V4-Pro",
+        "input_per_million": 12.0,
+        "output_per_million": 24.0,
+        "cached_input_per_million": 1.0
+      },
+      {
+        "model": "Qwen/Qwen3.8-27B",
+        "input_per_million": 3.0,
+        "output_per_million": 12.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Pro/moonshotai/Kimi-K2.6",
+        "cached_input_per_million": 1.1,
+        "input_per_million": 6.5,
+        "output_per_million": 27.0
+      },
+      {
+        "model": "XingChenAGI/Xing4.0-29B",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-V3.2",
+        "cached_input_per_million": 0.4,
+        "input_per_million": 4.0,
+        "output_per_million": 6.0
+      },
+      {
+        "model": "Pro/deepseek-ai/DeepSeek-V3.2",
+        "input_per_million": 4.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.4
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-V3.1-Terminus",
+        "input_per_million": 4.0,
+        "output_per_million": 12.0,
+        "cached_input_per_million": 0.4
+      },
+      {
+        "model": "Pro/deepseek-ai/DeepSeek-V3.1-Terminus",
+        "input_per_million": 4.0,
+        "output_per_million": 12.0,
+        "cached_input_per_million": 0.4
+      },
+      {
+        "model": "Qwen/Qwen3.6-35B-A3B",
+        "input_per_million": 1.8,
+        "output_per_million": 10.8,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3.6-27B",
+        "input_per_million": 3.0,
+        "output_per_million": 18.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "128K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.4,
+              "output_per_million": 3.2,
+              "no_cache_discount": true
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "128K",
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 1.6,
+              "output_per_million": 12.8,
+              "no_cache_discount": true
+            }
+          }
+        ]
+      },
+      {
+        "model": "Qwen/Qwen3.5-27B",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "128K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.6,
+              "output_per_million": 4.8,
+              "no_cache_discount": true
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "128K",
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 1.8,
+              "output_per_million": 14.4,
+              "no_cache_discount": true
+            }
+          }
+        ]
+      },
+      {
+        "model": "Qwen/Qwen3.5-9B",
+        "publisher_tiers": [
+          {
+            "when": {
+              "input": [
+                "0",
+                "128K"
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.5,
+              "output_per_million": 4.0,
+              "no_cache_discount": true
+            }
+          },
+          {
+            "when": {
+              "input": [
+                "128K",
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 1.5,
+              "output_per_million": 12.0,
+              "no_cache_discount": true
+            }
+          }
+        ]
+      },
+      {
+        "model": "Qwen/Qwen3.5-4B",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "PaddlePaddle/PaddleOCR-VL-1.5",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-R1",
+        "output_per_million": 16.0,
+        "input_per_million": 4.0,
+        "cached_input_per_million": 0.4
+      },
+      {
+        "model": "Pro/deepseek-ai/DeepSeek-R1",
+        "output_per_million": 16.0,
+        "input_per_million": 4.0,
+        "cached_input_per_million": 0.4
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-V3",
+        "input_per_million": 2.0,
+        "output_per_million": 8.0,
+        "cached_input_per_million": 0.2
+      },
+      {
+        "model": "Pro/deepseek-ai/DeepSeek-V3",
+        "input_per_million": 2.0,
+        "output_per_million": 8.0,
+        "cached_input_per_million": 0.2
+      },
+      {
+        "model": "Qwen/Qwen3-VL-32B-Instruct",
+        "input_per_million": 1.0,
+        "output_per_million": 4.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-VL-32B-Thinking",
+        "output_per_million": 10.0,
+        "input_per_million": 1.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-VL-8B-Instruct",
+        "output_per_million": 2.0,
+        "input_per_million": 0.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-VL-8B-Thinking",
+        "output_per_million": 5.0,
+        "input_per_million": 0.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+        "output_per_million": 2.8,
+        "input_per_million": 0.7,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-Omni-30B-A3B-Instruct",
+        "output_per_million": 2.8,
+        "input_per_million": 0.7,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-Omni-30B-A3B-Thinking",
+        "input_per_million": 0.7,
+        "output_per_million": 2.8,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-Omni-30B-A3B-Captioner",
+        "input_per_million": 0.7,
+        "output_per_million": 2.8,
+        "no_cache_discount": true
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-OCR",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "inclusionAI/Ling-flash-2.0",
+        "output_per_million": 4.0,
+        "input_per_million": 1.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "tencent/Hunyuan-MT-7B",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "ByteDance-Seed/Seed-OSS-36B-Instruct",
+        "input_per_million": 1.5,
+        "output_per_million": 4.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "zai-org/GLM-4.5-Air",
+        "output_per_million": 6.0,
+        "input_per_million": 1.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+        "input_per_million": 0.7,
+        "output_per_million": 2.8,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+        "input_per_million": 0.7,
+        "output_per_million": 2.8,
+        "no_cache_discount": true
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-32B",
+        "output_per_million": 4.0,
+        "input_per_million": 1.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-14B",
+        "output_per_million": 2.0,
+        "input_per_million": 0.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen3-8B",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "THUDM/GLM-4-32B-0414",
+        "output_per_million": 1.89,
+        "input_per_million": 1.89,
+        "no_cache_discount": true
+      },
+      {
+        "model": "THUDM/GLM-Z1-9B-0414",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "THUDM/GLM-4-9B-0414",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen2.5-72B-Instruct-128K",
+        "output_per_million": 4.13,
+        "input_per_million": 4.13,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen2.5-72B-Instruct",
+        "output_per_million": 4.13,
+        "input_per_million": 4.13,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen2.5-32B-Instruct",
+        "input_per_million": 1.26,
+        "output_per_million": 1.26,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen2.5-14B-Instruct",
+        "output_per_million": 0.7,
+        "input_per_million": 0.7,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Qwen/Qwen2.5-7B-Instruct",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "Pro/Qwen/Qwen2.5-7B-Instruct",
+        "input_per_million": 0.35,
+        "output_per_million": 0.35,
+        "no_cache_discount": true
+      }
+    ],
+    "scope": "first_party_public_token_rates",
+    "issues": []
+  },
+  "openrouter": {
+    "provider": "openrouter",
+    "source_url": "https://openrouter.ai/api/v1/models",
+    "currency": "USD",
+    "region": "global",
+    "unit": "per_million_tokens",
+    "service_tier": "standard",
+    "fetched_at": "2026-11-19T11:26:02.475703+00:00",
+    "models": [
+      {
+        "model": "google/gemini-4-neon",
+        "input_per_million": 3.0,
+        "output_per_million": 15.0,
+        "cached_input_per_million": 0.15,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 15.0,
+        "image_price": 3e-06,
+        "input_audio_cache_price": 1.5e-07,
+        "audio_price": 3e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-4-neon:batch",
+        "input_per_million": 1.5,
+        "output_per_million": 7.5,
+        "cached_input_per_million": 0.075,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 7.5,
+        "image_price": 1.5e-06,
+        "input_audio_cache_price": 7.5e-08,
+        "audio_price": 1.5e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "openai/gpt-6.2-astra-pro",
+        "input_per_million": 8.0,
+        "output_per_million": 40.0,
+        "cached_input_per_million": 0.4,
+        "cache_write_per_million": 10.0,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 16.0,
+              "output_per_million": 60.0,
+              "cached_input_per_million": 0.8,
+              "cache_write_per_million": 20.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.2-astra-pro:batch",
+        "input_per_million": 4.0,
+        "output_per_million": 20.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 5.0,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 8.0,
+              "output_per_million": 30.0,
+              "cached_input_per_million": 0.4,
+              "cache_write_per_million": 10.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.2-astra",
+        "input_per_million": 8.0,
+        "output_per_million": 40.0,
+        "cached_input_per_million": 0.4,
+        "cache_write_per_million": 10.0,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 16.0,
+              "output_per_million": 60.0,
+              "cached_input_per_million": 0.8,
+              "cache_write_per_million": 20.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.2-astra:batch",
+        "input_per_million": 4.0,
+        "output_per_million": 20.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 5.0,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 8.0,
+              "output_per_million": 30.0,
+              "cached_input_per_million": 0.4,
+              "cache_write_per_million": 10.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.2-sol-pro",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 2.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 15.0,
+              "cached_input_per_million": 0.2,
+              "cache_write_per_million": 5.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.2-sol-pro:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 1.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 7.5,
+              "cached_input_per_million": 0.1,
+              "cache_write_per_million": 2.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.2-sol",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 2.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 15.0,
+              "cached_input_per_million": 0.2,
+              "cache_write_per_million": 5.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.2-sol:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 1.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 7.5,
+              "cached_input_per_million": 0.1,
+              "cache_write_per_million": 2.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "tencent/hy4-flash",
+        "input_per_million": 0.035,
+        "output_per_million": 0.1405,
+        "cached_input_per_million": 0.0015
+      },
+      {
+        "model": "qwen/qwen4-max",
+        "input_per_million": 1.425,
+        "output_per_million": 4.275,
+        "cached_input_per_million": 0.07125,
+        "cache_write_per_million": 1.78125
+      },
+      {
+        "model": "inclusionai/ling-3.2-flash:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemini-4-hydrogen",
+        "input_per_million": 1.5,
+        "output_per_million": 7.5,
+        "cached_input_per_million": 0.075,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 7.5,
+        "image_price": 1.5e-06,
+        "input_audio_cache_price": 7.5e-08,
+        "audio_price": 1.5e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-4-hydrogen:batch",
+        "input_per_million": 0.75,
+        "output_per_million": 3.75,
+        "cached_input_per_million": 0.0375,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 3.75,
+        "image_price": 7.5e-07,
+        "input_audio_cache_price": 3.75e-08,
+        "audio_price": 7.5e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "baidu/ernie-5.5-flash-preview:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "baidu/ernie-light-dt-1.0-intl",
+        "input_per_million": 1.13,
+        "output_per_million": 3.94,
+        "cached_input_per_million": 0.113
+      },
+      {
+        "model": "google/gemini-4-carbon",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 0.1875,
+        "reasoning_per_million": 10.0,
+        "image_price": 2e-06,
+        "input_audio_cache_price": 1e-07,
+        "audio_price": 2e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-4-carbon:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 0.1875,
+        "reasoning_per_million": 5.0,
+        "image_price": 1e-06,
+        "input_audio_cache_price": 5e-08,
+        "audio_price": 1e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "nex-agi/nex-n2.6",
+        "input_per_million": 0.12,
+        "output_per_million": 0.4,
+        "cached_input_per_million": 0.024
+      },
+      {
+        "model": "thinkingmachines/inkling-2-small",
+        "input_per_million": 0.3,
+        "output_per_million": 1.0,
+        "cached_input_per_million": 0.03
+      },
+      {
+        "model": "thinkingmachines/inkling-2-small:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "anthropic/claude-fable-5.2",
+        "input_per_million": 8.0,
+        "output_per_million": 40.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 10.0,
+        "cache_write_1h_per_million": 16.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-fable-5.2:batch",
+        "input_per_million": 4.0,
+        "output_per_million": 20.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 5.0,
+        "cache_write_1h_per_million": 8.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "meta/muse-ember",
+        "input_per_million": 0.1,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.004,
+        "cache_write_per_million": 0.125,
+        "web_search_price": 0.0025
+      },
+      {
+        "model": "liquid/lfm-3-1.7b",
+        "input_per_million": 0.08,
+        "output_per_million": 0.2,
+        "cached_input_per_million": 0.02
+      },
+      {
+        "model": "liquid/lfm-3-1.7b:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemini-omni-1.2-flash",
+        "input_per_million": 1.5,
+        "output_per_million": 9.0,
+        "web_search_price": 0.014,
+        "no_cache_discount": true
+      },
+      {
+        "model": "kt/midm-k-3.0-pro",
+        "input_per_million": 0.2,
+        "output_per_million": 0.8,
+        "cached_input_per_million": 0.04
+      },
+      {
+        "model": "google/gemini-omni-1.1-flash",
+        "input_per_million": 1.5,
+        "output_per_million": 9.0,
+        "web_search_price": 0.014,
+        "no_cache_discount": true
+      },
+      {
+        "model": "ricursiveai/ripple-65b-preview",
+        "input_per_million": 0.1,
+        "output_per_million": 0.3,
+        "cached_input_per_million": 0.025
+      },
+      {
+        "model": "tencent/hy4",
+        "input_per_million": 0.417,
+        "output_per_million": 1.2505,
+        "cached_input_per_million": 0.021
+      },
+      {
+        "model": "motif-technologies/motif-3",
+        "input_per_million": 0.3,
+        "output_per_million": 1.2,
+        "cached_input_per_million": 0.06
+      },
+      {
+        "model": "z-ai/glm-5.3-flashx-legal",
+        "input_per_million": 0.37,
+        "output_per_million": 1.25,
+        "cached_input_per_million": 0.075
+      },
+      {
+        "model": "particle-ai/particle-1",
+        "input_per_million": 0.06,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.003
+      },
+      {
+        "model": "particle-ai/particle-1:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-6.1-terra-pro",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 1.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 7.5,
+              "cached_input_per_million": 0.1,
+              "cache_write_per_million": 2.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.1-terra-pro:batch",
+        "input_per_million": 0.5,
+        "output_per_million": 2.5,
+        "cached_input_per_million": 0.025,
+        "cache_write_per_million": 0.625,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 1.0,
+              "output_per_million": 3.75,
+              "cached_input_per_million": 0.05,
+              "cache_write_per_million": 1.25
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.1-terra",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 1.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 7.5,
+              "cached_input_per_million": 0.1,
+              "cache_write_per_million": 2.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.1-terra:batch",
+        "input_per_million": 0.5,
+        "output_per_million": 2.5,
+        "cached_input_per_million": 0.025,
+        "cache_write_per_million": 0.625,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 1.0,
+              "output_per_million": 3.75,
+              "cached_input_per_million": 0.05,
+              "cache_write_per_million": 1.25
+            }
+          }
+        ]
+      },
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "input_per_million": 0.253,
+        "output_per_million": 8.8,
+        "cached_input_per_million": 0.18
+      },
+      {
+        "model": "moonshotai/kimi-k3.1-pro:batch",
+        "input_per_million": 0.372,
+        "output_per_million": 5.583,
+        "cached_input_per_million": 0.1
+      },
+      {
+        "model": "recursive/flint-v1.0:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "minimax/minimax-m3.1-flash",
+        "input_per_million": 0.15,
+        "output_per_million": 0.6,
+        "cached_input_per_million": 0.015,
+        "publisher_overrides": [
+          {
+            "when": {
+              "minutes_utc": [
+                900,
+                60
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.075,
+              "output_per_million": 0.3,
+              "cached_input_per_million": 0.0075
+            }
+          },
+          {
+            "when": {
+              "minutes_utc": [
+                60,
+                900
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.15,
+              "output_per_million": 0.6,
+              "cached_input_per_million": 0.015
+            }
+          }
+        ]
+      },
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "input_per_million": 0.15,
+        "output_per_million": 0.6,
+        "cached_input_per_million": 0.003,
+        "publisher_overrides": [
+          {
+            "when": {
+              "weekdays_utc": [
+                5,
+                6
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.15,
+              "output_per_million": 0.6,
+              "cached_input_per_million": 0.003
+            }
+          },
+          {
+            "when": {
+              "minutes_utc": [
+                0,
+                60
+              ],
+              "weekdays_utc": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.15,
+              "output_per_million": 0.6,
+              "cached_input_per_million": 0.003
+            }
+          },
+          {
+            "when": {
+              "minutes_utc": [
+                60,
+                240
+              ],
+              "weekdays_utc": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.3,
+              "output_per_million": 1.2,
+              "cached_input_per_million": 0.006
+            }
+          },
+          {
+            "when": {
+              "minutes_utc": [
+                240,
+                360
+              ],
+              "weekdays_utc": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.15,
+              "output_per_million": 0.6,
+              "cached_input_per_million": 0.003
+            }
+          },
+          {
+            "when": {
+              "minutes_utc": [
+                360,
+                600
+              ],
+              "weekdays_utc": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.3,
+              "output_per_million": 1.2,
+              "cached_input_per_million": 0.006
+            }
+          },
+          {
+            "when": {
+              "minutes_utc": [
+                600,
+                0
+              ],
+              "weekdays_utc": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.15,
+              "output_per_million": 0.6,
+              "cached_input_per_million": 0.003
+            }
+          }
+        ]
+      },
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017:batch",
+        "input_per_million": 0.036,
+        "output_per_million": 0.15,
+        "cached_input_per_million": 0.003
+      },
+      {
+        "model": "elorian/glimpse",
+        "input_per_million": 0.6,
+        "output_per_million": 3.0,
+        "cached_input_per_million": 0.06
+      },
+      {
+        "model": "reflection/beam-1.0-501b-a23b",
+        "input_per_million": 0.25,
+        "output_per_million": 1.0,
+        "cached_input_per_million": 0.05
+      },
+      {
+        "model": "prism-ml/ternary-bonsai-2-9b",
+        "input_per_million": 0.08,
+        "output_per_million": 0.13,
+        "cached_input_per_million": 0.04
+      },
+      {
+        "model": "moondream/moondream3-preview",
+        "input_per_million": 0.3,
+        "output_per_million": 2.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "moondream/moondream3.1-9b-a2b",
+        "input_per_million": 0.3,
+        "output_per_million": 2.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "meta/muse-spark-open",
+        "input_per_million": 1.25,
+        "output_per_million": 4.25,
+        "cached_input_per_million": 0.15
+      },
+      {
+        "model": "nvidia/nemotron-3.5-super-vl",
+        "input_per_million": 0.15,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.02
+      },
+      {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "unbiased/pareto-26.10",
+        "input_per_million": 0.8,
+        "output_per_million": 3.2,
+        "cached_input_per_million": 0.03
+      },
+      {
+        "model": "~unbiased/pareto-latest",
+        "input_per_million": 0.8,
+        "output_per_million": 3.2,
+        "cached_input_per_million": 0.03
+      },
+      {
+        "model": "unbiased/pareto-26.9",
+        "input_per_million": 2.5,
+        "output_per_million": 7.5,
+        "cached_input_per_million": 0.25
+      },
+      {
+        "model": "liquid/lfm-2.5-24b-a2b",
+        "input_per_million": 0.05,
+        "output_per_million": 0.7,
+        "cached_input_per_million": 0.025
+      },
+      {
+        "model": "google/gemini-4-argon",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 0.1875,
+        "reasoning_per_million": 10.0,
+        "image_price": 2e-06,
+        "input_audio_cache_price": 1e-07,
+        "audio_price": 2e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-4-argon:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 0.1875,
+        "reasoning_per_million": 5.0,
+        "image_price": 1e-06,
+        "input_audio_cache_price": 5e-08,
+        "audio_price": 1e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "scaledown/summarize",
+        "input_per_million": 0.04,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "scaledown/extract",
+        "input_per_million": 0.04,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "meta/muse-wonder",
+        "input_per_million": 4.0,
+        "output_per_million": 20.0,
+        "cached_input_per_million": 0.2,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "stepfun/step-5-preview",
+        "input_per_million": 1.0,
+        "output_per_million": 2.7,
+        "cached_input_per_million": 0.1
+      },
+      {
+        "model": "anthropic/claude-haiku-5.5",
+        "input_per_million": 0.1,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.01,
+        "cache_write_per_million": 0.125,
+        "cache_write_1h_per_million": 0.2,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                100001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.5,
+              "output_per_million": 2.5,
+              "cached_input_per_million": 0.05,
+              "cache_write_per_million": 0.625,
+              "cache_write_1h_per_million": 1.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "anthropic/claude-haiku-5.5:batch",
+        "input_per_million": 0.05,
+        "output_per_million": 0.25,
+        "cached_input_per_million": 0.005,
+        "cache_write_per_million": 0.0625,
+        "cache_write_1h_per_million": 0.1,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                100001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.25,
+              "output_per_million": 1.25,
+              "cached_input_per_million": 0.025,
+              "cache_write_per_million": 0.3125,
+              "cache_write_1h_per_million": 0.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "google/gemini-nano-banana-2.1",
+        "input_per_million": 1.5,
+        "output_per_million": 7.5,
+        "image_output_price": 3e-05,
+        "web_search_price": 0.014,
+        "no_cache_discount": true
+      },
+      {
+        "model": "mistralai/mistral-large-4-0",
+        "input_per_million": 0.7,
+        "output_per_million": 2.1,
+        "cached_input_per_million": 0.07
+      },
+      {
+        "model": "inclusionai/ling-3.1-flash",
+        "input_per_million": 0.045,
+        "output_per_million": 0.135,
+        "cached_input_per_million": 0.009
+      },
+      {
+        "model": "unbiased/pareto-26.10-preview",
+        "input_per_million": 0.8,
+        "output_per_million": 3.2,
+        "cached_input_per_million": 0.03
+      },
+      {
+        "model": "openai/gpt-6.1-sol-pro",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 2.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 15.0,
+              "cached_input_per_million": 0.2,
+              "cache_write_per_million": 5.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.1-sol-pro:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 1.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 7.5,
+              "cached_input_per_million": 0.1,
+              "cache_write_per_million": 2.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.1-sol",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 2.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 15.0,
+              "cached_input_per_million": 0.2,
+              "cache_write_per_million": 5.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6.1-sol:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 1.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 7.5,
+              "cached_input_per_million": 0.1,
+              "cache_write_per_million": 2.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "anthropic/claude-sonnet-5.5",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 2.5,
+        "cache_write_1h_per_million": 4.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-sonnet-5.5:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 1.25,
+        "cache_write_1h_per_million": 2.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "perceptron/perceptron-mk1.5",
+        "input_per_million": 0.15,
+        "output_per_million": 1.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "fireworks/ember-1",
+        "input_per_million": 3.0,
+        "output_per_million": 15.0,
+        "cached_input_per_million": 0.3
+      },
+      {
+        "model": "z-ai/glm-5.3-prime",
+        "input_per_million": 1.68,
+        "output_per_million": 5.28,
+        "cached_input_per_million": 0.336
+      },
+      {
+        "model": "qwen/qwen3.8-max-prime",
+        "input_per_million": 4.0,
+        "output_per_million": 12.0,
+        "cached_input_per_million": 0.5
+      },
+      {
+        "model": "aion-labs/aion-3.5-mini",
+        "input_per_million": 0.7,
+        "output_per_million": 1.4,
+        "cached_input_per_million": 0.18
+      },
+      {
+        "model": "aion-labs/aion-3.5",
+        "input_per_million": 3.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.75
+      },
+      {
+        "model": "upstage/solar-mini4",
+        "input_per_million": 0.05,
+        "output_per_million": 0.2,
+        "cached_input_per_million": 0.005
+      },
+      {
+        "model": "cohere/command-a-plus",
+        "input_per_million": 0.3,
+        "output_per_million": 1.5,
+        "cached_input_per_million": 0.15
+      },
+      {
+        "model": "openai/gpt-6-luna-pro",
+        "input_per_million": 0.1,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.01,
+        "cache_write_per_million": 0.125,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.2,
+              "output_per_million": 0.75,
+              "cached_input_per_million": 0.02,
+              "cache_write_per_million": 0.25
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6-luna-pro:batch",
+        "input_per_million": 0.05,
+        "output_per_million": 0.25,
+        "cached_input_per_million": 0.005,
+        "cache_write_per_million": 0.0625,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.1,
+              "output_per_million": 0.375,
+              "cached_input_per_million": 0.01,
+              "cache_write_per_million": 0.125
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6-luna",
+        "input_per_million": 0.1,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.01,
+        "cache_write_per_million": 0.125,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.2,
+              "output_per_million": 0.75,
+              "cached_input_per_million": 0.02,
+              "cache_write_per_million": 0.25
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6-luna:batch",
+        "input_per_million": 0.05,
+        "output_per_million": 0.25,
+        "cached_input_per_million": 0.005,
+        "cache_write_per_million": 0.0625,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.1,
+              "output_per_million": 0.375,
+              "cached_input_per_million": 0.01,
+              "cache_write_per_million": 0.125
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6-sol-pro",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 2.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 15.0,
+              "cached_input_per_million": 0.4,
+              "cache_write_per_million": 5.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6-sol-pro:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 1.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 7.5,
+              "cached_input_per_million": 0.2,
+              "cache_write_per_million": 2.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6-sol",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 2.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 15.0,
+              "cached_input_per_million": 0.4,
+              "cache_write_per_million": 5.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6-sol:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 1.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 7.5,
+              "cached_input_per_million": 0.2,
+              "cache_write_per_million": 2.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "anthropic/claude-opus-5.5",
+        "input_per_million": 4.0,
+        "output_per_million": 20.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 5.0,
+        "cache_write_1h_per_million": 8.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-opus-5.5:batch",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 2.5,
+        "cache_write_1h_per_million": 4.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "xiaomi/mimo-v2.6-pro-ultraspeed",
+        "input_per_million": 4.35,
+        "output_per_million": 8.7,
+        "cached_input_per_million": 0.036
+      },
+      {
+        "model": "xiaomi/mimo-v2.6-flash",
+        "input_per_million": 0.14,
+        "output_per_million": 0.28,
+        "cached_input_per_million": 0.0028
+      },
+      {
+        "model": "xiaomi/mimo-v2.6-pro",
+        "input_per_million": 0.435,
+        "output_per_million": 0.87,
+        "cached_input_per_million": 0.0036
+      },
+      {
+        "model": "x-ai/grok-4.7",
+        "input_per_million": 2.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.5,
+        "web_search_price": 0.005,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 12.0,
+              "cached_input_per_million": 1.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "x-ai/grok-4.7:batch",
+        "input_per_million": 1.6,
+        "output_per_million": 4.8,
+        "cached_input_per_million": 0.4,
+        "web_search_price": 0.005,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 3.2,
+              "output_per_million": 9.6,
+              "cached_input_per_million": 0.8
+            }
+          }
+        ]
+      },
+      {
+        "model": "qwen/qwen3.8-omni-flash",
+        "input_per_million": 0.15,
+        "output_per_million": 0.47,
+        "cached_input_per_million": 0.016
+      },
+      {
+        "model": "prism-ml/ternary-bonsai-2-27b",
+        "input_per_million": 0.075,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.0375
+      },
+      {
+        "model": "z-ai/glm-5.3-flashx",
+        "input_per_million": 0.37,
+        "output_per_million": 1.25,
+        "cached_input_per_million": 0.075
+      },
+      {
+        "model": "~deepseek/deepseek-pro-latest",
+        "input_per_million": 0.0999,
+        "output_per_million": 8.0,
+        "cached_input_per_million": 0.0999
+      },
+      {
+        "model": "~deepseek/deepseek-flash-latest",
+        "input_per_million": 0.035,
+        "output_per_million": 0.15,
+        "cached_input_per_million": 0.0015
+      },
+      {
+        "model": "inference-net/schematron-v2-turbo",
+        "input_per_million": 0.03,
+        "output_per_million": 0.15,
+        "cached_input_per_million": 0.03
+      },
+      {
+        "model": "inference-net/schematron-v2-small",
+        "input_per_million": 0.05,
+        "output_per_million": 0.23,
+        "cached_input_per_million": 0.05
+      },
+      {
+        "model": "~openai/gpt-astra-latest",
+        "input_per_million": 8.0,
+        "output_per_million": 40.0,
+        "cached_input_per_million": 0.4,
+        "cache_write_per_million": 10.0,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 16.0,
+              "output_per_million": 60.0,
+              "cached_input_per_million": 0.8,
+              "cache_write_per_million": 20.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "~openai/gpt-sol-latest",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 2.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 15.0,
+              "cached_input_per_million": 0.2,
+              "cache_write_per_million": 5.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "~openai/gpt-terra-latest",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 1.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 7.5,
+              "cached_input_per_million": 0.1,
+              "cache_write_per_million": 2.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "~openai/gpt-luna-latest",
+        "input_per_million": 0.1,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.01,
+        "cache_write_per_million": 0.125,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.2,
+              "output_per_million": 0.75,
+              "cached_input_per_million": 0.02,
+              "cache_write_per_million": 0.25
+            }
+          }
+        ]
+      },
+      {
+        "model": "sakana/fugu-ultra-v2",
+        "input_per_million": 5.0,
+        "output_per_million": 30.0,
+        "cached_input_per_million": 0.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 10.0,
+              "output_per_million": 45.0,
+              "cached_input_per_million": 1.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "sakana/fugu-max",
+        "input_per_million": 2.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.25,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "inclusionai/ling-3.0-flash-vl",
+        "input_per_million": 0.06,
+        "output_per_million": 0.18,
+        "cached_input_per_million": 0.012
+      },
+      {
+        "model": "deepseek/deepseek-v4.1-flash",
+        "input_per_million": 0.3,
+        "output_per_million": 1.2,
+        "cached_input_per_million": 0.006
+      },
+      {
+        "model": "deepseek/deepseek-v4.1-flash:batch",
+        "input_per_million": 0.112,
+        "output_per_million": 0.336,
+        "cached_input_per_million": 0.00336
+      },
+      {
+        "model": "nex-agi/nex-n2.5-mini",
+        "input_per_million": 0.025,
+        "output_per_million": 0.1,
+        "cached_input_per_million": 0.0025
+      },
+      {
+        "model": "nex-agi/nex-n2.5-pro",
+        "input_per_million": 0.075,
+        "output_per_million": 0.25,
+        "cached_input_per_million": 0.015
+      },
+      {
+        "model": "openai/gpt-6-astra",
+        "input_per_million": 10.0,
+        "output_per_million": 50.0,
+        "cached_input_per_million": 1.0,
+        "cache_write_per_million": 12.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 20.0,
+              "output_per_million": 75.0,
+              "cached_input_per_million": 2.0,
+              "cache_write_per_million": 25.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6-astra:batch",
+        "input_per_million": 5.0,
+        "output_per_million": 25.0,
+        "cached_input_per_million": 0.5,
+        "cache_write_per_million": 6.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 10.0,
+              "output_per_million": 37.5,
+              "cached_input_per_million": 1.0,
+              "cache_write_per_million": 12.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6-astra-pro",
+        "input_per_million": 10.0,
+        "output_per_million": 50.0,
+        "cached_input_per_million": 1.0,
+        "cache_write_per_million": 12.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 20.0,
+              "output_per_million": 75.0,
+              "cached_input_per_million": 2.0,
+              "cache_write_per_million": 25.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-6-astra-pro:batch",
+        "input_per_million": 5.0,
+        "output_per_million": 25.0,
+        "cached_input_per_million": 0.5,
+        "cache_write_per_million": 6.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 10.0,
+              "output_per_million": 37.5,
+              "cached_input_per_million": 1.0,
+              "cache_write_per_million": 12.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "qwen/qwen3.8-max-0902",
+        "input_per_million": 2.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.25
+      },
+      {
+        "model": "qwen/qwen3.8-max-0902:batch",
+        "input_per_million": 1.15,
+        "output_per_million": 3.45,
+        "no_cache_discount": true
+      },
+      {
+        "model": "meta/muse-spark-1.3-contributor",
+        "input_per_million": 0.1,
+        "output_per_million": 0.2,
+        "cached_input_per_million": 0.002,
+        "web_search_price": 0.0025
+      },
+      {
+        "model": "meta/muse-spark-1.3",
+        "input_per_million": 1.25,
+        "output_per_million": 4.25,
+        "cached_input_per_million": 0.15,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "google/gemini-3.8-flash",
+        "input_per_million": 0.825,
+        "output_per_million": 4.125,
+        "cached_input_per_million": 0.0825,
+        "cache_write_per_million": 0.0416666666666667,
+        "reasoning_per_million": 4.125,
+        "image_price": 8.25e-07,
+        "input_audio_cache_price": 8.25e-08,
+        "audio_price": 8.25e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-3.8-flash:batch",
+        "input_per_million": 0.375,
+        "output_per_million": 1.875,
+        "cached_input_per_million": 0.0375,
+        "cache_write_per_million": 0.0416666666666667,
+        "reasoning_per_million": 1.875,
+        "image_price": 3.75e-07,
+        "input_audio_cache_price": 3.75e-08,
+        "audio_price": 3.75e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "anthropic/claude-fable-5.1",
+        "input_per_million": 10.0,
+        "output_per_million": 50.0,
+        "cached_input_per_million": 0.25,
+        "cache_write_per_million": 12.5,
+        "cache_write_1h_per_million": 20.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-fable-5.1:batch",
+        "input_per_million": 5.0,
+        "output_per_million": 25.0,
+        "cached_input_per_million": 0.125,
+        "cache_write_per_million": 6.25,
+        "cache_write_1h_per_million": 10.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "ibm-granite/granite-4.2-8b",
+        "input_per_million": 0.06,
+        "output_per_million": 0.15,
+        "cached_input_per_million": 0.015
+      },
+      {
+        "model": "tencent/hy4-preview",
+        "input_per_million": 0.834,
+        "output_per_million": 2.501,
+        "cached_input_per_million": 0.042,
+        "publisher_overrides": [
+          {
+            "when": {
+              "minutes_utc": [
+                0,
+                960
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.834,
+              "output_per_million": 2.501,
+              "cached_input_per_million": 0.042
+            }
+          },
+          {
+            "when": {
+              "minutes_utc": [
+                960,
+                0
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.7506,
+              "output_per_million": 2.2509,
+              "cached_input_per_million": 0.0378
+            }
+          }
+        ]
+      },
+      {
+        "model": "~z-ai/glm-flash-latest",
+        "input_per_million": 0.0399,
+        "output_per_million": 0.0784,
+        "cached_input_per_million": 0.03
+      },
+      {
+        "model": "qwen/qwen3.8-flash",
+        "input_per_million": 0.15,
+        "output_per_million": 0.47,
+        "cached_input_per_million": 0.016
+      },
+      {
+        "model": "z-ai/glm-5.3-flash",
+        "input_per_million": 0.15,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.03
+      },
+      {
+        "model": "z-ai/glm-5.3-flash:batch",
+        "input_per_million": 0.024,
+        "output_per_million": 0.069,
+        "cached_input_per_million": 0.01
+      },
+      {
+        "model": "meta/muse-spark-1.2-contributor",
+        "input_per_million": 0.1,
+        "output_per_million": 0.2,
+        "cached_input_per_million": 0.002,
+        "web_search_price": 0.0025
+      },
+      {
+        "model": "deepseek/deepseek-v4-flash-vision-exp",
+        "input_per_million": 0.44,
+        "output_per_million": 1.32,
+        "cached_input_per_million": 0.014
+      },
+      {
+        "model": "tencent/hy-mt2-1.8b",
+        "input_per_million": 0.044,
+        "output_per_million": 0.177,
+        "no_cache_discount": true
+      },
+      {
+        "model": "tencent/hy-mt2-30b-a3b",
+        "input_per_million": 0.074,
+        "output_per_million": 0.295,
+        "no_cache_discount": true
+      },
+      {
+        "model": "~z-ai/glm-latest",
+        "input_per_million": 0.0699,
+        "output_per_million": 1.4,
+        "cached_input_per_million": 0.0689
+      },
+      {
+        "model": "tencent/hy-mt2-7b",
+        "input_per_million": 0.074,
+        "output_per_million": 0.295,
+        "no_cache_discount": true
+      },
+      {
+        "model": "z-ai/glm-5.3",
+        "input_per_million": 0.0699,
+        "output_per_million": 1.4,
+        "cached_input_per_million": 0.0689
+      },
+      {
+        "model": "z-ai/glm-5.3:batch",
+        "input_per_million": 0.281,
+        "output_per_million": 1.25,
+        "cached_input_per_million": 0.062
+      },
+      {
+        "model": "qwen/qwen3.8-27b",
+        "input_per_million": 0.06,
+        "output_per_million": 2.2,
+        "cached_input_per_million": 0.059
+      },
+      {
+        "model": "qwen/qwen3.8-27b:batch",
+        "input_per_million": 0.16,
+        "output_per_million": 2.0,
+        "cached_input_per_million": 0.04
+      },
+      {
+        "model": "dots-studio/dots-3-note-preview:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemini-3.7-flash",
+        "input_per_million": 0.75,
+        "output_per_million": 3.75,
+        "cached_input_per_million": 0.075,
+        "cache_write_per_million": 0.0416666666666667,
+        "reasoning_per_million": 3.75,
+        "image_price": 7.5e-07,
+        "input_audio_cache_price": 7.5e-08,
+        "audio_price": 7.5e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-3.7-flash:batch",
+        "input_per_million": 0.375,
+        "output_per_million": 1.875,
+        "cached_input_per_million": 0.0375,
+        "cache_write_per_million": 0.0416666666666667,
+        "reasoning_per_million": 1.875,
+        "image_price": 3.75e-07,
+        "input_audio_cache_price": 3.75e-08,
+        "audio_price": 3.75e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "bytedance-seed/seed-2-1-turbo",
+        "input_per_million": 0.5,
+        "output_per_million": 2.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3.8-2.4t-a95b",
+        "input_per_million": 2.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.25
+      },
+      {
+        "model": "deepseek/deepseek-v4-pro-0813",
+        "input_per_million": 0.111,
+        "output_per_million": 4.44,
+        "cached_input_per_million": 0.097
+      },
+      {
+        "model": "x-ai/grok-4.6",
+        "input_per_million": 2.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.5,
+        "web_search_price": 0.005,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 12.0,
+              "cached_input_per_million": 1.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "x-ai/grok-4.6:batch",
+        "input_per_million": 1.6,
+        "output_per_million": 4.8,
+        "cached_input_per_million": 0.4,
+        "web_search_price": 0.005,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 3.2,
+              "output_per_million": 9.6,
+              "cached_input_per_million": 0.8
+            }
+          }
+        ]
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning",
+        "input_per_million": 0.07,
+        "output_per_million": 0.2,
+        "cached_input_per_million": 0.04
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "sakana/sakana-namazu",
+        "input_per_million": 0.95,
+        "output_per_million": 4.0,
+        "cached_input_per_million": 0.15,
+        "web_search_price": 0.007
+      },
+      {
+        "model": "upstage/solar-pro4",
+        "input_per_million": 0.15,
+        "output_per_million": 0.6,
+        "cached_input_per_million": 0.03
+      },
+      {
+        "model": "meta/muse-glimmer-30b",
+        "input_per_million": 0.35,
+        "output_per_million": 1.5,
+        "cached_input_per_million": 0.04
+      },
+      {
+        "model": "meta/muse-glimmer-30b:batch",
+        "input_per_million": 0.24,
+        "output_per_million": 0.96,
+        "cached_input_per_million": 0.032
+      },
+      {
+        "model": "inclusionai/ling-3.0-tiny",
+        "input_per_million": 0.015,
+        "output_per_million": 0.045,
+        "cached_input_per_million": 0.003
+      },
+      {
+        "model": "meta/muse-spark-1.2",
+        "input_per_million": 1.25,
+        "output_per_million": 4.25,
+        "cached_input_per_million": 0.15,
+        "web_search_price": 0.0025
+      },
+      {
+        "model": "~deepseek/deepseek-v4-flash-latest",
+        "input_per_million": 0.06,
+        "output_per_million": 0.18,
+        "cached_input_per_million": 0.015
+      },
+      {
+        "model": "deepseek/deepseek-v4-flash-0731",
+        "input_per_million": 0.062,
+        "output_per_million": 0.3,
+        "cached_input_per_million": 0.035
+      },
+      {
+        "model": "deepseek/deepseek-v4-flash-0731:batch",
+        "input_per_million": 0.048,
+        "output_per_million": 0.144,
+        "cached_input_per_million": 0.012
+      },
+      {
+        "model": "thinkingmachines/inkling-small",
+        "input_per_million": 0.45,
+        "output_per_million": 1.2,
+        "cached_input_per_million": 0.1
+      },
+      {
+        "model": "thinkingmachines/inkling-small:batch",
+        "input_per_million": 0.36,
+        "output_per_million": 0.96,
+        "cached_input_per_million": 0.08
+      },
+      {
+        "model": "qwen/qwen3.7-flash",
+        "input_per_million": 0.03,
+        "output_per_million": 0.13,
+        "cached_input_per_million": 0.006,
+        "cache_write_per_million": 0.038,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                32001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.1,
+              "output_per_million": 0.4,
+              "cached_input_per_million": 0.02,
+              "cache_write_per_million": 0.125
+            }
+          },
+          {
+            "when": {
+              "input": [
+                256001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.2,
+              "output_per_million": 0.8,
+              "cached_input_per_million": 0.04,
+              "cache_write_per_million": 0.25
+            }
+          }
+        ]
+      },
+      {
+        "model": "anthropic/claude-opus-5",
+        "input_per_million": 5.0,
+        "output_per_million": 25.0,
+        "cached_input_per_million": 0.5,
+        "cache_write_per_million": 6.25,
+        "cache_write_1h_per_million": 10.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-opus-5:batch",
+        "input_per_million": 2.5,
+        "output_per_million": 12.5,
+        "cached_input_per_million": 0.25,
+        "cache_write_per_million": 3.125,
+        "cache_write_1h_per_million": 5.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "inclusionai/ling-3.0-flash",
+        "input_per_million": 0.021,
+        "output_per_million": 0.063,
+        "cached_input_per_million": 0.0042
+      },
+      {
+        "model": "google/gemini-3.6-flash",
+        "input_per_million": 0.75,
+        "output_per_million": 3.75,
+        "cached_input_per_million": 0.075,
+        "cache_write_per_million": 0.0416666666666667,
+        "reasoning_per_million": 3.75,
+        "image_price": 7.5e-07,
+        "input_audio_cache_price": 7.5e-08,
+        "audio_price": 7.5e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-3.6-flash:batch",
+        "input_per_million": 0.375,
+        "output_per_million": 1.875,
+        "cached_input_per_million": 0.0375,
+        "cache_write_per_million": 0.0416666666666667,
+        "reasoning_per_million": 1.875,
+        "image_price": 3.75e-07,
+        "input_audio_cache_price": 3.75e-08,
+        "audio_price": 3.75e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-3.5-flash-lite",
+        "input_per_million": 0.3,
+        "output_per_million": 2.5,
+        "cached_input_per_million": 0.03,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 2.5,
+        "image_price": 3e-07,
+        "input_audio_cache_price": 3e-08,
+        "audio_price": 3e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-3.5-flash-lite:batch",
+        "input_per_million": 0.15,
+        "output_per_million": 1.25,
+        "cached_input_per_million": 0.015,
+        "reasoning_per_million": 1.25,
+        "image_price": 1.5e-07,
+        "input_audio_cache_price": 1.5e-08,
+        "audio_price": 1.5e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "meituan/longcat-2.0",
+        "input_per_million": 0.3,
+        "output_per_million": 1.2,
+        "cached_input_per_million": 0.006
+      },
+      {
+        "model": "thinkingmachines/inkling",
+        "input_per_million": 1.0,
+        "output_per_million": 4.05,
+        "cached_input_per_million": 0.17
+      },
+      {
+        "model": "moonshotai/kimi-k3",
+        "input_per_million": 0.192,
+        "output_per_million": 16.0,
+        "cached_input_per_million": 0.182
+      },
+      {
+        "model": "moonshotai/kimi-k3:batch",
+        "input_per_million": 2.28,
+        "output_per_million": 11.4,
+        "cached_input_per_million": 0.228
+      },
+      {
+        "model": "meta/muse-spark-1.1",
+        "input_per_million": 1.25,
+        "output_per_million": 4.25,
+        "cached_input_per_million": 0.15,
+        "web_search_price": 0.0025
+      },
+      {
+        "model": "openai/gpt-5.6-luna-pro",
+        "input_per_million": 0.2,
+        "output_per_million": 1.2,
+        "cached_input_per_million": 0.02,
+        "cache_write_per_million": 0.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.4,
+              "output_per_million": 1.8,
+              "cached_input_per_million": 0.04,
+              "cache_write_per_million": 0.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.6-luna-pro:batch",
+        "input_per_million": 0.1,
+        "output_per_million": 0.6,
+        "cached_input_per_million": 0.01,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.2,
+              "output_per_million": 0.9,
+              "cached_input_per_million": 0.02
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.6-luna",
+        "input_per_million": 0.2,
+        "output_per_million": 1.2,
+        "cached_input_per_million": 0.02,
+        "cache_write_per_million": 0.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.4,
+              "output_per_million": 1.8,
+              "cached_input_per_million": 0.04,
+              "cache_write_per_million": 0.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.6-luna:batch",
+        "input_per_million": 0.1,
+        "output_per_million": 0.6,
+        "cached_input_per_million": 0.01,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.2,
+              "output_per_million": 0.9,
+              "cached_input_per_million": 0.02
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.6-terra-pro",
+        "input_per_million": 2.0,
+        "output_per_million": 12.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 2.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 18.0,
+              "cached_input_per_million": 0.4,
+              "cache_write_per_million": 5.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.6-terra-pro:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.1,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 9.0,
+              "cached_input_per_million": 0.2
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.6-terra",
+        "input_per_million": 2.0,
+        "output_per_million": 12.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 2.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 18.0,
+              "cached_input_per_million": 0.4,
+              "cache_write_per_million": 5.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.6-terra:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.1,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 9.0,
+              "cached_input_per_million": 0.2
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.6-sol-pro",
+        "input_per_million": 4.0,
+        "output_per_million": 20.0,
+        "cached_input_per_million": 0.4,
+        "cache_write_per_million": 5.0,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 8.0,
+              "output_per_million": 30.0,
+              "cached_input_per_million": 0.8,
+              "cache_write_per_million": 10.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.6-sol-pro:batch",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 2.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 15.0,
+              "cached_input_per_million": 0.4,
+              "cache_write_per_million": 5.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.6-sol",
+        "input_per_million": 4.0,
+        "output_per_million": 20.0,
+        "cached_input_per_million": 0.4,
+        "cache_write_per_million": 5.0,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 8.0,
+              "output_per_million": 30.0,
+              "cached_input_per_million": 0.8,
+              "cache_write_per_million": 10.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.6-sol:batch",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 2.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 15.0,
+              "cached_input_per_million": 0.4,
+              "cache_write_per_million": 5.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "x-ai/grok-4.5",
+        "input_per_million": 2.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.3,
+        "web_search_price": 0.005,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 12.0,
+              "cached_input_per_million": 0.6
+            }
+          }
+        ]
+      },
+      {
+        "model": "~x-ai/grok-latest",
+        "input_per_million": 2.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.5,
+        "cache_write_per_million": 0.0,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 12.0,
+              "cached_input_per_million": 1.0,
+              "cache_write_per_million": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "aion-labs/aion-3.0-mini",
+        "input_per_million": 0.7,
+        "output_per_million": 1.4,
+        "cached_input_per_million": 0.18
+      },
+      {
+        "model": "aion-labs/aion-3.0",
+        "input_per_million": 3.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.75
+      },
+      {
+        "model": "tencent/hy3",
+        "input_per_million": 0.132,
+        "output_per_million": 0.528,
+        "cached_input_per_million": 0.033,
+        "publisher_overrides": [
+          {
+            "when": {
+              "minutes_utc": [
+                0,
+                960
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.132,
+              "output_per_million": 0.528,
+              "cached_input_per_million": 0.033
+            }
+          },
+          {
+            "when": {
+              "minutes_utc": [
+                960,
+                0
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.0825,
+              "output_per_million": 0.33,
+              "cached_input_per_million": 0.020625
+            }
+          }
+        ]
+      },
+      {
+        "model": "anthropic/claude-sonnet-5",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 2.5,
+        "cache_write_1h_per_million": 4.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-sonnet-5:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 1.25,
+        "cache_write_1h_per_million": 2.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "google/gemini-3.1-flash-lite-image",
+        "input_per_million": 0.25,
+        "output_per_million": 1.5,
+        "image_output_price": 3e-05,
+        "web_search_price": 0.014,
+        "no_cache_discount": true
+      },
+      {
+        "model": "sakana/fugu-ultra",
+        "input_per_million": 5.0,
+        "output_per_million": 30.0,
+        "cached_input_per_million": 0.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 10.0,
+              "output_per_million": 45.0,
+              "cached_input_per_million": 1.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "google/gemini-3.1-flash-image",
+        "input_per_million": 0.5,
+        "output_per_million": 3.0,
+        "image_output_price": 6e-05,
+        "web_search_price": 0.014,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemini-3-pro-image",
+        "input_per_million": 2.0,
+        "output_per_million": 12.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 0.375,
+        "reasoning_per_million": 12.0,
+        "image_price": 2e-06,
+        "input_audio_cache_price": 2e-07,
+        "image_output_price": 0.00012,
+        "audio_price": 2e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "cohere/north-mini-code:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "z-ai/glm-5.2",
+        "input_per_million": 0.62,
+        "output_per_million": 2.42,
+        "cached_input_per_million": 0.14
+      },
+      {
+        "model": "z-ai/glm-5.2:batch",
+        "input_per_million": 0.322,
+        "output_per_million": 0.989,
+        "cached_input_per_million": 0.109
+      },
+      {
+        "model": "moonshotai/kimi-k2.7-code",
+        "input_per_million": 0.6,
+        "output_per_million": 3.5,
+        "cached_input_per_million": 0.16
+      },
+      {
+        "model": "~anthropic/claude-fable-latest",
+        "input_per_million": 8.0,
+        "output_per_million": 40.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 10.0,
+        "cache_write_1h_per_million": 16.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-fable-5",
+        "input_per_million": 10.0,
+        "output_per_million": 50.0,
+        "cached_input_per_million": 1.0,
+        "cache_write_per_million": 12.5,
+        "cache_write_1h_per_million": 20.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-fable-5:batch",
+        "input_per_million": 5.0,
+        "output_per_million": 25.0,
+        "cached_input_per_million": 0.5,
+        "cache_write_per_million": 6.25,
+        "cache_write_1h_per_million": 10.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "nvidia/nemotron-3.5-content-safety",
+        "input_per_million": 0.2,
+        "output_per_million": 0.2,
+        "no_cache_discount": true
+      },
+      {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_per_million": 0.5,
+        "output_per_million": 2.2,
+        "cached_input_per_million": 0.1
+      },
+      {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3.7-plus",
+        "input_per_million": 0.32,
+        "output_per_million": 1.28,
+        "cached_input_per_million": 0.064,
+        "cache_write_per_million": 0.4,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                256001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.96,
+              "output_per_million": 3.84,
+              "cached_input_per_million": 0.192,
+              "cache_write_per_million": 1.2
+            }
+          }
+        ]
+      },
+      {
+        "model": "qwen/qwen3.7-plus:batch",
+        "input_per_million": 0.23,
+        "output_per_million": 0.92,
+        "no_cache_discount": true
+      },
+      {
+        "model": "minimax/minimax-m3",
+        "input_per_million": 0.3,
+        "output_per_million": 1.2,
+        "cached_input_per_million": 0.06
+      },
+      {
+        "model": "minimax/minimax-m3:batch",
+        "input_per_million": 0.224,
+        "output_per_million": 0.88,
+        "cached_input_per_million": 0.0448
+      },
+      {
+        "model": "stepfun/step-3.7-flash",
+        "input_per_million": 0.2,
+        "output_per_million": 1.15,
+        "cached_input_per_million": 0.04
+      },
+      {
+        "model": "anthropic/claude-opus-4.8",
+        "input_per_million": 5.0,
+        "output_per_million": 25.0,
+        "cached_input_per_million": 0.5,
+        "cache_write_per_million": 6.25,
+        "cache_write_1h_per_million": 10.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-opus-4.8:batch",
+        "input_per_million": 2.5,
+        "output_per_million": 12.5,
+        "cached_input_per_million": 0.25,
+        "cache_write_per_million": 3.125,
+        "cache_write_1h_per_million": 5.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "qwen/qwen3.7-max",
+        "input_per_million": 1.475,
+        "output_per_million": 4.425,
+        "cached_input_per_million": 0.295,
+        "cache_write_per_million": 1.84375
+      },
+      {
+        "model": "x-ai/grok-build-0.1",
+        "input_per_million": 1.0,
+        "output_per_million": 2.0,
+        "cached_input_per_million": 0.2,
+        "web_search_price": 0.005,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 4.0,
+              "cached_input_per_million": 0.4
+            }
+          }
+        ]
+      },
+      {
+        "model": "google/gemini-3.5-flash",
+        "input_per_million": 1.5,
+        "output_per_million": 9.0,
+        "cached_input_per_million": 0.15,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 9.0,
+        "image_price": 1.5e-06,
+        "input_audio_cache_price": 3e-07,
+        "audio_price": 3e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-3.5-flash:batch",
+        "input_per_million": 0.75,
+        "output_per_million": 4.5,
+        "cached_input_per_million": 0.075,
+        "reasoning_per_million": 4.5,
+        "image_price": 7.5e-07,
+        "input_audio_cache_price": 1.5e-07,
+        "audio_price": 1.5e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "perceptron/perceptron-mk1",
+        "input_per_million": 0.15,
+        "output_per_million": 1.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemini-3.1-flash-lite",
+        "input_per_million": 0.25,
+        "output_per_million": 1.5,
+        "cached_input_per_million": 0.025,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 1.5,
+        "image_price": 2.5e-07,
+        "input_audio_cache_price": 5e-08,
+        "audio_price": 5e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-3.1-flash-lite:batch",
+        "input_per_million": 0.125,
+        "output_per_million": 0.75,
+        "cached_input_per_million": 0.0125,
+        "reasoning_per_million": 0.75,
+        "image_price": 1.25e-07,
+        "input_audio_cache_price": 2.5e-08,
+        "audio_price": 2.5e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "openai/gpt-chat-latest",
+        "input_per_million": 5.0,
+        "output_per_million": 30.0,
+        "cached_input_per_million": 0.5,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "x-ai/grok-4.3",
+        "input_per_million": 1.25,
+        "output_per_million": 2.5,
+        "cached_input_per_million": 0.2,
+        "web_search_price": 0.005,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.5,
+              "output_per_million": 5.0,
+              "cached_input_per_million": 0.4
+            }
+          }
+        ]
+      },
+      {
+        "model": "x-ai/grok-4.3:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 2.0,
+        "cached_input_per_million": 0.16,
+        "web_search_price": 0.005,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 4.0,
+              "cached_input_per_million": 0.32
+            }
+          }
+        ]
+      },
+      {
+        "model": "mistralai/mistral-medium-3-5",
+        "input_per_million": 1.5,
+        "output_per_million": 7.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "mistralai/mistral-medium-3-5:batch",
+        "input_per_million": 0.75,
+        "output_per_million": 3.75,
+        "no_cache_discount": true
+      },
+      {
+        "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "~anthropic/claude-haiku-latest",
+        "input_per_million": 0.1,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.01,
+        "cache_write_per_million": 0.125,
+        "cache_write_1h_per_million": 0.2,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                100001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.5,
+              "output_per_million": 2.5,
+              "cached_input_per_million": 0.05,
+              "cache_write_per_million": 0.625,
+              "cache_write_1h_per_million": 1.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "~openai/gpt-mini-latest",
+        "input_per_million": 0.75,
+        "output_per_million": 4.5,
+        "cached_input_per_million": 0.075,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "~google/gemini-pro-latest",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 0.1875,
+        "reasoning_per_million": 10.0,
+        "image_price": 2e-06,
+        "input_audio_cache_price": 1e-07,
+        "audio_price": 2e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "~moonshotai/kimi-latest",
+        "input_per_million": 0.1824,
+        "output_per_million": 11.0055,
+        "cached_input_per_million": 0.18
+      },
+      {
+        "model": "~google/gemini-flash-latest",
+        "input_per_million": 1.5,
+        "output_per_million": 7.5,
+        "cached_input_per_million": 0.075,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 7.5,
+        "image_price": 1.5e-06,
+        "input_audio_cache_price": 7.5e-08,
+        "audio_price": 1.5e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "~anthropic/claude-sonnet-latest",
+        "input_per_million": 2.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 2.5,
+        "cache_write_1h_per_million": 4.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "qwen/qwen3.5-plus-20260420",
+        "input_per_million": 0.3,
+        "output_per_million": 1.8,
+        "cache_write_per_million": 0.375,
+        "no_cache_discount": true,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                256001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.375,
+              "output_per_million": 2.25,
+              "cache_write_per_million": 0.46875
+            }
+          }
+        ]
+      },
+      {
+        "model": "qwen/qwen3.6-flash",
+        "input_per_million": 0.1875,
+        "output_per_million": 1.125,
+        "cache_write_per_million": 0.234375,
+        "no_cache_discount": true,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                256001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.75,
+              "output_per_million": 3.0,
+              "cache_write_per_million": 0.9375
+            }
+          }
+        ]
+      },
+      {
+        "model": "qwen/qwen3.6-35b-a3b",
+        "input_per_million": 0.1,
+        "output_per_million": 0.9,
+        "cached_input_per_million": 0.025
+      },
+      {
+        "model": "qwen/qwen3.6-27b",
+        "input_per_million": 0.32,
+        "output_per_million": 3.2,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-5.5-pro",
+        "input_per_million": 30.0,
+        "output_per_million": 180.0,
+        "web_search_price": 0.01,
+        "no_cache_discount": true,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 60.0,
+              "output_per_million": 270.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.5-pro:batch",
+        "input_per_million": 15.0,
+        "output_per_million": 90.0,
+        "web_search_price": 0.01,
+        "no_cache_discount": true,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 30.0,
+              "output_per_million": 135.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.5",
+        "input_per_million": 5.0,
+        "output_per_million": 30.0,
+        "cached_input_per_million": 0.5,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 10.0,
+              "output_per_million": 45.0,
+              "cached_input_per_million": 1.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.5:batch",
+        "input_per_million": 2.5,
+        "output_per_million": 15.0,
+        "cached_input_per_million": 0.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 5.0,
+              "output_per_million": 22.5,
+              "cached_input_per_million": 0.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "deepseek/deepseek-v4-pro",
+        "input_per_million": 0.9,
+        "output_per_million": 1.5,
+        "cached_input_per_million": 0.25
+      },
+      {
+        "model": "deepseek/deepseek-v4-flash",
+        "input_per_million": 0.09,
+        "output_per_million": 0.18,
+        "cached_input_per_million": 0.018
+      },
+      {
+        "model": "tencent/hy3-preview",
+        "input_per_million": 0.18,
+        "output_per_million": 0.6,
+        "cached_input_per_million": 0.06
+      },
+      {
+        "model": "xiaomi/mimo-v2.5-pro",
+        "input_per_million": 0.48,
+        "output_per_million": 1.8,
+        "cached_input_per_million": 0.096
+      },
+      {
+        "model": "xiaomi/mimo-v2.5",
+        "input_per_million": 0.4,
+        "output_per_million": 2.0,
+        "cached_input_per_million": 0.08
+      },
+      {
+        "model": "openai/gpt-5.4-image-2",
+        "input_per_million": 8.0,
+        "output_per_million": 15.0,
+        "cached_input_per_million": 2.0,
+        "image_output_price": 3e-05,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "~anthropic/claude-opus-latest",
+        "input_per_million": 4.0,
+        "output_per_million": 20.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 5.0,
+        "cache_write_1h_per_million": 8.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "moonshotai/kimi-k2.6",
+        "input_per_million": 0.65,
+        "output_per_million": 3.41,
+        "cached_input_per_million": 0.15
+      },
+      {
+        "model": "anthropic/claude-opus-4.7",
+        "input_per_million": 5.0,
+        "output_per_million": 25.0,
+        "cached_input_per_million": 0.5,
+        "cache_write_per_million": 6.25,
+        "cache_write_1h_per_million": 10.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-opus-4.7:batch",
+        "input_per_million": 2.5,
+        "output_per_million": 12.5,
+        "cached_input_per_million": 0.25,
+        "cache_write_per_million": 3.125,
+        "cache_write_1h_per_million": 5.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "z-ai/glm-5.1",
+        "input_per_million": 1.19,
+        "output_per_million": 3.74,
+        "cached_input_per_million": 0.6
+      },
+      {
+        "model": "google/gemma-4-26b-a4b-it",
+        "input_per_million": 0.09,
+        "output_per_million": 0.3,
+        "cached_input_per_million": 0.05
+      },
+      {
+        "model": "google/gemma-4-26b-a4b-it:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemma-4-31b-it",
+        "input_per_million": 0.2,
+        "output_per_million": 0.4,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemma-4-31b-it:free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3.6-plus",
+        "input_per_million": 0.325,
+        "output_per_million": 1.95,
+        "cache_write_per_million": 0.40625,
+        "no_cache_discount": true,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                256001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 1.3,
+              "output_per_million": 3.9,
+              "cache_write_per_million": 1.625
+            }
+          }
+        ]
+      },
+      {
+        "model": "z-ai/glm-5v-turbo",
+        "input_per_million": 1.2,
+        "output_per_million": 4.0,
+        "cached_input_per_million": 0.24
+      },
+      {
+        "model": "x-ai/grok-4.20-multi-agent",
+        "input_per_million": 1.25,
+        "output_per_million": 2.5,
+        "cached_input_per_million": 0.2,
+        "web_search_price": 0.005,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.5,
+              "output_per_million": 5.0,
+              "cached_input_per_million": 0.4
+            }
+          }
+        ]
+      },
+      {
+        "model": "x-ai/grok-4.20",
+        "input_per_million": 1.25,
+        "output_per_million": 2.5,
+        "cached_input_per_million": 0.2,
+        "web_search_price": 0.005,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.5,
+              "output_per_million": 5.0,
+              "cached_input_per_million": 0.4
+            }
+          }
+        ]
+      },
+      {
+        "model": "google/lyria-3-pro-preview",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/lyria-3-clip-preview",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "rekaai/reka-edge",
+        "input_per_million": 0.1,
+        "output_per_million": 0.1,
+        "no_cache_discount": true
+      },
+      {
+        "model": "minimax/minimax-m2.7",
+        "input_per_million": 0.21,
+        "output_per_million": 0.84,
+        "cached_input_per_million": 0.042
+      },
+      {
+        "model": "openai/gpt-5.4-nano",
+        "input_per_million": 0.2,
+        "output_per_million": 1.25,
+        "cached_input_per_million": 0.02,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5.4-nano:batch",
+        "input_per_million": 0.1,
+        "output_per_million": 0.625,
+        "cached_input_per_million": 0.01,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5.4-mini",
+        "input_per_million": 0.75,
+        "output_per_million": 4.5,
+        "cached_input_per_million": 0.075,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5.4-mini:batch",
+        "input_per_million": 0.375,
+        "output_per_million": 2.25,
+        "cached_input_per_million": 0.0375,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "mistralai/mistral-small-2603",
+        "input_per_million": 0.15,
+        "output_per_million": 0.6,
+        "cached_input_per_million": 0.015
+      },
+      {
+        "model": "z-ai/glm-5-turbo",
+        "input_per_million": 1.2,
+        "output_per_million": 4.0,
+        "cached_input_per_million": 0.24
+      },
+      {
+        "model": "nvidia/nemotron-3-super-120b-a12b",
+        "input_per_million": 0.075,
+        "output_per_million": 0.4,
+        "no_cache_discount": true
+      },
+      {
+        "model": "bytedance-seed/seed-2.0-lite",
+        "input_per_million": 0.25,
+        "output_per_million": 2.0,
+        "no_cache_discount": true,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                128001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.5,
+              "output_per_million": 4.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "qwen/qwen3.5-9b",
+        "input_per_million": 0.17,
+        "output_per_million": 0.25,
+        "cached_input_per_million": 0.153
+      },
+      {
+        "model": "openai/gpt-5.4-pro",
+        "input_per_million": 30.0,
+        "output_per_million": 180.0,
+        "web_search_price": 0.01,
+        "no_cache_discount": true,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 60.0,
+              "output_per_million": 270.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.4-pro:batch",
+        "input_per_million": 15.0,
+        "output_per_million": 90.0,
+        "web_search_price": 0.01,
+        "no_cache_discount": true,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 30.0,
+              "output_per_million": 135.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.4",
+        "input_per_million": 2.5,
+        "output_per_million": 15.0,
+        "cached_input_per_million": 0.25,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 5.0,
+              "output_per_million": 22.5,
+              "cached_input_per_million": 0.5
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.4:batch",
+        "input_per_million": 1.25,
+        "output_per_million": 7.5,
+        "cached_input_per_million": 0.125,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                272001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.5,
+              "output_per_million": 11.25,
+              "cached_input_per_million": 0.25
+            }
+          }
+        ]
+      },
+      {
+        "model": "google/gemini-3.1-flash-lite-preview",
+        "input_per_million": 0.25,
+        "output_per_million": 1.5,
+        "cached_input_per_million": 0.025,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 1.5,
+        "image_price": 2.5e-07,
+        "input_audio_cache_price": 5e-08,
+        "audio_price": 5e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "bytedance-seed/seed-2.0-mini",
+        "input_per_million": 0.1,
+        "output_per_million": 0.4,
+        "no_cache_discount": true,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                128001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.2,
+              "output_per_million": 0.8
+            }
+          }
+        ]
+      },
+      {
+        "model": "google/gemini-3.1-flash-image-preview",
+        "input_per_million": 0.5,
+        "output_per_million": 3.0,
+        "image_output_price": 6e-05,
+        "web_search_price": 0.014,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3.5-35b-a3b",
+        "input_per_million": 0.14,
+        "output_per_million": 1.0,
+        "cached_input_per_million": 0.05
+      },
+      {
+        "model": "qwen/qwen3.5-27b",
+        "input_per_million": 0.195,
+        "output_per_million": 1.56,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3.5-122b-a10b",
+        "input_per_million": 0.26,
+        "output_per_million": 2.08,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3.5-flash-02-23",
+        "input_per_million": 0.065,
+        "output_per_million": 0.26,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemini-3.1-pro-preview-customtools",
+        "input_per_million": 2.0,
+        "output_per_million": 12.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 0.375,
+        "reasoning_per_million": 12.0,
+        "image_price": 2e-06,
+        "input_audio_cache_price": 2e-07,
+        "audio_price": 2e-06,
+        "web_search_price": 0.014,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 18.0,
+              "cached_input_per_million": 0.4,
+              "input_audio_cache_price": 4e-07,
+              "audio_price": 4e-06
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/gpt-5.3-codex",
+        "input_per_million": 1.75,
+        "output_per_million": 14.0,
+        "cached_input_per_million": 0.175,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "aion-labs/aion-2.0",
+        "input_per_million": 0.8,
+        "output_per_million": 1.6,
+        "cached_input_per_million": 0.2
+      },
+      {
+        "model": "google/gemini-3.1-pro-preview",
+        "input_per_million": 2.0,
+        "output_per_million": 12.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 0.375,
+        "reasoning_per_million": 12.0,
+        "image_price": 2e-06,
+        "input_audio_cache_price": 2e-07,
+        "audio_price": 2e-06,
+        "web_search_price": 0.014,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 4.0,
+              "output_per_million": 18.0,
+              "cached_input_per_million": 0.4,
+              "input_audio_cache_price": 4e-07,
+              "audio_price": 4e-06
+            }
+          }
+        ]
+      },
+      {
+        "model": "google/gemini-3.1-pro-preview:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 6.0,
+        "reasoning_per_million": 6.0,
+        "image_price": 1e-06,
+        "audio_price": 1e-06,
+        "web_search_price": 0.014,
+        "no_cache_discount": true,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.0,
+              "output_per_million": 9.0,
+              "audio_price": 2e-06
+            }
+          }
+        ]
+      },
+      {
+        "model": "anthropic/claude-sonnet-4.6",
+        "input_per_million": 3.0,
+        "output_per_million": 15.0,
+        "cached_input_per_million": 0.3,
+        "cache_write_per_million": 3.75,
+        "cache_write_1h_per_million": 6.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-sonnet-4.6:batch",
+        "input_per_million": 1.5,
+        "output_per_million": 7.5,
+        "cached_input_per_million": 0.15,
+        "cache_write_per_million": 1.875,
+        "cache_write_1h_per_million": 3.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "qwen/qwen3.5-plus-02-15",
+        "input_per_million": 0.26,
+        "output_per_million": 1.56,
+        "no_cache_discount": true,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                256001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.325,
+              "output_per_million": 1.95
+            }
+          }
+        ]
+      },
+      {
+        "model": "qwen/qwen3.5-397b-a17b",
+        "input_per_million": 0.45,
+        "output_per_million": 3.0,
+        "cached_input_per_million": 0.22
+      },
+      {
+        "model": "minimax/minimax-m2.5",
+        "input_per_million": 0.295,
+        "output_per_million": 1.2,
+        "cached_input_per_million": 0.06
+      },
+      {
+        "model": "z-ai/glm-5",
+        "input_per_million": 1.0,
+        "output_per_million": 3.2,
+        "cached_input_per_million": 0.2
+      },
+      {
+        "model": "anthropic/claude-opus-4.6",
+        "input_per_million": 5.0,
+        "output_per_million": 25.0,
+        "cached_input_per_million": 0.5,
+        "cache_write_per_million": 6.25,
+        "cache_write_1h_per_million": 10.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-opus-4.6:batch",
+        "input_per_million": 2.5,
+        "output_per_million": 12.5,
+        "cached_input_per_million": 0.25,
+        "cache_write_per_million": 3.125,
+        "cache_write_1h_per_million": 5.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "qwen/qwen3-coder-next",
+        "input_per_million": 0.12,
+        "output_per_million": 0.8,
+        "cached_input_per_million": 0.07
+      },
+      {
+        "model": "moonshotai/kimi-k2.5",
+        "input_per_million": 0.5,
+        "output_per_million": 2.5,
+        "cached_input_per_million": 0.15
+      },
+      {
+        "model": "writer/palmyra-x5",
+        "input_per_million": 0.6,
+        "output_per_million": 6.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-audio",
+        "input_per_million": 2.5,
+        "output_per_million": 10.0,
+        "audio_output_price": 6.4e-05,
+        "audio_price": 3.2e-05,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-audio-mini",
+        "input_per_million": 0.6,
+        "output_per_million": 2.4,
+        "audio_output_price": 2.4e-06,
+        "audio_price": 6e-07,
+        "no_cache_discount": true
+      },
+      {
+        "model": "z-ai/glm-4.7-flash",
+        "input_per_million": 0.0605,
+        "output_per_million": 0.4,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-5.2-codex",
+        "input_per_million": 1.75,
+        "output_per_million": 14.0,
+        "cached_input_per_million": 0.175,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "z-ai/glm-4.7",
+        "input_per_million": 0.4,
+        "output_per_million": 1.75,
+        "cached_input_per_million": 0.08
+      },
+      {
+        "model": "google/gemini-3-flash-preview",
+        "input_per_million": 0.5,
+        "output_per_million": 3.0,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 3.0,
+        "image_price": 5e-07,
+        "input_audio_cache_price": 1e-07,
+        "audio_price": 1e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-3-flash-preview:batch",
+        "input_per_million": 0.25,
+        "output_per_million": 1.5,
+        "reasoning_per_million": 1.5,
+        "image_price": 2.5e-07,
+        "audio_price": 5e-07,
+        "web_search_price": 0.014,
+        "no_cache_discount": true
+      },
+      {
+        "model": "nvidia/nemotron-3-nano-30b-a3b",
+        "input_per_million": 0.06,
+        "output_per_million": 0.24,
+        "cached_input_per_million": 0.012
+      },
+      {
+        "model": "openai/gpt-5.2-chat",
+        "input_per_million": 1.75,
+        "output_per_million": 14.0,
+        "cached_input_per_million": 0.175,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5.2-pro",
+        "input_per_million": 21.0,
+        "output_per_million": 168.0,
+        "web_search_price": 0.01,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-5.2-pro:batch",
+        "input_per_million": 10.5,
+        "output_per_million": 84.0,
+        "web_search_price": 0.01,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-5.2",
+        "input_per_million": 1.75,
+        "output_per_million": 14.0,
+        "cached_input_per_million": 0.175,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5.2:batch",
+        "input_per_million": 0.875,
+        "output_per_million": 7.0,
+        "cached_input_per_million": 0.0875,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "mistralai/devstral-2512",
+        "input_per_million": 0.4,
+        "output_per_million": 2.0,
+        "cached_input_per_million": 0.04
+      },
+      {
+        "model": "relace/relace-search",
+        "input_per_million": 1.0,
+        "output_per_million": 3.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "z-ai/glm-4.6v",
+        "input_per_million": 0.3,
+        "output_per_million": 0.9,
+        "cached_input_per_million": 0.05
+      },
+      {
+        "model": "openai/gpt-5.1-codex-max",
+        "input_per_million": 1.25,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.125,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "amazon/nova-2-lite-v1",
+        "input_per_million": 0.3,
+        "output_per_million": 2.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "mistralai/ministral-14b-2512",
+        "input_per_million": 0.2,
+        "output_per_million": 0.2,
+        "cached_input_per_million": 0.02
+      },
+      {
+        "model": "mistralai/ministral-8b-2512",
+        "input_per_million": 0.15,
+        "output_per_million": 0.15,
+        "cached_input_per_million": 0.015
+      },
+      {
+        "model": "mistralai/ministral-3b-2512",
+        "input_per_million": 0.1,
+        "output_per_million": 0.1,
+        "cached_input_per_million": 0.01
+      },
+      {
+        "model": "mistralai/mistral-large-2512",
+        "input_per_million": 0.5,
+        "output_per_million": 1.5,
+        "cached_input_per_million": 0.05
+      },
+      {
+        "model": "deepseek/deepseek-v3.2",
+        "input_per_million": 0.26,
+        "output_per_million": 0.38,
+        "cached_input_per_million": 0.13
+      },
+      {
+        "model": "anthropic/claude-opus-4.5",
+        "input_per_million": 5.0,
+        "output_per_million": 25.0,
+        "cached_input_per_million": 0.5,
+        "cache_write_per_million": 6.25,
+        "cache_write_1h_per_million": 10.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-opus-4.5:batch",
+        "input_per_million": 2.5,
+        "output_per_million": 12.5,
+        "cached_input_per_million": 0.25,
+        "cache_write_per_million": 3.125,
+        "cache_write_1h_per_million": 5.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "google/gemini-3-pro-image-preview",
+        "input_per_million": 2.0,
+        "output_per_million": 12.0,
+        "cached_input_per_million": 0.2,
+        "cache_write_per_million": 0.375,
+        "reasoning_per_million": 12.0,
+        "image_price": 2e-06,
+        "input_audio_cache_price": 2e-07,
+        "image_output_price": 0.00012,
+        "audio_price": 2e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "openai/gpt-5.1",
+        "input_per_million": 1.25,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.125,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5.1:batch",
+        "input_per_million": 0.625,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.0625,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5.1-codex",
+        "input_per_million": 1.25,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.13,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5.1-codex-mini",
+        "input_per_million": 0.25,
+        "output_per_million": 2.0,
+        "cached_input_per_million": 0.03,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "moonshotai/kimi-k2-thinking",
+        "input_per_million": 0.6,
+        "output_per_million": 2.5,
+        "cached_input_per_million": 0.15
+      },
+      {
+        "model": "amazon/nova-premier-v1",
+        "input_per_million": 2.5,
+        "output_per_million": 12.5,
+        "cached_input_per_million": 0.625
+      },
+      {
+        "model": "perplexity/sonar-pro-search",
+        "input_per_million": 3.0,
+        "output_per_million": 15.0,
+        "web_search_price": 0.018,
+        "no_cache_discount": true
+      },
+      {
+        "model": "mistralai/voxtral-small-24b-2507",
+        "input_per_million": 0.1,
+        "output_per_million": 0.3,
+        "cached_input_per_million": 0.01,
+        "audio_price": 0.0001
+      },
+      {
+        "model": "openai/gpt-oss-safeguard-20b",
+        "input_per_million": 0.075,
+        "output_per_million": 0.3,
+        "cached_input_per_million": 0.0375
+      },
+      {
+        "model": "openai/gpt-5-image-mini",
+        "input_per_million": 2.5,
+        "output_per_million": 2.0,
+        "cached_input_per_million": 0.25,
+        "image_output_price": 8e-06,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-haiku-4.5",
+        "input_per_million": 1.0,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.1,
+        "cache_write_per_million": 1.25,
+        "cache_write_1h_per_million": 2.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-haiku-4.5:batch",
+        "input_per_million": 0.5,
+        "output_per_million": 2.5,
+        "cached_input_per_million": 0.05,
+        "cache_write_per_million": 0.625,
+        "cache_write_1h_per_million": 1.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "qwen/qwen3-vl-8b-instruct",
+        "input_per_million": 0.25,
+        "output_per_million": 0.75,
+        "cached_input_per_million": 0.12
+      },
+      {
+        "model": "openai/gpt-5-image",
+        "input_per_million": 10.0,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 1.25,
+        "image_output_price": 4e-05,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "google/gemini-2.5-flash-image",
+        "input_per_million": 0.3,
+        "output_per_million": 2.5,
+        "cached_input_per_million": 0.03,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 2.5,
+        "image_price": 3e-07,
+        "input_audio_cache_price": 1e-07,
+        "image_output_price": 3e-05,
+        "audio_price": 1e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "qwen/qwen3-vl-30b-a3b-instruct",
+        "input_per_million": 0.15,
+        "output_per_million": 0.6,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-5-pro",
+        "input_per_million": 15.0,
+        "output_per_million": 120.0,
+        "web_search_price": 0.01,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-5-pro:batch",
+        "input_per_million": 7.5,
+        "output_per_million": 60.0,
+        "web_search_price": 0.01,
+        "no_cache_discount": true
+      },
+      {
+        "model": "z-ai/glm-4.6",
+        "input_per_million": 0.5,
+        "output_per_million": 2.0,
+        "cached_input_per_million": 0.1
+      },
+      {
+        "model": "anthropic/claude-sonnet-4.5",
+        "input_per_million": 3.0,
+        "output_per_million": 15.0,
+        "cached_input_per_million": 0.3,
+        "cache_write_per_million": 3.75,
+        "cache_write_1h_per_million": 6.0,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 6.0,
+              "output_per_million": 22.5,
+              "cached_input_per_million": 0.6,
+              "cache_write_per_million": 7.5,
+              "cache_write_1h_per_million": 12.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "anthropic/claude-sonnet-4.5:batch",
+        "input_per_million": 1.5,
+        "output_per_million": 7.5,
+        "cached_input_per_million": 0.15,
+        "cache_write_per_million": 1.875,
+        "cache_write_1h_per_million": 3.0,
+        "web_search_price": 0.01,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 3.0,
+              "output_per_million": 11.25,
+              "cached_input_per_million": 0.3,
+              "cache_write_per_million": 3.75,
+              "cache_write_1h_per_million": 6.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "deepseek/deepseek-v3.2-exp",
+        "input_per_million": 0.27,
+        "output_per_million": 0.41,
+        "no_cache_discount": true
+      },
+      {
+        "model": "thedrummer/cydonia-24b-v4.1",
+        "input_per_million": 0.3,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.15
+      },
+      {
+        "model": "relace/relace-apply-3",
+        "input_per_million": 0.85,
+        "output_per_million": 1.25,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3-vl-235b-a22b-instruct",
+        "input_per_million": 0.21,
+        "output_per_million": 1.9,
+        "cached_input_per_million": 0.1
+      },
+      {
+        "model": "deepseek/deepseek-v3.1-terminus",
+        "input_per_million": 0.27,
+        "output_per_million": 1.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3-coder-flash",
+        "input_per_million": 0.195,
+        "output_per_million": 0.975,
+        "cached_input_per_million": 0.039,
+        "cache_write_per_million": 0.24375,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                32001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.325,
+              "output_per_million": 1.625,
+              "cached_input_per_million": 0.065,
+              "cache_write_per_million": 0.40625
+            }
+          },
+          {
+            "when": {
+              "input": [
+                128001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.52,
+              "output_per_million": 2.6,
+              "cached_input_per_million": 0.104,
+              "cache_write_per_million": 0.65
+            }
+          }
+        ]
+      },
+      {
+        "model": "qwen/qwen3-next-80b-a3b-instruct",
+        "input_per_million": 0.1,
+        "output_per_million": 1.1,
+        "cached_input_per_million": 0.07
+      },
+      {
+        "model": "moonshotai/kimi-k2-0905",
+        "input_per_million": 0.6,
+        "output_per_million": 2.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "nousresearch/hermes-4-405b",
+        "input_per_million": 1.0,
+        "output_per_million": 3.0,
+        "cached_input_per_million": 0.2
+      },
+      {
+        "model": "deepseek/deepseek-chat-v3.1",
+        "input_per_million": 0.25,
+        "output_per_million": 0.95,
+        "cached_input_per_million": 0.13
+      },
+      {
+        "model": "mistralai/mistral-medium-3.1",
+        "input_per_million": 0.44,
+        "output_per_million": 2.2,
+        "cached_input_per_million": 0.044
+      },
+      {
+        "model": "z-ai/glm-4.5v",
+        "input_per_million": 0.6,
+        "output_per_million": 1.8,
+        "cached_input_per_million": 0.11
+      },
+      {
+        "model": "openai/gpt-5",
+        "input_per_million": 1.25,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.125,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5:batch",
+        "input_per_million": 0.625,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.0625,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5-mini",
+        "input_per_million": 0.25,
+        "output_per_million": 2.0,
+        "cached_input_per_million": 0.025,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5-mini:batch",
+        "input_per_million": 0.125,
+        "output_per_million": 1.0,
+        "cached_input_per_million": 0.0125,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5-nano",
+        "input_per_million": 0.05,
+        "output_per_million": 0.4,
+        "cached_input_per_million": 0.005,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-5-nano:batch",
+        "input_per_million": 0.025,
+        "output_per_million": 0.2,
+        "cached_input_per_million": 0.0025,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-oss-120b",
+        "input_per_million": 0.15,
+        "output_per_million": 0.6,
+        "cached_input_per_million": 0.075
+      },
+      {
+        "model": "openai/gpt-oss-120b:batch",
+        "input_per_million": 0.0296,
+        "output_per_million": 0.136,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-oss-20b",
+        "input_per_million": 0.018,
+        "output_per_million": 0.09,
+        "cached_input_per_million": 0.009
+      },
+      {
+        "model": "openai/gpt-oss-20b:batch",
+        "input_per_million": 0.024,
+        "output_per_million": 0.112,
+        "no_cache_discount": true
+      },
+      {
+        "model": "anthropic/claude-opus-4.1",
+        "input_per_million": 15.0,
+        "output_per_million": 75.0,
+        "cached_input_per_million": 1.5,
+        "cache_write_per_million": 18.75,
+        "cache_write_1h_per_million": 30.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "anthropic/claude-opus-4.1:batch",
+        "input_per_million": 7.5,
+        "output_per_million": 37.5,
+        "cached_input_per_million": 0.75,
+        "cache_write_per_million": 9.375,
+        "cache_write_1h_per_million": 15.0,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "mistralai/codestral-2508",
+        "input_per_million": 0.3,
+        "output_per_million": 0.9,
+        "cached_input_per_million": 0.03
+      },
+      {
+        "model": "qwen/qwen3-coder-30b-a3b-instruct",
+        "input_per_million": 0.15,
+        "output_per_million": 0.6,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3-30b-a3b-instruct-2507",
+        "input_per_million": 0.1,
+        "output_per_million": 0.3,
+        "cached_input_per_million": 0.1
+      },
+      {
+        "model": "z-ai/glm-4.5",
+        "input_per_million": 0.6,
+        "output_per_million": 2.2,
+        "cached_input_per_million": 0.11
+      },
+      {
+        "model": "z-ai/glm-4.5-air",
+        "input_per_million": 0.13,
+        "output_per_million": 0.85,
+        "cached_input_per_million": 0.025
+      },
+      {
+        "model": "qwen/qwen3-235b-a22b-thinking-2507",
+        "input_per_million": 0.45,
+        "output_per_million": 3.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3-coder",
+        "input_per_million": 0.3,
+        "output_per_million": 1.0,
+        "cached_input_per_million": 0.1
+      },
+      {
+        "model": "bytedance/ui-tars-1.5-7b",
+        "input_per_million": 0.1,
+        "output_per_million": 0.2,
+        "cached_input_per_million": 0.1
+      },
+      {
+        "model": "google/gemini-2.5-flash-lite",
+        "input_per_million": 0.1,
+        "output_per_million": 0.4,
+        "cached_input_per_million": 0.01,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 0.4,
+        "image_price": 1e-07,
+        "input_audio_cache_price": 3e-08,
+        "audio_price": 3e-07,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "qwen/qwen3-235b-a22b-2507",
+        "input_per_million": 0.14,
+        "output_per_million": 0.8,
+        "cached_input_per_million": 0.05
+      },
+      {
+        "model": "moonshotai/kimi-k2",
+        "input_per_million": 0.57,
+        "output_per_million": 2.3,
+        "no_cache_discount": true
+      },
+      {
+        "model": "cognitivecomputations/dolphin-mistral-24b-venice-edition",
+        "input_per_million": 0.2,
+        "output_per_million": 0.9,
+        "no_cache_discount": true
+      },
+      {
+        "model": "morph/morph-v3-large",
+        "input_per_million": 0.9,
+        "output_per_million": 1.9,
+        "no_cache_discount": true
+      },
+      {
+        "model": "morph/morph-v3-large:batch",
+        "input_per_million": 0.45,
+        "output_per_million": 0.95,
+        "no_cache_discount": true
+      },
+      {
+        "model": "morph/morph-v3-fast",
+        "input_per_million": 0.8,
+        "output_per_million": 1.2,
+        "no_cache_discount": true
+      },
+      {
+        "model": "morph/morph-v3-fast:batch",
+        "input_per_million": 0.4,
+        "output_per_million": 0.6,
+        "no_cache_discount": true
+      },
+      {
+        "model": "mistralai/mistral-small-3.2-24b-instruct",
+        "input_per_million": 0.075,
+        "output_per_million": 0.2,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemini-2.5-flash",
+        "input_per_million": 0.3,
+        "output_per_million": 2.5,
+        "cached_input_per_million": 0.03,
+        "cache_write_per_million": 0.0833333333333333,
+        "reasoning_per_million": 2.5,
+        "image_price": 3e-07,
+        "input_audio_cache_price": 1e-07,
+        "audio_price": 1e-06,
+        "web_search_price": 0.014
+      },
+      {
+        "model": "google/gemini-2.5-pro",
+        "input_per_million": 1.25,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.125,
+        "cache_write_per_million": 0.375,
+        "reasoning_per_million": 10.0,
+        "image_price": 1.25e-06,
+        "input_audio_cache_price": 1.25e-07,
+        "audio_price": 1.25e-06,
+        "web_search_price": 0.014,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.5,
+              "output_per_million": 15.0,
+              "cached_input_per_million": 0.25,
+              "input_audio_cache_price": 2.5e-07,
+              "audio_price": 2.5e-06
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/o3-pro",
+        "input_per_million": 20.0,
+        "output_per_million": 80.0,
+        "web_search_price": 0.01,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemini-2.5-pro-preview",
+        "input_per_million": 1.25,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 0.125,
+        "cache_write_per_million": 0.375,
+        "reasoning_per_million": 10.0,
+        "image_price": 1.25e-06,
+        "input_audio_cache_price": 1.25e-07,
+        "audio_price": 1.25e-06,
+        "web_search_price": 0.014,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                200001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 2.5,
+              "output_per_million": 15.0,
+              "cached_input_per_million": 0.25,
+              "input_audio_cache_price": 2.5e-07,
+              "audio_price": 2.5e-06
+            }
+          }
+        ]
+      },
+      {
+        "model": "deepseek/deepseek-r1-0528",
+        "input_per_million": 0.571,
+        "output_per_million": 2.286,
+        "no_cache_discount": true
+      },
+      {
+        "model": "mistralai/mistral-medium-3",
+        "input_per_million": 0.44,
+        "output_per_million": 2.2,
+        "cached_input_per_million": 0.044
+      },
+      {
+        "model": "meta-llama/llama-guard-4-12b",
+        "input_per_million": 0.18,
+        "output_per_million": 0.18,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3-30b-a3b",
+        "input_per_million": 0.12,
+        "output_per_million": 0.5,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3-14b",
+        "input_per_million": 0.12,
+        "output_per_million": 0.24,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen3-32b",
+        "input_per_million": 0.08,
+        "output_per_million": 0.28,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/o3",
+        "input_per_million": 2.0,
+        "output_per_million": 8.0,
+        "cached_input_per_million": 0.5,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/o3:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 4.0,
+        "cached_input_per_million": 0.25,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/o4-mini:batch",
+        "input_per_million": 0.55,
+        "output_per_million": 2.2,
+        "cached_input_per_million": 0.1375,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-4.1",
+        "input_per_million": 2.0,
+        "output_per_million": 8.0,
+        "cached_input_per_million": 0.5,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-4.1:batch",
+        "input_per_million": 1.0,
+        "output_per_million": 4.0,
+        "cached_input_per_million": 0.25,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-4.1-mini",
+        "input_per_million": 0.4,
+        "output_per_million": 1.6,
+        "cached_input_per_million": 0.1,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-4.1-mini:batch",
+        "input_per_million": 0.2,
+        "output_per_million": 0.8,
+        "cached_input_per_million": 0.05,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-4.1-nano",
+        "input_per_million": 0.1,
+        "output_per_million": 0.4,
+        "cached_input_per_million": 0.03,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "openai/gpt-4.1-nano:batch",
+        "input_per_million": 0.05,
+        "output_per_million": 0.2,
+        "cached_input_per_million": 0.0125,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "meta-llama/llama-4-maverick",
+        "input_per_million": 0.35,
+        "output_per_million": 1.0,
+        "cached_input_per_million": 0.17
+      },
+      {
+        "model": "meta-llama/llama-4-scout",
+        "input_per_million": 0.1,
+        "output_per_million": 0.3,
+        "no_cache_discount": true
+      },
+      {
+        "model": "deepseek/deepseek-chat-v3-0324",
+        "input_per_million": 0.29,
+        "output_per_million": 1.14,
+        "cached_input_per_million": 0.11
+      },
+      {
+        "model": "mistralai/mistral-small-3.1-24b-instruct",
+        "input_per_million": 0.351,
+        "output_per_million": 0.555,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemma-3-4b-it",
+        "input_per_million": 0.05,
+        "output_per_million": 0.1,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemma-3-12b-it",
+        "input_per_million": 0.05,
+        "output_per_million": 0.15,
+        "no_cache_discount": true
+      },
+      {
+        "model": "cohere/command-a",
+        "input_per_million": 2.5,
+        "output_per_million": 10.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "rekaai/reka-flash-3",
+        "input_per_million": 0.1,
+        "output_per_million": 0.2,
+        "no_cache_discount": true
+      },
+      {
+        "model": "google/gemma-3-27b-it",
+        "input_per_million": 0.08,
+        "output_per_million": 0.16,
+        "no_cache_discount": true
+      },
+      {
+        "model": "thedrummer/skyfall-36b-v2",
+        "input_per_million": 0.55,
+        "output_per_million": 0.8,
+        "cached_input_per_million": 0.25
+      },
+      {
+        "model": "perplexity/sonar-reasoning-pro",
+        "input_per_million": 2.0,
+        "output_per_million": 8.0,
+        "web_search_price": 0.005,
+        "no_cache_discount": true
+      },
+      {
+        "model": "perplexity/sonar-pro",
+        "input_per_million": 3.0,
+        "output_per_million": 15.0,
+        "web_search_price": 0.005,
+        "no_cache_discount": true
+      },
+      {
+        "model": "perplexity/sonar-deep-research",
+        "input_per_million": 2.0,
+        "output_per_million": 8.0,
+        "reasoning_per_million": 3.0,
+        "web_search_price": 0.005,
+        "no_cache_discount": true
+      },
+      {
+        "model": "mistralai/mistral-saba",
+        "input_per_million": 0.2,
+        "output_per_million": 0.6,
+        "cached_input_per_million": 0.02
+      },
+      {
+        "model": "aion-labs/aion-rp-llama-3.1-8b",
+        "input_per_million": 0.8,
+        "output_per_million": 1.6,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen2.5-vl-72b-instruct",
+        "input_per_million": 0.8,
+        "output_per_million": 1.0,
+        "cached_input_per_million": 0.4
+      },
+      {
+        "model": "qwen/qwen-plus",
+        "input_per_million": 0.26,
+        "output_per_million": 0.78,
+        "cached_input_per_million": 0.052,
+        "cache_write_per_million": 0.325,
+        "publisher_overrides": [
+          {
+            "when": {
+              "input": [
+                256001,
+                null
+              ]
+            },
+            "rates": {
+              "input_per_million": 0.78,
+              "output_per_million": 2.34,
+              "cached_input_per_million": 0.156,
+              "cache_write_per_million": 0.975
+            }
+          }
+        ]
+      },
+      {
+        "model": "openai/o3-mini:batch",
+        "input_per_million": 0.55,
+        "output_per_million": 2.2,
+        "cached_input_per_million": 0.275,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "mistralai/mistral-small-24b-instruct-2501",
+        "input_per_million": 0.05,
+        "output_per_million": 0.08,
+        "no_cache_discount": true
+      },
+      {
+        "model": "perplexity/sonar",
+        "input_per_million": 1.0,
+        "output_per_million": 1.0,
+        "web_search_price": 0.005,
+        "no_cache_discount": true
+      },
+      {
+        "model": "microsoft/phi-4",
+        "input_per_million": 0.07,
+        "output_per_million": 0.14,
+        "no_cache_discount": true
+      },
+      {
+        "model": "deepseek/deepseek-chat",
+        "input_per_million": 0.2574,
+        "output_per_million": 1.0287,
+        "no_cache_discount": true
+      },
+      {
+        "model": "cohere/command-r7b-12-2024",
+        "input_per_million": 0.0375,
+        "output_per_million": 0.15,
+        "no_cache_discount": true
+      },
+      {
+        "model": "meta-llama/llama-3.3-70b-instruct",
+        "input_per_million": 0.71,
+        "output_per_million": 0.71,
+        "cached_input_per_million": 0.71
+      },
+      {
+        "model": "amazon/nova-lite-v1",
+        "input_per_million": 0.06,
+        "output_per_million": 0.24,
+        "no_cache_discount": true
+      },
+      {
+        "model": "amazon/nova-micro-v1",
+        "input_per_million": 0.035,
+        "output_per_million": 0.14,
+        "no_cache_discount": true
+      },
+      {
+        "model": "amazon/nova-pro-v1",
+        "input_per_million": 0.8,
+        "output_per_million": 3.2,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-4o-2024-11-20",
+        "input_per_million": 2.5,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 1.25
+      },
+      {
+        "model": "mistralai/mistral-large-2407",
+        "input_per_million": 2.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.2
+      },
+      {
+        "model": "qwen/qwen-2.5-coder-32b-instruct",
+        "input_per_million": 0.66,
+        "output_per_million": 1.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "thedrummer/unslopnemo-12b",
+        "input_per_million": 0.4,
+        "output_per_million": 0.4,
+        "no_cache_discount": true
+      },
+      {
+        "model": "anthracite-org/magnum-v4-72b",
+        "input_per_million": 2.5,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 2.5
+      },
+      {
+        "model": "meta-llama/llama-3.2-1b-instruct",
+        "input_per_million": 0.027,
+        "output_per_million": 0.201,
+        "no_cache_discount": true
+      },
+      {
+        "model": "meta-llama/llama-3.2-3b-instruct",
+        "input_per_million": 0.0509,
+        "output_per_million": 0.335,
+        "no_cache_discount": true
+      },
+      {
+        "model": "qwen/qwen-2.5-72b-instruct",
+        "input_per_million": 0.36,
+        "output_per_million": 0.4,
+        "no_cache_discount": true
+      },
+      {
+        "model": "cohere/command-r-08-2024",
+        "input_per_million": 0.15,
+        "output_per_million": 0.6,
+        "no_cache_discount": true
+      },
+      {
+        "model": "cohere/command-r-plus-08-2024",
+        "input_per_million": 2.5,
+        "output_per_million": 10.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "sao10k/l3.1-euryale-70b",
+        "input_per_million": 0.85,
+        "output_per_million": 0.85,
+        "no_cache_discount": true
+      },
+      {
+        "model": "sao10k/l3-lunaris-8b",
+        "input_per_million": 0.04,
+        "output_per_million": 0.05,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-4o-2024-08-06",
+        "input_per_million": 2.5,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 1.25
+      },
+      {
+        "model": "meta-llama/llama-3.1-70b-instruct",
+        "input_per_million": 0.72,
+        "output_per_million": 0.72,
+        "no_cache_discount": true
+      },
+      {
+        "model": "meta-llama/llama-3.1-8b-instruct",
+        "input_per_million": 0.02,
+        "output_per_million": 0.04,
+        "no_cache_discount": true
+      },
+      {
+        "model": "mistralai/mistral-nemo",
+        "input_per_million": 0.029,
+        "output_per_million": 0.03,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-4o-mini",
+        "input_per_million": 0.15,
+        "output_per_million": 0.6,
+        "cached_input_per_million": 0.075
+      },
+      {
+        "model": "openai/gpt-4o-mini-2024-07-18",
+        "input_per_million": 0.15,
+        "output_per_million": 0.6,
+        "cached_input_per_million": 0.075
+      },
+      {
+        "model": "openai/gpt-4o-mini:batch",
+        "input_per_million": 0.075,
+        "output_per_million": 0.3,
+        "cached_input_per_million": 0.0375,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "google/gemma-2-27b-it",
+        "input_per_million": 0.65,
+        "output_per_million": 0.65,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-4o",
+        "input_per_million": 2.5,
+        "output_per_million": 10.0,
+        "cached_input_per_million": 1.25
+      },
+      {
+        "model": "openai/gpt-4o-2024-05-13",
+        "input_per_million": 5.0,
+        "output_per_million": 15.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-4o:batch",
+        "input_per_million": 1.25,
+        "output_per_million": 5.0,
+        "cached_input_per_million": 0.625,
+        "web_search_price": 0.01
+      },
+      {
+        "model": "mistralai/mixtral-8x22b-instruct",
+        "input_per_million": 2.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.2
+      },
+      {
+        "model": "openai/gpt-4-turbo:batch",
+        "input_per_million": 5.0,
+        "output_per_million": 15.0,
+        "web_search_price": 0.01,
+        "no_cache_discount": true
+      },
+      {
+        "model": "mistralai/mistral-large",
+        "input_per_million": 2.0,
+        "output_per_million": 6.0,
+        "cached_input_per_million": 0.2
+      },
+      {
+        "model": "openai/gpt-3.5-turbo-0613",
+        "input_per_million": 1.0,
+        "output_per_million": 2.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-3.5-turbo-16k",
+        "input_per_million": 3.0,
+        "output_per_million": 4.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "mancer/weaver",
+        "input_per_million": 0.3,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.3
+      },
+      {
+        "model": "undi95/remm-slerp-l2-13b",
+        "input_per_million": 0.3,
+        "output_per_million": 0.5,
+        "cached_input_per_million": 0.2
+      },
+      {
+        "model": "gryphe/mythomax-l2-13b",
+        "input_per_million": 0.08,
+        "output_per_million": 0.11,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openai/gpt-4",
+        "input_per_million": 30.0,
+        "output_per_million": 60.0,
+        "no_cache_discount": true
+      },
+      {
+        "model": "openrouter/free",
+        "input_per_million": 0.0,
+        "output_per_million": 0.0,
+        "no_cache_discount": true
+      }
+    ],
+    "scope": "first_party_public_token_rates",
+    "issues": []
+  }
+}

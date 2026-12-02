@@ -46,7 +46,7 @@ jobs:
         run: python -m venv .venv
 
       - name: Install Python dependencies through the shared launcher
-        run: node tools/python.mjs -m pip install -r requirements.txt
+        run: node tools/python.mjs -m pip install -r requirements.txt -r requirements-gateway.txt
 
       - name: Install Node dependencies
         run: npm ci
@@ -63,17 +63,24 @@ jobs:
       - name: Check cross-platform launcher
         run: npm run test:launcher
 
+      - name: Check platform and frontend optimization regressions
+        run: npm run test:optimizations
+
       - name: Check Codex lookup and paused image stream
         run: node tools/python.mjs -m unittest tests.test_codex_executable tests.test_stream -v
 
       - name: Check independent harness/model configuration and accounting
         run: node tools/python.mjs -m unittest tests.test_agent_harness tests.test_harness_accounting tests.test_harness_analysis tests.test_claude_code_harness tests.test_dsh_harness -v
 
+      - name: Check autonomous harness tools, lifecycle and accounting
+        run: node tools/python.mjs -m unittest tests.test_autonomy tests.test_autonomy_tools tests.test_autonomy_cli tests.test_autonomy_dsh -v
+
       - name: Check official CLI protocols against loopback fixtures (no paid models)
         env:
           EMBODIWORKS_CLAUDE_NATIVE_TESTS: '1'
+          EMBODIWORKS_AUTONOMY_CLI_TESTS: '1'
           RUN_DSH_RUNTIME_TESTS: '1'
-        run: node tools/python.mjs -m unittest tests.test_claude_code_native tests.test_dsh_harness.DshOfficialRuntimeTests -v
+        run: node tools/python.mjs -m unittest tests.test_claude_code_native tests.test_dsh_harness.DshOfficialRuntimeTests tests.test_autonomy_cli.NativeAutonomousCliTests tests.test_autonomy_dsh.DshAutonomyNativeTests -v
 
       - name: Check real robot motion
         run: node tools/python.mjs -m unittest tests.test_simulation.PhysicsTests.test_real_models_and_actuated_joint_motion -v
@@ -84,8 +91,15 @@ jobs:
       - name: Check HarnessPAI execution and evolution contracts (native experiment is opt-in)
         run: node tools/python.mjs -m unittest tests.test_harnesspai tests.test_harnesspai_files tests.test_harnesspai_automation tests.test_harnesspai_evolution tests.test_native_split_validation -v
 
-      - name: Check experiment records, recovery, costs and training exports
-        run: node tools/python.mjs -m unittest tests.test_round_training_costs tests.test_telemetry tests.test_pricing tests.test_recovery tests.test_recovery_provider_operations tests.test_robodojo_export tests.test_routing_ledger -v
+      - name: Check experiment records, recovery, costs, pricing and lab storage
+        run: node tools/python.mjs -m unittest tests.test_round_training_costs tests.test_telemetry tests.test_pricing tests.test_pricing_sources tests.test_pricing_publishers tests.test_global_publishers tests.test_pricing_metadata tests.test_costing tests.test_cost_unknown tests.test_price_resolution tests.test_qwen_catalog_price tests.test_service_price_discovery tests.test_recovery tests.test_recovery_provider_operations tests.test_robodojo_export tests.test_routing_ledger tests.test_artifacts tests.test_lab_jobs tests.test_lab_limit_classification tests.test_lab_native_contract tests.test_lab_reference_discovery tests.test_lab_serial_seeds tests.test_lab_workflow_isolation tests.test_run_usage tests.test_run_management -v
+
+      - name: Check provider gateway, uni context, runtime health and video delivery
+        run: node tools/python.mjs -m unittest tests.test_provider_transient_recovery tests.test_gateway_transport_safety tests.test_gateway_trace_contract tests.test_gateway_empty_response tests.test_provider_contracts tests.test_uni_context_media tests.test_uni_strict_reproduction tests.test_uni_actor_v3 tests.test_uni_core_improvements tests.test_uni_lifecycle_executor tests.test_uni_session_lifecycle tests.test_uni_environment_protocol tests.test_uni_protocol_improvements tests.test_uni_strict_cli tests.test_local_policy tests.test_reasoning_discovery tests.test_model_capabilities tests.test_request_timeouts tests.test_robot_harness_runtime tests.test_runtime_temporary tests.test_runtime_health tests.test_runtime_recovery tests.test_worker_idle_wake tests.test_state_timing tests.test_preview_capability tests.test_video_delivery tests.test_http_deployment tests.test_worker_health -v
+
+      - name: Check multi-tenant workspace gateway, auth, security and resource ledger
+        if: runner.os != 'Windows'
+        run: node tools/python.mjs -m unittest tests.test_workspace_gateway tests.test_workspace_entry tests.test_workspace_runtime tests.test_workspace_foundations tests.test_workspace_settings tests.test_workspace_robodojo_mounts tests.test_access_gateway tests.test_media_security tests.test_resource_admission tests.test_resource_capacity_revision2 tests.test_resource_launch_handshake tests.test_isaac_license -v
 
       - name: Check simulator isolation, selection and experiment identity
         run: node tools/python.mjs -m unittest tests.test_backend_process tests.test_backend_lifecycle tests.test_controller_start_stop tests.test_simulator_selection tests.test_analysis_simulators tests.test_environment_registry tests.test_discrete_agent tests.test_household_backends tests.test_alfworld_thor tests.test_setup_alfworld_thor tests.test_isaac_backend tests.test_libero_backend tests.test_maniskill_backend tests.test_robocasa_backend tests.test_robodojo tests.test_robodojo_backend tests.test_robodojo_catalog_results tests.test_setup_robodojo tests.test_setup_robocasa365 -v
@@ -127,5 +141,17 @@ jobs:
           python -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install pinned official harness CLIs
+        run: npm ci
+
       - name: Check native rendering and service controls
         run: .venv/bin/python -m unittest tests.test_simulation.NativeServiceTests.test_render_pause_single_step_model_switch_and_resume tests.test_agent.VisualLoopTests.test_closed_drawer_rejects_false_done_reobserves_and_archives_evidence -v
+
+      - name: Check official autonomous CLIs, MCP and real MuJoCo feedback (no paid models)
+        env:
+          EMBODIWORKS_AUTONOMY_NATIVE_TESTS: '1'
+        run: .venv/bin/python -m unittest tests.test_autonomy_native -v

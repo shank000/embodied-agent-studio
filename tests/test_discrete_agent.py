@@ -57,6 +57,10 @@ class DiscreteAgentTests(unittest.IsolatedAsyncioTestCase):
         log_patch = patch('server.runlog.RUNS', Path(self.folder.name))
         log_patch.start(); self.addCleanup(log_patch.stop)
 
+    def test_environment_step_budget_has_no_upper_bound(self):
+        request=AgentStart(task='No artificial step ceiling.',max_environment_steps=1000000)
+        self.assertEqual(request.max_environment_steps,1000000)
+
     async def episode(self, *, success_after=None, max_rounds=None, steps=1, evaluator_stop=True, one_round=False):
         worker = DiscreteWorker(success_after)
         agent = AgentController(worker)

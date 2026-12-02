@@ -1,0 +1,24 @@
+{
+  "note": "Functional DOM unchanged from published login6; separate deterministic grasp with explicit offline lighting/material adaptation, not task completion.",
+  "dom_sha256": {
+    "#guest-enter": "a041b18b7fb2a167a100bccfbc4cf6015b6fec80b599b13b0433fee3f1fe5c73",
+    "#guest-message": "3359c46b4311dff67b2b5e97f973af00981a5451e9a46b302a87f78c6bbe5390",
+    "#resume-workspace": "1f68499bcd55cfb8d34704e6c49a68d2148eef8f351777ee6477e7d11bbb97bb",
+    ".login-footer": "ed8942e151e204a8c85b63ed9c1e7949e168b2edb428d80776ac908285455511",
+    ".brand-row": "83df61a7d457f1f20dd5546d67d7bd6abc1c4fac97ff3abd78efabaccaa2ff49",
+    "script": "556ab7617925adc715e88f387d040cd3027ec9910cf6a29782f33e491a98b675"
+  },
+  "image": {
+    "path": "web/login/demo-mujoco-red-held-offline.png",
+    "sha256": "70e8eeb46e5e59dc2b0aae7fd78bee307e0df3e3b580d0bb6283c06202eb9efc",
+    "raw_pixels_sha256": "9efc8487a5b3d7cea55b46158cedb32d8eb0b46249e626aeb58807acd3b48e06",
+    "width": 1920,
+    "height": 1280,
+    "frame_evaluation_success": false,
+    "stage": "red_held",
+    "provenance": "scripted_demo_offline_lighting",
+    "offline_visual_changes": true,
+    "physical_state_unchanged": true,
+    "physical_integrity_sha256": "e505b1f6cb9bd2333fefdbada544d902f3d5664a3fcd2f93daa6ea76869e4fab"
+  }
+}

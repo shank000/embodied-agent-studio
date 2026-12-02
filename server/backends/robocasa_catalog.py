@@ -394,3 +394,6 @@ SCENES = {key: {'name': label, 'description': description,
     for key, label, description in [
         ('robocasa_atomic', 'RoboCasa365 · 原子技能', '65 项厨房原子技能；官方 PandaOmron、厨房布局与物理任务判据。'),
         ('robocasa_composite', 'RoboCasa365 · 组合任务', '300 项厨房多阶段任务；需对应物品资产，不需要训练数据。')]}
+
+from .robocasa_long_tasks import enrich
+enrich(TASKS, SCENES)

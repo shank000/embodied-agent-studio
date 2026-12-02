@@ -1,0 +1,32 @@
+/* Stable layouts, small feedback, motion tied to real execution states. */
+body.studio-ui{--motion-ease:cubic-bezier(.2,.7,.25,1);--motion-fast:160ms;--motion-enter:220ms}
+body.studio-ui :is(.secondary,.primary,.rail-item,.surface-section-tabs>button,.trace-view-switch>button,.currency-switch>button,.monitor-filters>button,.control-tabs>button,.lab-tabs>button,.dialog-close){transition:background-color var(--motion-fast) var(--motion-ease),border-color var(--motion-fast) var(--motion-ease),color var(--motion-fast) var(--motion-ease),box-shadow var(--motion-fast) var(--motion-ease)}
+body.studio-ui :is(input,textarea,select):not([type=checkbox]):not([type=range]){transition:border-color var(--motion-fast) var(--motion-ease),box-shadow var(--motion-fast) var(--motion-ease)}
+body.studio-ui :is(.lab-method-card,.run-list-item,.trace-call-row){transition:background-color 180ms var(--motion-ease),border-color 180ms var(--motion-ease),box-shadow 180ms var(--motion-ease)}
+body.studio-ui .surface-section-panel:not([hidden]){animation:tieract-panel-enter 180ms var(--motion-ease)}
+body.studio-ui dialog[open]{animation:tieract-dialog-enter var(--motion-enter) var(--motion-ease)}
+body.studio-ui dialog[open]::backdrop{animation:tieract-panel-enter var(--motion-enter) var(--motion-ease)}
+body.studio-ui #toast{transition:opacity 180ms var(--motion-ease),transform 220ms var(--motion-ease)}
+body.studio-ui #lab-view .selection-jobs .lab-job-row>button{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;width:100%;min-width:0;text-align:left;white-space:normal;position:relative;padding:14px 16px;border-radius:10px;overflow:hidden;transition:background-color 180ms var(--motion-ease),border-color 180ms var(--motion-ease),box-shadow 180ms var(--motion-ease)}
+body.studio-ui #lab-view .selection-jobs .record-title{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;min-width:0}
+body.studio-ui #lab-view .selection-jobs .record-state{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0;line-height:1.7}
+body.studio-ui #lab-view .selection-jobs .record-kind{white-space:nowrap}
+body.studio-ui #lab-view .selection-jobs .record-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin:0;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.7}
+body.studio-ui .record-state>i{display:inline-block;width:10px;height:10px;flex:none;border-radius:50%;border:2px solid currentColor;opacity:.55}
+body.studio-ui [data-state=running] .record-state>i,body.studio-ui [data-state=loading] .record-state>i,body.studio-ui [data-state=submitting] .record-state>i,body.studio-ui [data-state=cancelling] .record-state>i{width:12px;height:12px;opacity:1;border-color:currentColor;border-right-color:transparent;animation:tieract-status-turn 1.2s linear infinite}
+body.studio-ui #lab-view .record-progress{display:block;width:100%;height:3px;border-radius:8px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden;margin-top:2px}
+body.studio-ui #lab-view .record-progress[hidden]{display:none}
+body.studio-ui #lab-view .record-progress>span{position:relative;display:block;height:100%;background:currentColor;opacity:.7;border-radius:inherit;overflow:hidden;transition:width 450ms var(--motion-ease)}
+body.studio-ui :is(.monitor-progress>span,.lab-progress-fill){position:relative;overflow:hidden;transition:width 450ms var(--motion-ease)}
+body.studio-ui [data-state=running] .record-progress>span::after,body.studio-ui .monitor-overview[data-state=running] .monitor-progress>span::after,body.studio-ui .lab-progress[data-state=active] .lab-progress-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 15%,#ffffff75 50%,transparent 85%);animation:tieract-progress-light 2.6s var(--motion-ease) infinite}
+body.studio-ui .monitor-badge[data-state=running]::before,body.studio-ui .monitor-badge[data-state=loading]::before,body.studio-ui .monitor-badge[data-state=submitting]::before,body.studio-ui .monitor-badge[data-state=cancelling]::before,body.studio-ui .lab-status-badge[data-status=running]::before{content:'';display:inline-block;flex:none;width:8px;height:8px;margin-right:6px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:tieract-status-turn 1.2s linear infinite}
+body.studio-ui .trace-call-row[data-state=running] .trace-call-kind::before,body.studio-ui .agent-run-status[data-active=true][data-status=thinking] .status-dot,body.studio-ui .agent-run-status[data-active=true][data-status=executing] .status-dot{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:4px;animation:tieract-status-breathe 1.8s ease-in-out infinite}
+body.studio-ui .execution-trace .trace-block[data-state=running]{box-shadow:inset -3px 0 var(--indigo-9)}
+@media(hover:hover){body.studio-ui #lab-view .selection-jobs .lab-job-row>button:hover{box-shadow:0 3px 12px #233c6e10}body.studio-ui .trace-zoom-actions>button:not(:disabled):hover{border-color:var(--indigo-8);background:var(--indigo-2)}}
+@keyframes tieract-status-turn{to{transform:rotate(360deg)}}
+@keyframes tieract-status-breathe{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes tieract-progress-light{0%{transform:translateX(-100%)}65%,100%{transform:translateX(100%)}}
+@keyframes tieract-panel-enter{from{opacity:.55}to{opacity:1}}
+@keyframes tieract-dialog-enter{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
+body.studio-ui.motion-suspended *,body.studio-ui.motion-suspended *::before,body.studio-ui.motion-suspended *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){body.studio-ui *,body.studio-ui *::before,body.studio-ui *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

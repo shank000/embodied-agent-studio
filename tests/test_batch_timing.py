@@ -16,6 +16,8 @@ from server.policy import PolicyConfig, PolicyController
 from server.research import ResearchController
 from server.telemetry import batch_timing
 
+from tests.worker_health import isolate_worker_health as setUpModule
+
 
 def clock(run_id, inference_s, *, active=False, current_s=0.):
     return {'run_id': run_id, 'active': active, 'timing': {
@@ -71,7 +73,7 @@ class TimingHandler(BaseHTTPRequestHandler):
         self.server.requests.append(body)
         if self.path == '/agent':
             response = {'protocol': 'embodied-agent-v1', 'model': 'local-returned-agent',
-                        'output': {'status': 'done', 'position_m': [0., 0., .3],
+                        'output': {'status': 'done', 'frame':'world', 'position_m': [0., 0., .3],
                                    'quaternion_wxyz': [1., 0., 0., 0.], 'gripper_open': 1.,
                                    'duration_s': .5, 'explanation': 'Explicit HTTP fixture completed.'},
                         'usage': {'input_tokens': 11, 'output_tokens': 7},

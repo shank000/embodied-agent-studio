@@ -31,7 +31,7 @@ from .runlog import RunLog, list_runs
 RELEASE = omnigibson.RELEASE
 REVISION = omnigibson.REVISION
 BENCHMARK_ID = 'behavior'
-IDENTIFIER = r'^[a-z][a-z0-9_]{0,159}$'
+IDENTIFIER = r'^[a-z][a-zA-Z0-9_]{0,159}$'  # Official B100 includes Halloween/Easter/Christmas.
 WARNINGS = [
     '使用固定 v3.9.4 官方评估器；官网挑战说明的 v3.9.3 与当前标签存在差异，本地结果不等于官方认证榜单成绩。',
     '只汇总所选任务实例的原始 Q 与成功标志；不据此报告整个挑战的官方总分。',
@@ -110,6 +110,11 @@ def readiness(config=None):
             config = None
     status = omnigibson.readiness(config)
     checks = list(status['checks'])
+    official = bool(config and config.get('profile', 'official-5.1') == 'official-5.1')
+    checks.append({'id': 'benchmark_runtime_profile', 'label': '官方 5.1 评测运行栈',
+                   'status': 'passed' if official else 'missing',
+                   'detail': '固定 v3.9.4 / Isaac Sim 5.1。' if official else
+                             '6.2 profile 仅用于交互研究，不能生成标记为官方 v3.9.4 / 5.1 的评测记录；请使用保留的官方运行时。'})
     for relative, label in (
         ('OmniGibson/omnigibson/eval/eval.py', '固定版本官方评估器'),
         ('OmniGibson/omnigibson/eval/r1pro.yaml', '官方 R1Pro 评测配置')):
@@ -294,6 +299,8 @@ class _WindowsJob:
 
 class _OwnedProcess:
     def __init__(self, args, *, cwd, env, stdout):
+        from .resource_admission import guarded_command
+        args = guarded_command(args, engine='omnigibson', kind='native')
         self.job = None
         self.process = None
         try:
@@ -356,7 +363,7 @@ def _check_runtime():
     if not config or not status['ready']:
         reasons = '; '.join(item['label'] + ': ' + item['detail'] for item in status['checks'] if item['status'] != 'passed')
         raise ValueError('BEHAVIOR 评测尚未就绪：' + reasons)
-    fresh = {**config, 'probe': omnigibson.probe_runtime(config)}
+    fresh = {**config, 'probe': omnigibson.probe_runtime_cached(config)}
     status = readiness(fresh)
     if not status['ready']:
         raise ValueError('BEHAVIOR 启动前检查未通过：' + '; '.join(item['detail'] for item in status['checks'] if item['status'] != 'passed'))
@@ -392,7 +399,7 @@ class BehaviorBenchmarkController:
         history = []
         for row in list_runs(limit=None):
             if row.get('kind') == 'benchmark' and (row.get('benchmark') or {}).get('benchmark_id') == BENCHMARK_ID:
-                history.append({key: row.get(key) for key in ('run_id', 'display_name', 'status', 'task', 'model', 'metrics', 'message')})
+                history.append({key: row.get(key) for key in ('run_id', 'display_name', 'created_at', 'started_at', 'status', 'task', 'model', 'metrics', 'message')})
                 if len(history) >= 100:
                     break
         return {'benchmark_id': BENCHMARK_ID, 'name': 'BEHAVIOR 官方评估器', 'release': RELEASE, 'revision': REVISION,
@@ -477,7 +484,8 @@ class BehaviorBenchmarkController:
                 self.state.update(current_instance_index=index, message=f'正在评测 {spec.task_name} · 实例索引 {index}。')
                 args = _argv(spec, config, index, folder)
                 self.log.write('benchmark_command', {'argv': args, 'cwd': config['source_root'], 'instance_index': index})
-                env = {**os.environ, 'OMNIGIBSON_DATA_PATH': config['data_path'], 'PYTHONUNBUFFERED': '1', 'PYTHONUTF8': '1'}
+                from .native_environment import native_environment
+                env = native_environment('omnigibson', {**os.environ, 'OMNIGIBSON_DATA_PATH': config['data_path'], 'PYTHONUNBUFFERED': '1', 'PYTHONUTF8': '1'})
                 error = None
                 count, issues = 0, []
                 try:

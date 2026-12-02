@@ -13,6 +13,19 @@ HAS_ISAAC = importlib.util.find_spec('isaaclab') is not None
 
 
 class IsaacCatalogTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec('scipy'), 'SciPy is installed in the separate Isaac runtime')
+    def test_wrist_mount_tracks_hand_roll_and_faces_grasp_workspace(self):
+        from scipy.spatial.transform import Rotation
+        from server.backends.isaac_backend import wrist_camera_pose, wxyz
+        for rotation in (Rotation.identity(), Rotation.from_euler('xyz', [90, 20, -30], degrees=True)):
+            origin = np.asarray([.4, -.1, .5])
+            position, orientation = wrist_camera_pose({'position_m':origin.tolist(), 'quaternion_wxyz':wxyz(rotation.as_quat())})
+            # A fixed mount rotates with the hand, including roll. It does not
+            # use a world-up look-at direction or an object's position.
+            np.testing.assert_allclose(rotation.inv().apply(position-origin), [.045, 0, -.04], atol=1e-7)
+            optical_axis = Rotation.from_quat(orientation).apply([0, 0, 1])
+            np.testing.assert_allclose(rotation.inv().apply(optical_axis), [-2**-.5, 0, 2**-.5], atol=1e-7)
+
     def test_quaternion_convention_and_catalog(self):
         from server.backends.isaac_backend import MODELS, SCENES, TASKS, wxyz, xyzw
         self.assertEqual(wxyz([0, 0, 0, 1]), [1, 0, 0, 0])
@@ -94,6 +107,16 @@ class IsaacBackendTests(unittest.TestCase):
         self.assertEqual(before, self.sim.checkpoint())
         for key in ('evaluation', 'checkpoint', 'blocks', 'object_pose'): self.assertNotIn(key, obs)
         self.assertEqual(Image.open(io.BytesIO(self.sim.render())).size, (960, 640))
+
+    def test_initial_wrist_camera_sees_the_native_workspace_object(self):
+        # These initial images precede any physics or camera manipulation by
+        # other tests. A valid JPEG of a featureless tabletop is insufficient.
+        camera = next(c for c in self.initial_observation['cameras'] if c['name']=='wrist')
+        rgb = np.asarray(Image.open(io.BytesIO(base64.b64decode(camera['image_base64'])))).astype(float)
+        red = (rgb[...,0] > 1.4*rgb[...,1]+10) & (rgb[...,0] > 1.4*rgb[...,2]+10)
+        self.assertGreater(int(red.sum()),100, 'Initial wrist view misses the red workspace object')
+        self.assertEqual(camera['orientation_convention'],'world')
+        self.assertTrue(np.isfinite(camera['quaternion_ros_xyzw']).all())
 
     def test_official_differential_ik_and_privileged_verification(self):
         sim = self.sim

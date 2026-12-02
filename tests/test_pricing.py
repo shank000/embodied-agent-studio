@@ -38,9 +38,9 @@ class PriceIntegrationTests(unittest.IsolatedAsyncioTestCase):
         with patch('server.pricing.fetch_official_prices', fetch):
             await self.catalog.refresh()
             await self.catalog.refresh()
-            self.assertEqual(len(calls), 3)
+            self.assertCountEqual(calls, pricing.PROVIDERS)
             await self.catalog.refresh(force=True)
-            self.assertEqual(len(calls), 6)
+            self.assertEqual(len(calls),2*len(pricing.PROVIDERS))
         previous = self.catalog.providers['openai']['fetched_at']
         async def failure(provider): raise ValueError('Official table fixture changed schema')
         with patch('server.pricing.fetch_official_prices', failure): await self.catalog.refresh(force=True)
@@ -51,6 +51,28 @@ class PriceIntegrationTests(unittest.IsolatedAsyncioTestCase):
         restarted = pricing.PriceCatalog(self.catalog.path)
         self.assertEqual(restarted.quote({'provider':'openai','model':'fixture-model','base_url':'https://api.openai.com/v1'})['status'], 'stale')
         self.assertIn('schema', restarted.status()['providers'][0]['error'])
+
+    async def test_qwen_quote_selects_region_from_dashscope_endpoint(self):
+        self.catalog.providers['qwen'] = {
+            'provider': 'qwen', 'currency': 'USD', 'source_url': pricing.SOURCE_URLS['qwen'],
+            'fetched_at': datetime.now(timezone.utc).isoformat(), 'models': [{
+                'model': 'qwen3.8-flash', 'input_per_million': .113, 'output_per_million': .382,
+                'cached_input_per_million': .014,
+                'regions': {
+                    'china-beijing': {'input_per_million': .113, 'output_per_million': .382, 'cached_input_per_million': .014},
+                    'singapore': {'input_per_million': .15, 'output_per_million': .47, 'cached_input_per_million': .016},
+                }}]}
+        china = self.catalog.quote({'provider': 'compatible', 'model': 'qwen3.8-flash',
+            'base_url': 'https://dashscope.aliyuncs.com/compatible-mode/v1'})
+        self.assertEqual((china['provider'], china['region'], china['status']), ('qwen', 'china-beijing', 'ready'))
+        self.assertEqual((china['input_per_million'], china['output_per_million'], china['cached_input_per_million']),
+                         (.113, .382, .014))
+        international = self.catalog.quote({'provider': 'compatible', 'model': 'qwen3.8-flash',
+            'base_url': 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'})
+        self.assertEqual((international['region'], international['input_per_million']), ('singapore', .15))
+        unknown = self.catalog.quote({'provider': 'compatible', 'model': 'qwen3.8-flash',
+            'base_url': 'https://custom.example/v1'})
+        self.assertEqual(unknown['status'], 'unavailable')
 
     async def test_call_snapshot_and_finish_cost_survive_later_official_price_change(self):
         log = RunLog('agent', {'model':'fixture-model','provider':'openai','settings':{'base_url':'https://api.openai.com/v1'}})

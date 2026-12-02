@@ -19,6 +19,9 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from server.backends.thor_runtime import require_native_platform
 ASSET_URL = 'https://github.com/alfworld/alfworld/releases/download/0.4.2/json_2.1.3_tw-pddl.zip'
 VISUAL_ASSET_URL = 'https://github.com/alfworld/alfworld/releases/download/0.2.2/json_2.1.1_json.zip'
 RESULT_PREFIX = 'EMBODI_HOUSEHOLD_RESULT='
@@ -136,6 +139,8 @@ class RuntimeInstaller:
         return result.stdout
 
     def install(self, engine, verify=True):
+        if engine in ('ai2thor', 'alfworld_thor') and not self.prefix:
+            require_native_platform()
         python_version, requirement, package, module, name = ENVIRONMENTS[engine]
         folder = self.home+'/.local/share/embodiworks/'+engine if self.prefix else str(ROOT/f'.venv-{engine}')
         python = folder+'/bin/python'

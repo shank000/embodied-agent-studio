@@ -375,8 +375,9 @@ class ManiSkillSimulation:
         pos = np.asarray(tcp['position_m'])+mat.apply([.045, 0, -.04])
         self.cameras['wrist'].camera.set_local_pose(sapien_utils.look_at(pos, pos+mat.apply([0, 0, 1]), up=mat.apply([0, -1, 0])).sp)
 
-    def _camera_rgb(self, cam):
-        self.env.scene.update_render()
+    def _camera_rgb(self, cam, *, update_scene=True):
+        if update_scene:
+            self.env.scene.update_render()
         cam.capture()
         # CPU PhysX uses CPU tensors. Read the native Vulkan camera into host
         # memory instead of requesting CUDA tensor interoperability, which the
@@ -403,6 +404,30 @@ class ManiSkillSimulation:
         self.view, self.lookat, self.distance = view, np.array([-.15, 0, .25]), 1.8
         self.azimuth = {'perspective': -48, 'top': -90, 'front': -90, 'wrist': 0}[view]
         self.elevation = {'perspective': 26, 'top': 89, 'front': 8, 'wrist': 0}[view]
+
+    @property
+    def video_camera_names(self):
+        return tuple(name for name in ('front', 'side', 'wrist') if name in self.cameras)
+
+    def render_video_views(self):
+        views = {}
+        # The wrist pose must be current when SAPIEN synchronizes the scene.
+        names = self.video_camera_names
+        if 'wrist' in names:
+            try:
+                self._wrist()
+            except Exception as exc:
+                views['wrist'] = exc
+        if names:
+            self.env.scene.update_render()
+        for name in names:
+            if name in views:
+                continue
+            try:
+                views[name] = self._camera_rgb(self.cameras[name], update_scene=False)
+            except Exception as exc:
+                views[name] = exc
+        return views
 
     def render_rgb(self):
         if not self.cameras: raise ValueError('ManiSkill 原生渲染器未开启。')
@@ -456,7 +481,7 @@ class ManiSkillSimulation:
             self.cancel_motion(); self.ctrl[index] = value
         elif action == 'home': self.start_motion([{'name': '回到初始关节姿态', 'ctrl': self.home.copy(), 'duration': 2.5}], '机械臂归位')
         elif action == 'stop': self.cancel_motion(); self.paused = True; self.run_deadline = None; self.stop_on_success = False
-        elif action == 'run_limits': self.evaluator = ManiSkillEvaluator(self); self.run_deadline = self.time+payload['duration_s']; self.stop_on_success = payload['evaluator_stop']
+        elif action == 'run_limits': self.run_deadline = self.time+payload['duration_s']; self.stop_on_success = payload['evaluator_stop']
         elif action == 'select_robot':
             if payload['robot_id'] != 'arm1': raise ValueError('ManiSkill 当前仅支持 arm1。')
             return {'active_robot': 'arm1', 'generation': self.generation}

@@ -79,6 +79,15 @@ npm start
 
 前端开发另开终端执行 `npm run dev`，访问 http://127.0.0.1:5173。修改 Python 后需要重启服务；修改前端后重新构建供 8000 端口使用。重启会停止运行中的实验，并清除仅在内存中的 API Key；实验日志和视频保留。
 
+## 可选：仿真采集与 SmolVLA 训练
+
+这条链路面向 Linux 上的仿真开发数据。它包含 MuJoCo SO-101 小批采集、样本检查、数据集冻结、LeRobot 批读取与 SmolVLA 单步训练。
+
+- 独立模式需要配置受监督的训练运行器、`EMBODI_TRAINING_ISOLATED=1` 和 `EMBODI_TRAINING_LEROBOT_PYTHON`。解释器使用独立 LeRobot 环境的绝对路径。
+- 隔离工作区需要启用工作区资源调度，并提供应用根目录下的 `.venv-policy-v07/bin/python`。
+- 在 `TIERACT_MODEL_ROOT` 指定的模型目录准备 SmolVLA 基础配置和权重。模型下载与校验见 [VLA 模型指南](VLA_MODELS.md)。
+- 在训练工作台检查采集、冻结和训练的可用状态，再提交作业。工作区保存数据集版本、任务日志和产物记录。
+
 ## Linux 无头环境
 
 普通 Linux 桌面或 WSLg 可先使用默认 GLFW。没有 DISPLAY 的服务器需要可用的离屏 OpenGL 后端，例如：
@@ -129,6 +138,20 @@ python3.13 -m venv .venv-policy
 Linux CUDA 请先按 [PyTorch 官方安装选择器](https://pytorch.org/get-started/locally/)安装与固定 Torch / torchvision 版本相符的包，再安装其余依赖；不要使用 Windows 专用的 `+cpu` / `+cu128` 安装命令套用到 Mac。
 
 界面目前只提供 `cpu` 和 `cuda`；macOS 选 CPU，尚未实现 MPS。首次运行会下载 `lerobot/smolvla_base`；基础权重未在本项目任务上微调。策略环境与模型实际运行仍需分别验证，安装成功不代表任务成功。
+
+## 可选：WALL-OSS / LingBot 插件环境
+
+WALL-OSS 0.5 和 LingBot-VLA 2.0 使用独立的 LeRobot 0.7 环境，不能覆盖上面的
+0.6.1 侧车：
+
+```sh
+python3.13 -m venv .venv-policy-v07
+.venv-policy-v07/bin/python -m pip install -r requirements-policy-v07.txt
+```
+
+侧车会自动使用端口 `8011` 加载 `wall_oss_05`/`lingbot_vla_v2`，端口 `8010`
+继续服务 π0.5/SmolVLA。LingBot 还需要 Qwen3-VL 的本地 tokenizer/config，
+可通过 `tools/download_vla_weights.py --models lingbot-vla-v2-base` 补齐。
 
 ## 检查
 

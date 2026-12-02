@@ -4,6 +4,7 @@ import numpy as np
 import mujoco
 from copy import deepcopy
 from .task_graph import TASK_GRAPHS, TaskGraph
+from . import composite_scenes
 
 SCENES = {
     'tabletop': {'name': '桌面抓取', 'description': '彩色方块与目标托盘，测试观察、接近和抓取。', 'tasks': ['lift_red', 'place_red', 'reach_up']},
@@ -25,6 +26,10 @@ TASKS = {
     'reach_up': {'name': '末端抬高 2 cm', 'instruction': '保持夹爪开度和当前末端姿态，将末端沿世界坐标 Z 轴抬高 2 厘米。', 'criterion': '目标位移固定为世界坐标 Z 轴正向 2 cm；末端距目标小于 6 mm（容差随工作台缩放），持续 0.3 秒。'},
     'sort_red_blue': {'name': '红蓝方块分别入盒', 'instruction': '把红色方块放入绿色收纳盒，把蓝色方块放入蓝色收纳盒；可按 robot_id 分配机械臂，完成后所有手都松开并移开。', 'criterion': '红蓝方块分别完整位于对应盒内、高度正确、静止且与任何机械臂无接触，持续 0.3 秒；评价物理结果，不要求使用指定数量的机械臂。'},
 }
+
+
+SCENES.update(composite_scenes.SCENES)
+TASKS.update(composite_scenes.TASKS)
 
 
 def add_scene(world, scale, scene_id, seed):
@@ -65,18 +70,23 @@ def add_scene(world, scale, scene_id, seed):
         for i, (dx, dy, sx, sy) in enumerate([(-hx, 0, .008, hy), (hx, 0, .008, hy), (0, -hy, hx, .008), (0, hy, hx, .008)]):
             geom(world, name + f'_wall{i}', 'box', [sx, sy, .025], [x+dx, y+dy, .032], color)
     # Build fixtures before sampling loose objects so their footprints are reserved.
-    if scene_id != 'drawer': tray('tray', [.5, .25], '.40 .61 .48 1')
+    if scene_id not in ('drawer', 'storage', 'rearrangement'): tray('tray', [.5, .25], '.40 .61 .48 1')
+    if scene_id == 'rearrangement': composite_scenes.add_markers(world, scale)
     if scene_id in ('sorting', 'obstacles', 'cooperative'):
         tray('blue_bin', [.17, .26], '.32 .49 .65 1', (.105, .12))
     if scene_id == 'obstacles':
         for i, (x, y) in enumerate([(.42, -.02), (.67, .08), (.27, .07)]):
             geom(world, f'obstacle_{i}', 'cylinder', [.026, .085], [x, y, .085], '.44 .48 .48 1')
-    if scene_id == 'drawer':
+    if scene_id in ('drawer', 'storage'):
         # Open-front cabinet; the drawer is a separate dynamic slide joint.
-        for name, size, pos in [('back', [.16, .01, .10], [.51, .22, .11]),
-                                ('left', [.01, .16, .10], [.35, .06, .11]),
-                                ('right', [.01, .16, .10], [.67, .06, .11]),
-                                ('top', [.17, .16, .01], [.51, .06, .21])]:
+        # Storage includes hand clearance above the payload, unlike the shallow
+        # handle-only fixture. Keep the existing drawer benchmark unchanged.
+        top = .28 if scene_id == 'storage' else .21
+        half_height, center_z = (top-.01)/2, (top+.01)/2
+        for name, size, pos in [('back', [.16, .01, half_height], [.51, .22, center_z]),
+                                ('left', [.01, .16, half_height], [.35, .06, center_z]),
+                                ('right', [.01, .16, half_height], [.67, .06, center_z]),
+                                ('top', [.17, .16, .01], [.51, .06, top])]:
             geom(world, 'cabinet_' + name, 'box', size, pos, '.61 .67 .62 1')
         drawer = ET.SubElement(world, 'body', name='drawer', pos=vec([.51, .06, .055]))
         ET.SubElement(drawer, 'joint', name='drawer_slide', type='slide', axis='0 -1 0',
@@ -84,13 +94,19 @@ def add_scene(world, scale, scene_id, seed):
         geom(drawer, 'drawer_bottom', 'box', [.135, .135, .008], [0, 0, 0], '.68 .49 .32 1', mass='.25')
         geom(drawer, 'drawer_front', 'box', [.14, .012, .035], [0, -.14, .025], '.70 .51 .34 1', mass='.12')
         geom(drawer, 'drawer_handle', 'box', [.065, .010, .012], [0, -.175, .025], '.24 .30 .28 1', mass='.04')
+        if scene_id == 'storage':
+            for name, size, pos in [('left', [.008, .135, .035], [-.135, 0, .025]),
+                                    ('right', [.008, .135, .035], [.135, 0, .025]),
+                                    ('back', [.135, .008, .035], [0, .135, .025])]:
+                geom(drawer, 'drawer_'+name, 'box', size, pos, '.68 .49 .32 1', mass='.08')
     if scene_id == 'assembly':
         x, y = .55, .05
         for i, (dx, dy, sx, sy) in enumerate([(-.034, 0, .020, .054), (.034, 0, .020, .054), (0, -.034, .014, .020), (0, .034, .014, .020)]):
             geom(world, f'socket_{i}', 'box', [sx, sy, .035], [x+dx, y+dy, .035], '.28 .35 .36 1')
     positions = {'red': [.40, -.22, .09], 'blue': [.55, -.12, .09], 'yellow': [.32, -.37, .09]}
-    if scene_id == 'stacking': positions['blue'] = [.46, .02, .06]
+    if scene_id in ('stacking', 'stack_sort'): positions['blue'] = [.46, .02, .06]
     if scene_id == 'drawer': positions['blue'] = [.55, -.24, .09]
+    if scene_id == 'storage': positions.update(red=[.25, -.20, .09], blue=[.64, -.30, .09])
     colors = {'red': '.78 .26 .21 1', 'blue': '.20 .43 .67 1', 'yellow': '.85 .65 .17 1'}
     for name, pos in positions.items():
         # Seed 42 uses the safe nominal layout; other seeds retain +/-25 mm jitter.
@@ -194,7 +210,9 @@ class TaskEvaluator:
 
         red = data.body('block_red').xpos
         speed = speed_of('block_red')
-        if self.task_id == 'lift_red':
+        if self.task_id in composite_scenes.TASKS:
+            progress, values = composite_scenes.evaluate(self, sim, check, finite)
+        elif self.task_id == 'lift_red':
             table = model.geom('workbench')
             table_top = float(table.pos[2] + table.size[2])
             height = float(red[2] - table_top)

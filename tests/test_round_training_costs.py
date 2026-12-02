@@ -90,6 +90,54 @@ class RoundContracts(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(timeline(log.id)['rounds'][0]['status'], 'cancelled')
         self.assertEqual(timeline(log.id)['rounds'][0]['calls'], [])
 
+    async def test_autonomous_preparation_and_cli_aggregate_survive_before_any_tool_round(self):
+        from datetime import datetime, timezone
+        import httpx
+        from server.app import app
+        for harness, scope in [('dsh', 'request'), ('codex_cli', 'harness_session')]:
+            with self.subTest(harness=harness):
+                log = RunLog('agent', {'harness': harness, 'harness_mode': 'autonomous'})
+                call = {'call_id': harness+'-first', 'round': 0, 'harness': harness,
+                        'harness_mode': 'autonomous', 'usage_scope': scope, 'model': 'fixture',
+                        'started_at': datetime.now(timezone.utc).isoformat(), 'status': 'running'}
+                log.begin_inference(call, None)
+                live = timeline(log.id)
+                self.assertEqual(live['rounds'], [])
+                rows = live['session_calls'] if scope == 'harness_session' else live['preparation_calls']
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(len(live['session_calls']), int(scope == 'harness_session'))
+                self.assertEqual(len(live['preparation_calls']), int(scope == 'request'))
+                self.assertEqual('current_session_s' in rows[0], scope == 'harness_session')
+                self.assertEqual('current_wait_s' in rows[0], scope == 'request')
+                call.update(status='complete', public_text='First response before physical tools',
+                            input_tokens=10, output_tokens=4, inference_s=.2 if harness == 'dsh' else None,
+                            provider_elapsed_s=.2 if scope == 'request' else None)
+                log.end_inference(call)
+                log.finish({'status': 'unverified'})
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://127.0.0.1:8000') as client:
+                    response = await client.get(f'/api/runs/{log.id}/rounds?limit=1&offset=8')
+                self.assertEqual(response.status_code, 200)
+                body = response.json()
+                self.assertEqual(body['total'], 0)
+                self.assertEqual(body['rounds'], [])
+                rows = body['session_calls'] if scope == 'harness_session' else body['preparation_calls']
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0]['public_text'], call['public_text'])
+                self.assertEqual(rows[0]['inference_s'], call['inference_s'])
+
+    async def test_autonomous_main_requests_and_per_tool_model_costs_share_round_scope(self):
+        log = RunLog('agent', {'harness_mode': 'autonomous'})
+        await self.record(log, 1)
+        log.write('inference', {'call_id': 'dsh-next', 'round': 1, 'harness_mode': 'autonomous',
+                               'usage_scope': 'request', 'status': 'complete', 'provider_elapsed_s': .4})
+        log.write('inference', {'call_id': 'vision-tool', 'round': 1, 'phase': 'harnesspai_tool',
+                               'status': 'complete', 'inference_s': .1})
+        log.finish({'status': 'limit'})
+        data = timeline(log.id)
+        self.assertEqual(data['session_calls'], [])
+        self.assertEqual([call['call_id'] for call in data['rounds'][0]['calls']], ['dsh-next', 'vision-tool'])
+        self.assertEqual(data['rounds'][0]['calls'][0]['inference_s'], .4)
+
     async def test_cancellation_during_feedback_still_closes_round(self):
         log = RunLog('agent', {})
         original = self.worker.execute
@@ -145,7 +193,9 @@ class RoundContracts(unittest.IsolatedAsyncioTestCase):
         log = RunLog('agent', {}, ['secret-fixture']);token=CURRENT_LOG.set(log)
         @track_inference('agent')
         async def routed(settings):
-            model_output({'model':'actual-model','reasoning_content':'public secret-fixture',
+            model_output({'model':'actual-model',
+                          'reasoning':[{'summary':[{'type':'summary_text','text':'public secret-fixture'}]}],
+                          'reasoning_content':'private fixture reasoning',
                           'content':'output','usage':{'input_tokens':5,'output_tokens':3}})
         try:
             async with measured_round(log, self.worker, 1, {}):
@@ -156,6 +206,7 @@ class RoundContracts(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(call['requested_model'],'router-alias'); self.assertEqual(call['model'],'actual-model')
         self.assertEqual(call['output_tokens'],3); self.assertIn('public',call['reasoning']['text'])
         self.assertNotIn('secret-fixture',json.dumps(call))
+        self.assertNotIn('private fixture reasoning',log.path.read_text())
 
     async def test_legacy_records_do_not_invent_round_time_rewards_or_next_observations(self):
         log = RunLog('agent', {})

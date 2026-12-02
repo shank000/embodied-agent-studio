@@ -18,6 +18,8 @@ from server.control import PoseAction
 from server.decision import DecisionConfig, DecisionResult, choose_candidate, choose_decisions
 from server.agent import AgentConfig, api_action
 
+from tests.worker_health import isolate_worker_health as setUpModule
+
 
 class BoundaryFixture(BaseHTTPRequestHandler):
     def log_message(self, *_): pass

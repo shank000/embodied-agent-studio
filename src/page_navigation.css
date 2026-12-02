@@ -1,0 +1,33 @@
+/* List pages stay compact; details occupy a dedicated, addressable view. */
+.page-pathbar{display:flex;align-items:flex-start;gap:18px;margin:0 0 24px;padding:4px 0 20px;border-bottom:1px solid #e0e6f3}
+.page-pathbar h2{margin:8px 0 0;font-size:25px;line-height:1.35;letter-spacing:-.5px;color:#182a4b;outline:none}
+.page-back{background:#fff!important;border:1px solid #dce4f2!important;color:#4260ac!important;border-radius:12px!important;padding:10px 15px!important;min-height:42px;white-space:nowrap;box-shadow:0 3px 12px #23478208;transition:transform .18s,box-shadow .18s}
+.page-back:hover{transform:translateX(-2px);box-shadow:0 5px 18px #23478216}
+.page-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:#7c899e}
+.page-breadcrumb button{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:0!important;font-size:12px!important;color:#617798!important}
+.page-breadcrumb button::after{content:' /';color:#c0cadb;margin-left:8px}
+.page-stepper{display:flex;gap:8px;padding:8px;background:#eef2fa;border:1px solid #e0e7f3;border-radius:15px;margin-bottom:24px;counter-reset:step}
+.page-stepper button{flex:1;background:transparent!important;border:0!important;box-shadow:none!important;color:#697b97!important;min-width:0;border-radius:10px!important;padding:13px 10px!important}
+.page-stepper button::before{counter-increment:step;content:counter(step);display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#dfe6f5;font-size:12px;margin-right:8px;color:#6981ac}
+.page-stepper button[aria-current=step]{background:#fff!important;color:#314da7!important;box-shadow:0 3px 12px #354e8f0e!important}
+.page-stepper button[aria-current=step]::before{background:#415cc6;color:white}
+.page-step-actions{display:flex;justify-content:flex-end;border-top:1px solid #e7ebf5;padding-top:20px;margin-top:22px}
+.page-step-actions>button{background:#3e5aca!important;color:#fff!important;border:0!important;border-radius:11px;padding:12px 20px!important}
+body[data-page-navigation] #lab-view[data-route-view] :is(.lab-plan-builder,#lab-capture-panel){border:0!important;background:transparent!important;padding:0!important;margin:0!important;box-shadow:none!important}
+body[data-page-navigation] #lab-view[data-route-view] :is(.lab-plan-builder,#lab-capture-panel) > summary{display:none!important}
+body[data-page-navigation] #lab-view:not([data-route-view=new]) .lab-plan-builder,
+body[data-page-navigation] #lab-view:not([data-route-view=capture]) #lab-capture-panel,
+body[data-page-navigation] #lab-view:not([data-route-view=method]) #lab-method-detail,
+body[data-page-navigation] #lab-view:is([data-route-view=new],[data-route-view=method],[data-route-view=capture]) #lab-plan-library{display:none!important}
+body[data-page-navigation] #lab-view[data-route-view=method] #lab-method-detail{max-width:1000px;margin:0 auto!important;animation:page-arrive .2s ease-out}
+body[data-page-navigation] #lab-view[data-route-view=new] .lab-budget{border:0;padding:0;margin:0}
+body[data-page-navigation] #lab-view[data-route-view=new] .lab-budget>summary{display:none}
+body[data-page-navigation] #lab-view [data-builder-step][hidden]{display:none!important}
+@keyframes page-arrive{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:760px){.page-pathbar{gap:10px;margin-bottom:18px}.page-pathbar h2{font-size:21px}.page-stepper button{font-size:12px!important;padding:10px 5px!important}.page-stepper button::before{margin-right:5px;width:19px;height:19px}.page-pathbar .page-back{padding:8px 10px!important}body[data-page-navigation] #lab-view .lab-plan-library{padding:16px}}
+@media(prefers-reduced-motion:reduce){.page-back{transition:none}body[data-page-navigation] #lab-view[data-route-view=method] #lab-method-detail{animation:none}}
+
+.page-capture-link{display:block;margin:0 0 16px auto!important;border-radius:10px!important;color:#3e5ba8!important}
+body[data-page-navigation] .page-pathbar h2{font-size:24px!important;font-weight:650!important}
+body[data-page-navigation] #logs-view[data-route-view=run] .surface-section-tabs{flex-wrap:wrap;overflow:visible}
+body[data-page-navigation] #logs-view[data-route-view=run] .surface-section-tabs>button{flex:1;min-width:100px}

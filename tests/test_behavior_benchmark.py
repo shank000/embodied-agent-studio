@@ -99,6 +99,40 @@ if mode in ('failed','corrupt'): sys.exit(7)
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 bench.BehaviorBenchmarkSpec.model_validate(invalid)
 
+    def test_research_runtime_is_rejected_before_probe_or_official_record(self):
+        config = {**self.fixture(), 'profile': 'isaacsim62-research'}
+        with patch.object(bench.omnigibson, 'runtime_config', return_value=config), \
+             patch.object(bench.omnigibson, 'readiness', return_value={'ready': True, 'checks': []}), \
+             patch.object(bench.omnigibson, 'probe_runtime', side_effect=AssertionError('must not probe research SDK for official job')):
+            status = bench.readiness(config)
+            self.assertFalse(status['ready'])
+            check = next(item for item in status['checks'] if item['id'] == 'benchmark_runtime_profile')
+            self.assertEqual(check['status'], 'missing')
+            controller = bench.BehaviorBenchmarkController()
+            with self.assertRaisesRegex(ValueError, '6.2 profile'):
+                asyncio.run(controller.start({}))
+        self.assertFalse(controller.state['active'])
+        self.assertIsNone(controller.process)
+        self.assertFalse((self.root / 'runs').exists())
+
+    def test_official_startup_reuses_signed_probe_and_keeps_dependency_check(self):
+        from server import omnigibson
+        base = self.fixture()
+        config = base | {'schema_version': omnigibson.SCHEMA, 'kind': 'native',
+                         'python': sys.executable, 'source_root': base['source_root'],
+                         'data_path': base['data_path']}
+        config['probe'] = {
+            'signature': omnigibson._signature(config), 'packages_ready': True,
+            'revision': omnigibson.REVISION,
+            'gpu': {'name': 'NVIDIA fixture', 'memory_mib': 24576}}
+        checked = subprocess.CompletedProcess([], 0, '[]', '')
+        with patch.object(bench.omnigibson, 'runtime_config', return_value=config), \
+             patch.object(bench, 'readiness', return_value={'ready': True, 'checks': []}), \
+             patch.object(bench.omnigibson, 'probe_runtime', side_effect=AssertionError('cached probe must not run')), \
+             patch.object(bench.subprocess, 'run', return_value=checked) as run:
+            self.assertEqual(bench._check_runtime(), config)
+        run.assert_called_once()
+
     def test_import_preserves_native_q_failure_details_and_unknown_cost(self):
         payload = deepcopy(RESULT)
         payload['failure_reason'] = 'policy_query_timeout'

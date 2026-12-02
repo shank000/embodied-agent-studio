@@ -3,9 +3,13 @@ import asyncio
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
+from .data_paths import data_path
 import random
 import re
+import tempfile
+from threading import RLock
 import time
 
 import numpy as np
@@ -20,31 +24,46 @@ from .simulation import MODELS
 from .simulators import validate_selection, backend_identity, supported_catalog, RUNTIMES
 
 ROOT = Path(__file__).resolve().parents[1]
-PROTOCOLS = ROOT / 'protocols'
-REGISTRY = ROOT / 'methods' / 'registry.json'
+PROTOCOLS = data_path('protocols')
+REGISTRY = data_path('methods', 'registry.json')
 PROTOCOL_ID = re.compile(r'^protocol-[0-9a-f]{24}$')
+_REGISTRY_LOCK = RLock()
+
+
+def _write_json_atomic(path, value):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)
+    fd, temp_name = tempfile.mkstemp(dir=path.parent, prefix=f'.{path.name}.', suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as out:
+            out.write(payload)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(temp_name, path)
+    finally:
+        if os.path.exists(temp_name):
+            try: os.unlink(temp_name)
+            except OSError: pass
 
 
 def evaluation_contract(engine_id='mujoco'):
     """Evaluator and physical environment are outside the candidate search space."""
-    import mujoco
-    paths = ['server/scenes.py', 'server/simulation.py', 'server/task_verification.py', 'server/task_graph.py',
-             'server/robot_assets.py', 'server/multiarm.py', 'server/control.py', 'server/actions.py']
-    contract = {'mujoco': mujoco.__version__, 'files': {
-        name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in paths},
-        'input_condition': 'three_rgb_proprioception',
-        'inference_timing': 'physics_paused', 'success_denominator': 'all_assigned_episodes'}
+    contract = {'input_condition': 'three_rgb_proprioception',
+                'inference_timing': 'physics_paused', 'success_denominator': 'all_assigned_episodes'}
     if engine_id in RUNTIMES:
-        from .simulators import catalog
-        engine = next(item for item in catalog()['backends'] if item['id'] == engine_id)
+        from .simulators import runtime_info
+        try:
+            engine_version = runtime_info(engine_id).get('version')
+        except (ValueError, OSError):
+            engine_version = None
         paths = [f'server/backends/{RUNTIMES[engine_id][2]}.py', 'server/backends/runtime.py', 'server/simulators.py', 'server/task_verification.py', 'server/actions.py']
         if engine_id == 'libero': paths.append('server/backends/libero_catalog.py')
         if engine_id == 'robocasa365': paths.append('server/backends/robocasa_catalog.py')
         if engine_id == 'omnigibson': paths.extend(['server/backends/omnigibson_native.py', 'server/backends/omnigibson_catalog.py', 'server/omnigibson.py'])
         if engine_id in ('ai2thor', 'alfworld_thor'): paths.append('server/backends/alfworld_backend.py')
         if engine_id == 'alfworld_thor': paths.extend(['server/backends/thor_backend.py', 'server/backends/alfworld_thor_assets.py'])
-        contract.pop('mujoco')
-        contract['backend'] = backend_identity(engine_id, engine['version'])
+        contract['backend'] = backend_identity(engine_id, engine_version)
         contract['files'] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in paths}
         if engine_id == 'omnigibson':
             contract.update(input_condition='native_rgb_depth_proprioception', action_condition='whole_body_native',
@@ -52,6 +71,12 @@ def evaluation_contract(engine_id='mujoco'):
         if engine_id in ('alfworld','alfworld_thor','ai2thor'):
             contract.update(input_condition='native_text' if engine_id=='alfworld' else 'native_rgb_visible_metadata',
                             inference_timing='turn_based', time_unit='environment_step')
+        return contract
+    import mujoco
+    paths = ['server/scenes.py', 'server/simulation.py', 'server/task_verification.py', 'server/task_graph.py',
+             'server/robot_assets.py', 'server/multiarm.py', 'server/control.py', 'server/actions.py']
+    contract['mujoco'] = mujoco.__version__
+    contract['files'] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in paths}
     return contract
 
 
@@ -149,12 +174,12 @@ def register_protocol(spec):
     protocol_id = 'protocol-' + hashlib.sha256(encoded).hexdigest()[:24]
     PROTOCOLS.mkdir(parents=True, exist_ok=True)
     path = PROTOCOLS / (protocol_id + '.json')
-    if path.exists():
-        return get_protocol(protocol_id)
-    result = {**content, 'protocol_id': protocol_id, 'created_at': datetime.now(timezone.utc).isoformat()}
-    with path.open('x', encoding='utf-8') as file:
-        json.dump(result, file, ensure_ascii=False, indent=2, allow_nan=False)
-    return result
+    with _REGISTRY_LOCK:
+        if path.exists():
+            return get_protocol(protocol_id)
+        result = {**content, 'protocol_id': protocol_id, 'created_at': datetime.now(timezone.utc).isoformat()}
+        _write_json_atomic(path, result)
+        return result
 
 
 def get_protocol(protocol_id):
@@ -179,7 +204,13 @@ def get_protocol(protocol_id):
 def list_protocols():
     if not PROTOCOLS.exists():
         return []
-    return [get_protocol(path.stem) for path in sorted(PROTOCOLS.glob('protocol-*.json'))]
+    protocols = []
+    for path in sorted(PROTOCOLS.glob('protocol-*.json')):
+        try:
+            protocols.append(get_protocol(path.stem))
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return protocols
 
 
 class ResearchExperiment(BaseModel):
@@ -246,6 +277,8 @@ class ResearchController:
         with self.worker.lock: current_engine = (self.worker.snapshot.get('backend') or {}).get('engine_id', 'mujoco')
         if current_engine != engine_id: raise ValueError('请先切换到此协议指定的仿真后端。')
         methods = {key: verify_method(key) for key in request.method_ids}
+        if any((method['recipe'].get('agent') or {}).get('harness_mode') == 'autonomous' for method in methods.values()):
+            raise ValueError('当前研究配方使用单步组合控制器；自主工具编排请从 Agent 接管或方法对比启动。')
         spec = protocol['spec']
         seeds = spec[request.split + '_seeds']
         rows = [{'method_id': method_id, 'method_name': methods[method_id]['recipe']['name'],
@@ -291,6 +324,8 @@ class ResearchController:
                 await self.worker.execute({'action': 'load', 'model': spec['robot'], 'scene_id': spec['scene_id'],
                                            'task_id': spec['task_id'], 'seed': seed})
                 await self.worker.execute({'action': 'settle'})
+                with self.worker.lock:
+                    ep_instruction = (self.worker.snapshot.get('evaluation') or {}).get('instruction') or protocol['task']['instruction']
                 checkpoint = await self.worker.execute({'action': 'checkpoint'})
                 log.write('initial_state', checkpoint)
                 split_check = native_split_validation(spec, checkpoint)
@@ -315,19 +350,21 @@ class ResearchController:
                                           'previous_run_id': previous_run_id}
                     try:
                         await self.worker.execute({'action': 'restore', 'checkpoint': checkpoint})
-                        await self.runner.start({'method_id': method_id, 'task': protocol['task']['instruction'],
+                        await self.runner.start({'method_id': method_id, 'task': ep_instruction,
                             'max_sim_time_s': spec['max_sim_time_s'], 'max_wall_time_s': spec['max_wall_time_s'],
                             'max_steps': spec['max_steps'], 'one_step': False, 'record_video': request.record_video})
                         await self.runner.task
                         outcome = self.runner.snapshot()
                         row.update(status=outcome['status'], message=outcome.get('message', ''),
-                                   run_id=outcome.get('run_id'), metrics=outcome.get('metrics'), video=outcome.get('video'))
+                                   run_id=outcome.get('run_id'), metrics=outcome.get('metrics'), video=outcome.get('video'),
+                                   video_views=outcome.get('video_views'))
                     except asyncio.CancelledError:
                         await self.runner.stop()
                         outcome = self.runner.snapshot()
                         if outcome.get('run_id') and outcome['run_id'] != previous_run_id:
                             row.update(status='stopped', message=outcome.get('message', '用户停止。'),
-                                       run_id=outcome['run_id'], metrics=outcome.get('metrics'), video=outcome.get('video'))
+                                       run_id=outcome['run_id'], metrics=outcome.get('metrics'), video=outcome.get('video'),
+                                       video_views=outcome.get('video_views'))
                             log.write('trial_result', row)
                         raise
                     except Exception as exc:
@@ -362,10 +399,8 @@ def read_registry():
 
 
 def write_registry(registry):
-    REGISTRY.parent.mkdir(parents=True, exist_ok=True)
-    temporary = REGISTRY.with_suffix('.tmp')
-    temporary.write_text(json.dumps(registry, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
-    temporary.replace(REGISTRY)
+    with _REGISTRY_LOCK:
+        _write_json_atomic(REGISTRY, registry)
     return registry
 
 
@@ -411,32 +446,34 @@ def promote(experiment_id, candidate_id, parent_id):
         raise ValueError(f'未达到预先登记的晋升门槛：成功率差 {delta:+.3f}，运行错误 {errors[candidate_id]} / 父代 {errors[parent_id]}。')
     rng = np.random.default_rng(protocol['spec']['schedule_seed'])
     bootstrap = rng.choice(deltas, size=(2000, len(deltas)), replace=True).mean(axis=1)
-    registry = read_registry()
-    record = {'action': 'promote', 'method_id': candidate_id, 'parent_id': parent_id,
-              'previous_method_id': registry['active_method_id'], 'experiment_id': experiment_id,
-              'protocol_id': result['protocol_id'], 'paired_success_delta': delta,
-              'paired_bootstrap_ci95': np.quantile(bootstrap, [.025, .975]).tolist(),
-              'acceptance_status': 'exploratory', 'message': '达到登记的经验门槛；置信区间不作为独立确认性检验。',
-              'timestamp': datetime.now(timezone.utc).isoformat()}
-    registry['history'].append(record)
-    registry['active_method_id'] = candidate_id
-    with (run_folder(experiment_id) / 'selection.jsonl').open('a', encoding='utf-8') as file:
-        file.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + '\n')
-    return write_registry(registry)
+    with _REGISTRY_LOCK:
+        registry = read_registry()
+        record = {'action': 'promote', 'method_id': candidate_id, 'parent_id': parent_id,
+                  'previous_method_id': registry['active_method_id'], 'experiment_id': experiment_id,
+                  'protocol_id': result['protocol_id'], 'paired_success_delta': delta,
+                  'paired_bootstrap_ci95': np.quantile(bootstrap, [.025, .975]).tolist(),
+                  'acceptance_status': 'exploratory', 'message': '达到登记的经验门槛；置信区间不作为独立确认性检验。',
+                  'timestamp': datetime.now(timezone.utc).isoformat()}
+        registry['history'].append(record)
+        registry['active_method_id'] = candidate_id
+        with (run_folder(experiment_id) / 'selection.jsonl').open('a', encoding='utf-8') as file:
+            file.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + '\n')
+        return write_registry(registry)
 
 
 def rollback():
-    registry = read_registry()
-    current = registry['active_method_id']
-    if not current:
-        raise ValueError('尚无已晋升版本。')
-    promotion = next((item for item in reversed(registry['history'])
-                      if item['action'] == 'promote' and item['method_id'] == current), None)
-    if not promotion:
-        raise ValueError('找不到可回退的晋升记录。')
-    target = promotion.get('previous_method_id') or promotion['parent_id']
-    get_method(target)
-    registry['history'].append({'action': 'rollback', 'method_id': target, 'previous_method_id': current,
-                                'timestamp': datetime.now(timezone.utc).isoformat()})
-    registry['active_method_id'] = target
-    return write_registry(registry)
+    with _REGISTRY_LOCK:
+        registry = read_registry()
+        current = registry['active_method_id']
+        if not current:
+            raise ValueError('尚无已晋升版本。')
+        promotion = next((item for item in reversed(registry['history'])
+                          if item['action'] == 'promote' and item['method_id'] == current), None)
+        if not promotion:
+            raise ValueError('找不到可回退的晋升记录。')
+        target = promotion.get('previous_method_id') or promotion['parent_id']
+        get_method(target)
+        registry['history'].append({'action': 'rollback', 'method_id': target, 'previous_method_id': current,
+                                    'timestamp': datetime.now(timezone.utc).isoformat()})
+        registry['active_method_id'] = target
+        return write_registry(registry)

@@ -17,6 +17,8 @@ from pydantic import ValidationError
 
 from server.agent import AgentConfig, AgentController, AgentStart
 from server.control import PoseAction
+from server.recovery import RecoveryCoordinator
+from server.repair import RepairConfig, RepairController
 from server.telemetry import track_inference
 
 
@@ -169,6 +171,41 @@ class AgentRoundLimitTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(worker.snapshot['time'], 0.)
         self.assertEqual(agent.state['status'], 'limit', agent.state)
         self.assertTrue(all('IK/动作被拒绝' in item['result'] for item in agent.state['history']))
+
+    async def test_rejected_target_with_analysis_disabled_keeps_one_round_boundary(self):
+        agent, worker = self.controller(3, reject_moves=True)
+        repair = RepairController(self.root)
+        repair.configure(RepairConfig(auto_analyze=False))
+        agent.recovery = RecoveryCoordinator(repair)
+        with patch.object(repair, 'start', side_effect=AssertionError('No diagnostic model authorized')):
+            self.assertEqual(await self.finish(agent, one_round=True), [1])
+        self.assertEqual(agent.state['status'], 'round_complete', agent.state)
+        self.assertEqual(worker.moves, 0)
+        self.assertEqual(worker.commands.count('move_tcp'), 1)
+        first_motion = worker.commands.index('move_tcp')
+        self.assertEqual(worker.commands[first_motion+1:first_motion+3], ['stop', 'observe'])
+
+    async def test_rejection_after_physics_progress_is_not_replanned_as_unexecuted(self):
+        agent, worker = self.controller(3, reject_moves=True)
+        original = worker.execute
+        async def progressed(command):
+            if command['action'] == 'move_tcp':
+                worker.snapshot['time'] += .01
+            return await original(command)
+        with patch.object(worker, 'execute', side_effect=progressed):
+            self.assertEqual(await self.finish(agent), [1])
+        self.assertEqual(agent.state['status'], 'error', agent.state)
+        self.assertIn('Deterministic unreachable target', agent.state['message'])
+        self.assertEqual(worker.commands.count('move_tcp'), 1)
+
+    async def test_accepted_failed_motion_is_not_replayed_without_recovery(self):
+        agent, worker = self.controller(3)
+        worker.snapshot['task'] = {'status':'failed', 'message':'Fixture native execution failed'}
+        self.assertEqual(await self.finish(agent), [1])
+        self.assertEqual(agent.state['status'], 'error', agent.state)
+        self.assertIn('Fixture native execution failed', agent.state['message'])
+        self.assertEqual(worker.moves, 1)
+        self.assertEqual(worker.commands.count('move_tcp'), 1)
 
     async def test_unlimited_keeps_simulation_time_and_evaluator_stops(self):
         for evaluator_stop, expected in ((False, 'limit'), (True, 'verified')):

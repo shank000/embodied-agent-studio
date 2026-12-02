@@ -1,0 +1,8 @@
+export const $=s=>document.querySelector(s);
+export const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+export async function api(path,options={}){const r=await fetch(path,{credentials:'same-origin',cache:'no-store',...options,headers:{...(options.body&&typeof options.body==='string'?{'Content-Type':'application/json'}:{}),...options.headers}});const d=await r.json().catch(()=>({}));if(r.status===401){location.assign('/login');throw Error('请重新登录。');}if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:`请求失败（${r.status}）`);return d;}
+export function message(text,error=false){const n=$('#community-message');n.textContent=text;n.dataset.error=String(error);}
+export function avatar(p,size=''){const n=el('span',undefined,'person-avatar '+size);n.dataset.color=p.color||'indigo';if(p.avatar_url){const i=el('img');i.src=p.avatar_url;i.alt='';n.append(i);}else n.textContent=(p.name||'研').slice(0,1);return n;}
+export function author(p){const b=el('button',p.name||'研究者','author-link');b.type='button';b.prepend(avatar(p,'small'));b.addEventListener('click',async()=>{try{const d=await api('/api/community/profiles/'+p.public_id);const dlg=$('#author-dialog');$('#author-body').replaceChildren(avatar(d),el('h2',d.name||'研究者'),el('p',[d.field,d.organization].filter(Boolean).join(' / ')),el('p',d.bio||''));dlg.showModal();}catch(e){message(e.message,true);}});return b;}
+export async function busy(button,action){if(button.disabled)return;button.disabled=true;try{await action();}catch(e){message(e.message,true);}finally{button.disabled=false;}}
+export const time=v=>new Date(v).toLocaleString('zh-CN',{hour12:false});

@@ -18,6 +18,8 @@ from server.policy import PolicyConfig, PolicyController
 from server.runlog import RunLog
 from server.simulation import Simulation
 
+from tests.worker_health import isolate_worker_health as setUpModule
+
 
 class AgentVideoTests(unittest.TestCase):
     @classmethod
@@ -37,7 +39,7 @@ class AgentVideoTests(unittest.TestCase):
         await self.worker.execute({'action': 'load', 'model': 'panda', 'scene_id': 'tabletop', 'seed': 42})
         await self.worker.execute({'action': 'settle'})
         agent = AgentController(self.worker)
-        agent.configure(AgentConfig(provider='compatible', api_key='local-boundary-fixture'))
+        agent.configure(AgentConfig(provider='compatible', model='visual-video-fixture', api_key='local-boundary-fixture'))
         return agent
 
     def saved_video(self, agent):
@@ -209,7 +211,7 @@ class ComparisonVideoCancellationTests(unittest.TestCase):
 
     def controllers(self):
         agent = AgentController(self.worker)
-        agent.configure(AgentConfig(provider='compatible', api_key='local-comparison-fixture'))
+        agent.configure(AgentConfig(provider='compatible', model='visual-video-fixture', api_key='local-comparison-fixture'))
         policy = PolicyController(self.worker)
         for kind in ('vla', 'wam'):
             policy.configure(PolicyConfig(kind=kind, endpoint='http://127.0.0.1:9/local-boundary-fixture',

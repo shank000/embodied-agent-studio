@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3e63dd">
+  <meta name="description" content="TierAct 具身研究平台，连接仿真环境、模型与机器人，开展可复现的具身智能实验。">
+  <title>TierAct 具身研究平台 / 登录</title>
+  <link rel="icon" type="image/svg+xml" href="/login/assets/tieract.svg">
+  <link rel="stylesheet" href="/login/assets/radix.css">
+  <link rel="stylesheet" href="/login/assets/login.css">
+  <script src="/login/assets/login.js" defer></script>
+  <script src="/login/assets/login-motion.js" defer></script>
+  <script src="/login/assets/login-scene.js" defer></script>
+  <script type="module" src="/login/assets/entry-copy.js"></script>
+  <link rel="stylesheet" href="/login/assets/workspace-recovery.css">
+  <script type="module" src="/login/assets/workspace-recovery.js"></script>
+</head>
+<body>
+  <header class="brand-row">
+    <a class="brand" href="/login" aria-label="TierAct 登录首页"><img src="/login/assets/tieract.svg" width="36" height="36" alt=""><span>TierAct</span></a>
+    <span class="edition">具身研究平台</span>
+    <div class="header-tools"><span class="header-purpose">仿真 · 决策 · 行动</span></div>
+  </header>
+  <main class="access-shell">
+    <section class="research-space" aria-labelledby="research-title">
+      <div class="research-intro"><h1 id="research-title">从仿真出发<span>让智能行动</span></h1><p class="research-description">连接环境、模型与机器人，构建可复现的具身智能实验。</p></div>
+      <figure class="scene">
+        <canvas class="scene-particles" aria-hidden="true"></canvas><div class="scene-energy" aria-hidden="true"><i></i><i></i></div><div class="scene-grid" aria-hidden="true"></div><div class="scene-halo" aria-hidden="true"></div><div class="scene-scan" aria-hidden="true"></div>
+        <div class="scene-corner scene-corner-start" aria-hidden="true"></div><div class="scene-corner scene-corner-end" aria-hidden="true"></div>
+        <svg class="scene-orbits" viewBox="0 0 800 460" fill="none" aria-hidden="true"><ellipse cx="417" cy="349" rx="314" ry="83"/><ellipse class="orbit-flow" cx="417" cy="349" rx="314" ry="83"/><path d="M78 210h72l39-39M587 128h66l39-39M664 378h66"/><circle cx="189" cy="171" r="4"/><circle cx="587" cy="128" r="4"/><circle cx="664" cy="378" r="4"/></svg>
+        <div class="demo-frame"><picture><source srcset="/login/assets/tieract-login-arm.webp" type="image/webp"><img src="/login/assets/tieract-arm-original.png" width="1536" height="1024" fetchpriority="high" alt="TierAct 品牌机械臂，夹持带有白色 T 标识的蓝色方块"></picture></div>
+        <figcaption><span>感知</span><i aria-hidden="true"></i><span>决策</span><i aria-hidden="true"></i><span>行动</span></figcaption>
+        <svg class="scene-axis" viewBox="0 0 70 70" fill="none" aria-hidden="true"><path d="M20 48V12m0 36 35-15M20 48l22 12m-26-42 4-6 4 6M48 32l7 1-4 6M36 57l6 3-2-7"/><text x="13" y="9">Z</text><text x="57" y="34">Y</text><text x="44" y="66">X</text></svg>
+      </figure>
+    </section>
+    <section class="login-space" aria-labelledby="login-title">
+      <div class="login-content">
+        <div class="workspace-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div>
+        <h2 id="login-title">开始你的下一次探索</h2><p class="entry-description">在同一工作区，完成从环境配置到结果分析的研究流程。</p>
+        <ol class="entry-steps" aria-label="实验流程"><li><span>01</span>选择环境</li><li><span>02</span>连接模型</li><li><span>03</span>运行实验</li></ol>
+        <button id="guest-enter" class="enter-button" type="button" aria-label="进入我的工作区" aria-describedby="guest-access-note" title="进入或恢复此浏览器的游客工作区"><span>进入我的工作区</span><svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+        <p id="guest-access-note">游客访问，自动恢复本浏览器的工作区。</p><p id="guest-message" class="form-message" role="status" aria-live="polite"></p><a id="resume-workspace" href="/" hidden>进入工作区</a>
+        <details class="workspace-recovery" data-workspace-recovery>
+          <summary>跨浏览器恢复工作区</summary>
+          <div class="recovery-layout">
+            <div class="recovery-flow">
+              <h3>在此浏览器恢复</h3>
+              <p>先生成恢复码，再到原浏览器的个人中心授权。</p>
+              <div class="recovery-actions">
+                <button type="button" data-recovery-start>生成恢复码</button>
+                <button type="button" data-recovery-finish>检查授权并进入</button>
+              </div>
+              <output aria-label="临时恢复码" tabindex="0" data-recovery-code hidden></output>
+              <p role="status" data-recovery-receiver-status></p>
+            </div>
+          </div>
+        </details>
+        <details class="maintainer-entry">
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><span>维护人员登录</span><svg class="maintainer-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></summary>
+          <form id="login-form" action="/login/session" method="post">
+            <div class="field"><label for="username">账号</label><div class="input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg><input id="username" name="username" type="text" value="admin" autocomplete="username" spellcheck="false" autocapitalize="none" maxlength="128" required></div></div>
+            <div class="field"><label for="password">密码</label><div class="input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><input id="password" name="password" type="password" placeholder="访问密码" autocomplete="current-password" maxlength="512" aria-describedby="form-message" required><button class="password-toggle" type="button" aria-label="显示密码" aria-pressed="false" title="显示密码"><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m3 3 18 18"/></svg></button></div></div>
+            <div class="form-meta"><button id="help-button" type="button" aria-expanded="false" aria-controls="access-help">获取账号</button></div>
+            <p id="access-help" class="access-help" hidden>请向 TierAct 团队或邀请你的成员获取访问账号和密码。</p><p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+            <button class="enter-button" type="submit"><span class="button-label">登录维护工作区</span><span class="button-spinner" aria-hidden="true"></span></button><noscript><p class="access-help">请启用 JavaScript，以登录并进入仿真工作台。</p></noscript>
+          </form>
+        </details>
+      </div>
+      <p class="workspace-caption"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"/></svg>方法、轨迹与评测结果，随实验一同留存。</p>
+    </section>
+    <section class="platform-features" aria-label="平台能力">
+      <article><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><div><h3>多引擎仿真</h3><p>连接 MuJoCo、LIBERO 等环境，统一配置机器人与任务。</p></div></article>
+      <article><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M15 6h3v6M6 12v6h6M9 6h3M6 9v3"/></svg></span><div><h3>模型与工具协同</h3><p>组合 Agent、策略模型与机器人工具，探索不同控制方法。</p></div></article>
+      <article><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3v17h17M8 16v-5M13 16V6M18 16v-8"/></svg></span><div><h3>可复现实验</h3><p>保存方法版本，对比评测结果，回溯每一次决策与执行。</p></div></article>
+    </section>
+  </main>
+  <footer class="login-footer"><span>© 2026 TierAct</span><span>为具身智能研究而构建</span></footer>
+</body>
+</html>

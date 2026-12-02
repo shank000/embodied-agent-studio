@@ -9,10 +9,15 @@
     "build": "vite build",
     "start": "node tools/python.mjs -m uvicorn server.app:app --host 127.0.0.1 --port 8000",
     "test": "node tools/python.mjs -m unittest discover -s tests -p \"test_*.py\" -v",
-    "test:ui": "node --test tests/test_frontend_state.mjs tests/test_simulators_ui.mjs tests/test_environment_ui.mjs tests/test_benchmarks_ui.mjs tests/test_rounds_ui.mjs tests/test_harnesspai_ui.mjs tests/test_task_graph_ui.mjs tests/test_behavior_ui.mjs tests/test_agent_harness_ui.mjs",
+    "test:optimizations": "node tools/python.mjs -m unittest tests.test_platform_optimizations tests.test_robotics_metrics tests.test_platform_logic_fixes tests.test_platform_logic_fixes_wave2 -v && node --test tests/test_frontend_optimizations.mjs tests/test_robotics_analysis_ui.mjs tests/test_platform_logic_fixes_ui.mjs tests/test_platform_logic_fixes_wave2_ui.mjs tests/test_observation_run_errors.mjs tests/test_studio_boot.mjs tests/test_login_round3.mjs tests/test_safe_sw.mjs",
+    "test:core:py": "node tools/python.mjs -m unittest tests.test_platform_optimizations tests.test_backend_process tests.test_runtime_recovery tests.test_runtime_health tests.test_worker_idle_wake tests.test_state_timing tests.test_preview_capability tests.test_video_delivery tests.test_video tests.test_stream tests.test_task_evaluation tests.test_composite_tasks tests.test_pricing tests.test_pricing_sources tests.test_pricing_publishers tests.test_global_publishers tests.test_pricing_metadata tests.test_costing tests.test_cost_unknown tests.test_price_resolution tests.test_qwen_catalog_price tests.test_service_price_discovery tests.test_artifacts tests.test_lab_jobs tests.test_lab_limit_classification tests.test_lab_native_contract tests.test_lab_reference_discovery tests.test_lab_serial_seeds tests.test_lab_workflow_isolation tests.test_run_usage tests.test_run_management tests.test_research_discrete tests.test_provider_transient_recovery tests.test_gateway_transport_safety tests.test_gateway_trace_contract tests.test_gateway_empty_response tests.test_provider_contracts tests.test_uni_context_media tests.test_uni_strict_reproduction tests.test_uni_actor_v3 tests.test_uni_core_improvements tests.test_uni_lifecycle_executor tests.test_uni_session_lifecycle tests.test_uni_environment_protocol tests.test_uni_protocol_improvements tests.test_uni_strict_cli tests.test_autonomy tests.test_autonomy_tools tests.test_autonomy_dsh tests.test_recovery tests.test_recovery_provider_operations tests.test_local_policy tests.test_reasoning_discovery tests.test_model_capabilities tests.test_request_timeouts tests.test_dsh_harness tests.test_robot_harness_runtime tests.test_harness_analysis tests.test_runtime_temporary tests.test_workspace_gateway tests.test_workspace_entry tests.test_workspace_runtime tests.test_workspace_foundations tests.test_workspace_settings tests.test_workspace_robodojo_mounts tests.test_access_gateway tests.test_media_security tests.test_resource_admission tests.test_resource_capacity_revision2 tests.test_resource_launch_handshake tests.test_isaac_license tests.test_http_deployment tests.test_worker_health -v",
+    "test:ui": "node --test tests/test_lazy_modules_ui.mjs tests/test_connection_state.mjs tests/test_frontend_state.mjs tests/test_simulators_ui.mjs tests/test_simulation_request.mjs tests/test_environment_ui.mjs tests/test_benchmarks_ui.mjs tests/test_rounds_ui.mjs tests/test_harnesspai_ui.mjs tests/test_task_graph_ui.mjs tests/test_behavior_ui.mjs tests/test_agent_harness_ui.mjs tests/test_router_ui.mjs tests/test_workspace_ui.mjs tests/test_state_diagnostics.mjs tests/test_loading_status_ui.mjs tests/test_lab_ui.mjs tests/test_skills_ui.mjs tests/test_safe_sw.mjs tests/test_loading_followup_ui.mjs tests/test_video_delivery.mjs tests/test_frontend_optimizations.mjs tests/test_robotics_analysis_ui.mjs tests/test_platform_logic_fixes_ui.mjs tests/test_observation_run_errors.mjs tests/test_studio_boot.mjs tests/test_login_round3.mjs tests/test_login_round4.mjs tests/test_login_view.mjs tests/test_guest_login_ui.mjs tests/test_product_copy.mjs tests/test_portal_read_timeout.mjs tests/test_main_viewer.mjs tests/test_page_navigation.mjs tests/test_lab_costs.mjs tests/test_lab_method_editor.mjs tests/test_lab_progress.mjs tests/test_lab_statistics.mjs tests/test_lab_timeline.mjs tests/test_layout_ui.mjs tests/test_loading_progress_truth_ui.mjs tests/test_manual_ui.mjs tests/test_radix_ui.mjs tests/test_research_layout.mjs tests/test_router_capabilities.mjs tests/test_service_price_display.mjs tests/test_cost_unknown_ui.mjs tests/test_currency_display.mjs tests/test_workbench_frame.mjs",
+    "test:browser": "node tests/test_loading_draft_browser.mjs",
     "test:launcher": "node --test tests/test_launcher.mjs"
   },
-  "engines": {"node": ">=22.19.0"},
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "overrides": {
     "zod@4.4.3": "4.6.7",
     "@deepseek-ai/dsh@0.2.1-rc.5": {
@@ -26,7 +31,9 @@
     "@anthropic-ai/claude-code": "2.1.316",
     "@deepseek-ai/dsh": "0.2.1-rc.5",
     "@openai/codex": "0.155.1",
+    "linkedom": "^0.18.15",
     "marked": "17.0.5",
+    "playwright-core": "1.52.0",
     "vite": "^7.1.0"
   }
 }

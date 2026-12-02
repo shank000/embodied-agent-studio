@@ -1,0 +1,26 @@
+[Unit]
+Description=TierAct fixed-policy workspace container launcher
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=root
+Group=tieract
+ExecStart=/usr/bin/python3 -I -B /opt/tieract-workspaces/runtime_service.py --config /etc/tieract-workspaces/config.json
+Environment=DOCKER_CONFIG=/opt/tieract-workspaces/docker-client
+RuntimeDirectory=tieract-workspaces
+RuntimeDirectoryMode=0750
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/tieract-workspaces /run/tieract-workspaces
+RestrictAddressFamilies=AF_UNIX
+TasksMax=128
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

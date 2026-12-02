@@ -4,8 +4,12 @@ Set EMBODIWORKS_ROBODOJO_NATIVE_TEST=1 only in the configured Linux SDK runtime
 to additionally exercise a real load, three camera capture and control step.
 """
 from copy import deepcopy
+from contextlib import redirect_stderr
+import io
 import json
 import os
+from pathlib import Path
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -14,6 +18,7 @@ import numpy as np
 
 from server.backends.robodojo_backend import RoboDojoSimulation, CAMERAS, CAPABILITIES, TASKS
 from server.backends.robodojo_native import NativeSession, HostPolicyBoundary, seed_parts
+from server.runlog import RunLog
 
 
 class SessionFixture:
@@ -85,6 +90,7 @@ class RoboDojoAdapterTests(unittest.TestCase):
         self.assertTrue(state['ready']); self.assertGreater(state['timestep'], 0)
         self.assertEqual(len(state['actuators']), 14)
         self.assertEqual(state['observation_cameras'], list(CAMERAS))
+
         self.assertEqual([v['id'] for v in state['view_presets']], list(CAMERAS))
         self.assertEqual(state['backend']['engine_id'], 'robodojo')
         self.assertNotIn('camera', CAPABILITIES); self.assertNotIn('restore', CAPABILITIES)
@@ -99,6 +105,31 @@ class RoboDojoAdapterTests(unittest.TestCase):
         self.sim.command({'action': 'view', 'view': 'right_wrist'})
         self.assertTrue(np.all(self.sim.render_rgb() == 160))
         with self.assertRaisesRegex(ValueError, '未实现'): self.sim.command({'action': 'camera', 'dx': 3})
+
+    def test_research_cloth_rejection_preserves_loaded_native_session(self):
+        before = self.sim.state()
+        session = self.sim.session
+        with patch('server.robodojo.runtime_config', return_value={'profile': 'isaacsim62-research'}), \
+             patch.object(session, 'reset', wraps=session.reset) as reset:
+            for task in ('fold_clothes', 'fold_clothes_random'):
+                with self.subTest(task=task), self.assertRaisesRegex(ValueError, 'SingleClothPrim'):
+                    self.sim.command({'action': 'scene', 'scene_id': task, 'task_id': task, 'seed': 0})
+            reset.assert_not_called()
+        self.assertIs(self.sim.session, session)
+        self.assertFalse(session.closed)
+        self.assertEqual(self.sim.state(), before)
+
+    def test_research_cloth_constructor_fails_before_starting_sdk(self):
+        with patch('server.robodojo.runtime_config', return_value={'profile': 'isaacsim62-research'}), \
+             patch('server.backends.robodojo_backend.NativeSession') as native:
+            with self.assertRaisesRegex(ValueError, 'SingleClothPrim'):
+                RoboDojoSimulation(scene_id='fold_clothes')
+            native.assert_not_called()
+
+    def test_official_cloth_profile_remains_eligible(self):
+        with patch('server.robodojo.runtime_config', return_value={'profile': 'official-5.1'}):
+            self.sim.command({'action': 'scene', 'scene_id': 'fold_clothes', 'seed': 0})
+        self.assertEqual(self.sim.task_id, 'fold_clothes')
 
     def test_selected_right_arm_interpolates_with_other_arm_joint_hold(self):
         before = self.sim.session.robot_states()[0]
@@ -115,6 +146,20 @@ class RoboDojoAdapterTests(unittest.TestCase):
         self.assertAlmostEqual(self.sim.time, .52)
         self.assertFalse(self.sim.verify_task(self.sim.generation)['success'])
 
+    def test_native_camera_names_and_profile_survive_observation_archival(self):
+        self.sim.backend.update(profile='isaacsim62-research', benchmark_equivalent=False)
+        observation = self.sim.observe()
+        self.assertEqual(observation['backend']['camera_names'], list(CAMERAS))
+        self.assertEqual(observation['backend']['profile'], 'isaacsim62-research')
+        self.assertFalse(observation['backend']['benchmark_equivalent'])
+        with tempfile.TemporaryDirectory() as folder:
+            log = RunLog('adapter-contract-fixture', {}, directory=Path(folder))
+            log.save_observation(observation, 1)
+            self.assertEqual(log.artifacts['observation_count'], 1)
+            log.finish({'status': 'fixture_complete'})
+        observation['backend']['camera_names'].clear()
+        self.assertEqual(self.sim.backend['camera_names'], list(CAMERAS))
+
     def test_policy_names_units_cadence_and_joint_limits(self):
         self.sim.command({'action': 'select_robot', 'robot_id': 'arm2'})
         names = [a['name'] for a in self.sim.observe()['actuators']]
@@ -129,6 +174,22 @@ class RoboDojoAdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '正整数倍'): self.sim.policy_chunk({**payload, 'dt_s': .05})
         with self.assertRaisesRegex(ValueError, '真实关节范围'): self.sim.policy_chunk({**payload, 'actions': [[3.] * 7]})
         with self.assertRaisesRegex(ValueError, '完全一致'): self.sim.policy_chunk({**payload, 'joint_names': ['wrong'] * 7})
+
+    def test_dual_x5_chunk_advances_both_arms_in_one_native_action(self):
+        names = [actuator['name'] for robot in self.sim.robot_states() for actuator in robot['actuators']]
+        self.assertEqual(len(names), 14)
+        row = [.1] * 6 + [.2] + [-.1] * 6 + [.8]
+        result = self.sim.policy_chunk({
+            'generation': self.sim.generation, 'robot_id': 'both', 'joint_names': names,
+            'actions': [row], 'dt_s': .08,
+        })
+        self.assertEqual(result['atomic_arms'], ['arm1', 'arm2'])
+        while not self.sim.paused: self.sim.step()
+        self.assertEqual(len(self.sim.session.actions), 2)
+        self.assertEqual(self.sim.session.actions[0]['left_arm_joint_state'], [.1] * 6)
+        self.assertEqual(self.sim.session.actions[0]['right_arm_joint_state'], [-.1] * 6)
+        self.assertEqual(self.sim.session.actions[0]['left_ee_joint_state'], [.2])
+        self.assertEqual(self.sim.session.actions[0]['right_ee_joint_state'], [.8])
 
     def test_terminal_success_is_environment_owned_and_verification_does_not_step(self):
         self.sim.session.success = True  # native initialization uses True before terminal
@@ -180,6 +241,23 @@ class RoboDojoAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'missing native layout'):
                 self.sim.command({'action': 'reset'})
         self.assertTrue(session.closed); self.assertIsNone(self.sim.session)
+
+    def test_native_failure_is_written_before_fast_shutdown_can_exit(self):
+        session=self.sim.session;diagnostics=io.StringIO()
+        with patch.object(session,'reset',side_effect=RuntimeError('native stability failure')), \
+             patch.object(session,'close',side_effect=SystemExit(1)),redirect_stderr(diagnostics):
+            with self.assertRaises(SystemExit):self.sim.command({'action':'reset'})
+        self.assertIn('RuntimeError: native stability failure',diagnostics.getvalue())
+
+    def test_socket_metadata_validation_does_not_import_usd_before_kit(self):
+        before=self.sim.state();session=self.sim.session
+        with patch('server.robodojo.runtime_config',return_value={'profile':'isaacsim62-research','source_root':'/native'}), \
+             patch('server.backends.robodojo_isaac62.validate_socket_asset',side_effect=AssertionError('premature pxr import')) as schema:
+            self.sim._validate('arx_x5','plug_in_charger','plug_in_charger',0)
+            schema.assert_not_called()
+        self.assertIs(self.sim.session,session);self.assertFalse(session.closed)
+        self.assertEqual(self.sim.state()['scene_id'],before['scene_id'])
+        self.assertEqual(self.sim.generation,before['generation'])
 
 
 class NativeBoundaryTests(unittest.TestCase):

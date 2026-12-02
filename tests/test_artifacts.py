@@ -57,20 +57,22 @@ class MethodVersionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             register_method({**self.recipe, 'parent_id': baseline['id'], 'evolution_generation': 8})
 
-    def test_code_prompt_and_environment_materials_change_identity_and_block_old_runtime(self):
+    def test_backend_snapshot_is_trace_only_but_prompt_and_environment_remain_gated(self):
         baseline = register_method(self.recipe)
         material_root = self.root / 'methods' / baseline['id'] / 'materials'
         self.assertEqual((material_root / 'prompts' / 'agent-system.txt').read_text(encoding='utf-8'), 'original prompt')
         self.assertEqual(baseline['model_revision_status'], 'declared_unverified')
         (self.root / 'server' / 'control.py').write_text('CONTROL_VERSION = 2\n', encoding='utf-8')
-        with self.assertRaisesRegex(ValueError, '登记新版本'): verify_method(baseline['id'])
+        self.assertEqual(verify_method(baseline['id']), baseline)
         controller_change = register_method(self.recipe)
         self.assertNotEqual(controller_change['id'], baseline['id'])
         self.assertIn('CONTROL_VERSION = 1', (material_root / 'server' / 'control.py').read_text(encoding='utf-8'))
         (self.root / 'server' / 'agent.py').write_text('SYSTEM_PROMPT = "changed prompt"\n', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, '登记新版本'): verify_method(controller_change['id'])
         prompt_change = register_method(self.recipe)
         self.assertNotEqual(prompt_change['id'], controller_change['id'])
         (self.root / 'requirements.txt').write_text('mujoco==3.14.0\n', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, '登记新版本'): verify_method(prompt_change['id'])
         environment_change = register_method(self.recipe)
         self.assertNotEqual(environment_change['id'], prompt_change['id'])
         self.assertEqual(verify_method(environment_change['id']), environment_change)

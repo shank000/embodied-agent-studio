@@ -20,6 +20,8 @@ from server.agent import AgentConfig, AgentController, AgentStart
 from server.app import Worker
 from server.video import find_ffmpeg
 
+from tests.worker_health import isolate_worker_health as setUpModule
+
 
 class RobotBackendsIntegrationTests(unittest.IsolatedAsyncioTestCase):
     @unittest.skipUnless(os.getenv('EMBODI_TEST_MANISKILL') == '1', 'Opt-in native ManiSkill worker acceptance')
@@ -82,7 +84,7 @@ class RobotBackendsIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 summary = json.loads((folder_path/'summary.json').read_text(encoding='utf-8'))
                 self.assertEqual(summary['backend']['engine_id'], engine)
                 self.assertGreater(summary['artifacts']['trajectory_frames'], 10)
-                self.assertEqual(summary['artifacts']['observation_count'], 2)
+                self.assertEqual(summary['artifacts']['observation_count'], 4)
                 events = [json.loads(line) for line in (folder_path/'events.jsonl').read_text(encoding='utf-8').splitlines()]
                 verification = next(e['data'] for e in events if e['event'] == 'completion_verification')
                 self.assertEqual(verification['accepted'], expected_success)

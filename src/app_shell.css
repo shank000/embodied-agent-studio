@@ -1,0 +1,38 @@
+/* Shared shell geometry. Page content and simulator lifecycle remain independent. */
+.route-children{display:none}
+@media(min-width:1201px){
+ body[data-studio-page=routing] .workspace-nav .route-children{display:block;color:#b7c5df;font-size:12px;margin:-3px 0 2px 25px;border-left:1px solid #51617b;padding-left:9px}
+ .route-children summary{cursor:pointer;padding:2px 5px}
+ .route-children a{display:block;color:inherit;text-decoration:none;border-radius:5px;padding:3px 6px}
+ .route-children a[data-selected],.route-children a:hover{background:#2e406b;color:white}
+}
+body.studio-ui[data-studio-page] { --studio-rail:170px; --tieract-header:52px; background:var(--slate-2); }
+body.studio-ui .app { background:var(--slate-2); }
+body.studio-ui .rail, body.studio-ui .workspace-nav { min-width:0; overflow-x:hidden; }
+body.studio-ui .workspace-nav button[data-page] { box-sizing:border-box; min-width:0; }
+body.studio-ui .workspace-nav button>span { overflow:hidden; text-overflow:ellipsis; }
+body.studio-ui .header>.page-heading h1 { font-size:18px; line-height:24px; }
+@media(max-width:1200px) {
+ body.studio-ui[data-studio-page] { --studio-rail:64px; }
+ body.studio-ui .workspace-nav button>span, body.studio-ui .studio-rail-label, body.studio-ui .reference-version { display:none; }
+ body.studio-ui .workspace-nav button[data-page] { grid-template-columns:20px; justify-content:center; padding:10px 8px; }
+}
+@media(max-width:680px) { body.studio-ui[data-studio-page] { --studio-rail:54px; } }
+
+body.studio-ui .shell-page-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; flex:none; min-width:0; }
+body.studio-ui .shell-page-actions .layout-toolbar { flex-wrap:wrap; min-width:0; }
+
+/* Page actions must never surface on research pages or override explicit hidden. */
+body.studio-ui:not([data-studio-page=workspace]) .shell-page-actions,
+body.studio-ui .shell-page-actions[hidden] { display:none!important; }
+
+.model-route-entry {
+  display:flex;align-items:center;gap:4px;width:max-content;max-width:100%;padding:4px;
+  margin:0 0 18px;border:1px solid #dce5f3;border-radius:11px;background:#eaf0fa;
+}
+.model-route-entry a {
+  padding:7px 13px;border-radius:7px;text-decoration:none;color:#526483;
+  font-size:13px;font-weight:650;line-height:1.4;
+}
+.model-route-entry a[aria-current] { background:#fff;color:#294aa9;box-shadow:0 1px 5px #253c6c14; }
+.model-route-entry a:hover { color:#2043a8; }

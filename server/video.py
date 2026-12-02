@@ -1,4 +1,5 @@
 """Bounded RGB streaming to the installed FFmpeg H.264 encoder."""
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 import math
 import os
@@ -14,17 +15,22 @@ def find_ffmpeg():
 
 
 class SimulationVideo:
-    """Sample native RGB by simulation time, keeping at most one pending frame."""
-    def __init__(self, path, enabled=False, fps=20., write_timeout_s=3., finalize_timeout_s=15.):
+    """Sample native RGB by simulation time, with bounded asynchronous encoding."""
+    def __init__(self, path, enabled=False, fps=20., write_timeout_s=3., finalize_timeout_s=15.,
+                 pending_limit=4):
         if not math.isfinite(fps) or not 1 <= fps <= 60:
             raise ValueError('视频帧率须为 1–60 fps。')
+        if isinstance(pending_limit, bool) or not isinstance(pending_limit, int) or pending_limit < 1:
+            raise ValueError('视频待编码帧上限须为正整数。')
         self.path = Path(path)
         self.partial = self.path.with_name(self.path.stem + '.pending.mp4')
         self.stderr_path = self.path.with_name(self.path.stem + '-encoder.log')
         self.write_timeout_s = write_timeout_s
         self.finalize_timeout_s = finalize_timeout_s
         self.process = None
-        self._writer = self._pending = self._stderr = None
+        self._writer = self._stderr = None
+        self._pending = deque()
+        self.pending_limit = pending_limit
         self._owns_partial = False
         self._next_time = None
         self.metadata = {'enabled': bool(enabled), 'status': 'pending' if enabled else 'disabled',
@@ -68,9 +74,33 @@ class SimulationVideo:
             if not count: raise BrokenPipeError('FFmpeg 视频输入管道已关闭。')
             remaining = remaining[count:]
 
-    def capture(self, rgb, sim_time):
+    def _wait_pending(self, future):
         try:
-            if not self.due(sim_time): return False
+            future.result(timeout=self.write_timeout_s)
+        except FutureTimeout as exc:
+            raise TimeoutError(
+                f'FFmpeg 写入超过 {self.write_timeout_s:g} 秒，已终止视频编码。') from exc
+
+    def _reap_pending(self):
+        # The single writer preserves input order. Only a completed head can be
+        # removed without hiding an earlier pipe failure.
+        while self._pending and self._pending[0].done():
+            self._wait_pending(self._pending.popleft())
+
+    def _drain_pending(self):
+        while self._pending:
+            self._wait_pending(self._pending.popleft())
+
+    def capture(self, rgb, sim_time, *, force=False):
+        try:
+            if not force and not self.due(sim_time): return False
+            if force:
+                if (not isinstance(sim_time, (int, float)) or isinstance(sim_time, bool)
+                        or not math.isfinite(sim_time)):
+                    raise ValueError('完整轨迹需要有限的仿真时间。')
+                last = self.metadata['end_sim_time']
+                if last is not None and sim_time < last - 1e-8:
+                    raise ValueError('完整轨迹的仿真时间不能倒退。')
             frame = np.asarray(rgb)
             if frame.dtype != np.uint8 or frame.ndim != 3 or frame.shape[2] != 3 or not frame.shape[0] or not frame.shape[1]:
                 raise ValueError('视频帧必须为非空 uint8 RGB 图像。')
@@ -78,18 +108,22 @@ class SimulationVideo:
             if self.process is None: self._start(width, height)
             elif (width, height) != (self.metadata['width'], self.metadata['height']):
                 raise ValueError('录制期间相机图像尺寸发生变化。')
-            self._pending = self._writer.submit(self._write_frame, frame.tobytes(order='C'))
-            try: self._pending.result(timeout=self.write_timeout_s)
-            except FutureTimeout as exc:
-                raise TimeoutError(f'FFmpeg 写入超过 {self.write_timeout_s:g} 秒，已终止视频编码。') from exc
+            self._reap_pending()
+            while len(self._pending) >= self.pending_limit:
+                self._wait_pending(self._pending.popleft())
+            self._pending.append(self._writer.submit(
+                self._write_frame, frame.tobytes(order='C')))
+            # The encoder normally runs concurrently with the next model call.
+            # Only a full bounded queue applies backpressure to the caller.
+            self._reap_pending()
             self.metadata['frame_count'] += 1
             if self.metadata['start_sim_time'] is None: self.metadata['start_sim_time'] = float(sim_time)
             start = self.metadata['start_sim_time']
             tick = math.floor((sim_time - start) * self.metadata['fps'] + 1e-7)
-            if self._next_time is not None:
+            if self._next_time is not None and not force:
                 previous_tick = round((self._next_time - start) * self.metadata['fps'])
                 self.metadata['dropped_intervals'] += max(0, tick - previous_tick)
-            self._next_time = start + (tick + 1) / self.metadata['fps']
+            self._next_time = (float(sim_time) + 1. / self.metadata['fps']) if force else start + (tick + 1) / self.metadata['fps']
             self.metadata['end_sim_time'] = float(sim_time)
             return True
         except Exception as exc:
@@ -98,23 +132,35 @@ class SimulationVideo:
 
     def _close_process(self, abort=False):
         if self.process is not None:
-            if abort and self.process.poll() is None: self.process.kill()
-            if self.process.stdin is not None:
-                try: self.process.stdin.close()
-                except (OSError, ValueError): pass
+            try:
+                if not abort:
+                    self._drain_pending()
+                else:
+                    self._pending.clear()
+                    if self.process.poll() is None:
+                        self.process.kill()
+            finally:
+                # Shut down the writer thread before closing stdin so no
+                # concurrent buffered write can race with stdin.close().
+                if self._writer is not None:
+                    self._writer.shutdown(wait=True, cancel_futures=True)
+                    self._writer = None
+                if self.process.stdin is not None:
+                    try: self.process.stdin.close()
+                    except (OSError, ValueError): pass
             try: code = self.process.wait(timeout=self.finalize_timeout_s)
             except subprocess.TimeoutExpired as exc:
                 self.process.kill()
                 self.process.wait(timeout=5)
                 raise TimeoutError('FFmpeg 未能按时封装视频，已终止编码进程。') from exc
             finally:
-                if self._writer is not None:
-                    self._writer.shutdown(wait=True, cancel_futures=True)
-                    self._writer = None
                 if self._stderr is not None:
                     self._stderr.close()
                     self._stderr = None
             return code
+        if self._writer is not None:
+            self._writer.shutdown(wait=True, cancel_futures=True)
+            self._writer = None
         if self._stderr is not None:
             self._stderr.close()
             self._stderr = None
@@ -150,6 +196,11 @@ class SimulationVideo:
             if self.path.exists(): raise FileExistsError('视频目标文件已存在，不能覆盖。')
             os.rename(self.partial, self.path)
             self._owns_partial = False
+            try:
+                if self.stderr_path.is_file() and self.stderr_path.stat().st_size == 0:
+                    self.stderr_path.unlink(missing_ok=True)
+            except OSError:
+                pass
             self.metadata.update(status='saved', path=self.path.name, error=None)
         except Exception as exc: self.fail(exc)
         return self.metadata

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" fill="none">
+  <!-- A geometric grasp illustration, not a simulator frame. Radix light palette. -->
+  <defs>
+    <linearGradient id="housing" x1="270" y1="110" x2="410" y2="290" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#e8e8ec"/></linearGradient>
+    <linearGradient id="joint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fcfcfd"/><stop offset="1" stop-color="#d9d9e0"/></linearGradient>
+    <radialGradient id="contact"><stop stop-color="#b9bbc6"/><stop offset="1" stop-color="#f9f9fb"/></radialGradient>
+  </defs>
+  <!-- Unmarked work surface and physical contact shadows. -->
+  <path d="m72 375 271-121 307 137-270 122Z" fill="#f9f9fb"/>
+  <path d="m72 375 308 138 270-122" stroke="#e0e1e6" stroke-width=".5"/>
+  <ellipse cx="271" cy="390" rx="100" ry="35" fill="url(#contact)"/>
+  <ellipse cx="511" cy="392" rx="48" ry="14" fill="url(#contact)"/>
+  <!-- Fixed pedestal with a recessed rotary bearing. -->
+  <path d="M205 356v24c0 36 126 36 126 0v-24" fill="#60646c"/>
+  <ellipse cx="268" cy="356" rx="63" ry="26" fill="url(#joint)" stroke="#b9bbc6" stroke-width=".5"/>
+  <ellipse cx="268" cy="356" rx="43" ry="18" fill="#e0e1e6" stroke="#b9bbc6" stroke-width=".5"/>
+  <path d="M240 351v-61l56-6v67c0 15-56 15-56 0Z" fill="url(#housing)" stroke="#b9bbc6" stroke-width=".5"/>
+  <path d="M281 296v58" stroke="#d9d9e0" stroke-width=".5"/>
+  <path d="m253 282 64-159 35 13-64 165Z" fill="#c1d0ff"/>
+  <path d="m267 285 63-157 29 12-62 158Z" fill="url(#housing)" stroke="#b9bbc6" stroke-width=".5"/>
+  <!-- Shoulder bearing, housing seam and flush fasteners. -->
+  <ellipse cx="263" cy="292" rx="31" ry="35" fill="url(#joint)" stroke="#b9bbc6" stroke-width=".5"/>
+  <ellipse cx="263" cy="292" rx="21" ry="24" fill="#d2deff" stroke="#8da4ef" stroke-width=".5"/>
+  <ellipse cx="263" cy="292" rx="14" ry="17" fill="#3e63dd"/>
+  <circle cx="263" cy="292" r="5" fill="#3358d4"/>
+  <path d="m333 107 154 91-19 37-154-89Z" fill="url(#housing)" stroke="#b9bbc6" stroke-width=".5"/>
+  <path d="m314 146 154 89-11 7-154-91Z" fill="#b9bbc6"/>
+  <path d="m358 135 108 63" stroke="#d9d9e0" stroke-width=".5"/>
+  <ellipse cx="329" cy="130" rx="29" ry="34" fill="url(#joint)" stroke="#b9bbc6" stroke-width=".5"/>
+  <ellipse cx="329" cy="130" rx="19" ry="23" fill="#e1e9ff" stroke="#8da4ef" stroke-width=".5"/>
+  <ellipse cx="329" cy="130" rx="12" ry="15" fill="#3e63dd"/>
+  <circle cx="329" cy="130" r="4" fill="#3358d4"/>
+  <!-- Short wrist and opposing fingers around the top of one object. -->
+  <path d="m473 211 25 8 26 91-28 9Z" fill="url(#housing)" stroke="#b9bbc6" stroke-width=".5"/>
+  <path d="m498 219 26 91-8 4-26-93Z" fill="#b9bbc6"/>
+  <ellipse cx="476" cy="215" rx="24" ry="28" fill="url(#joint)" stroke="#b9bbc6" stroke-width=".5"/>
+  <ellipse cx="476" cy="215" rx="14" ry="17" fill="#e1e9ff" stroke="#8da4ef" stroke-width=".5"/>
+  <ellipse cx="476" cy="215" rx="8" ry="10" fill="#3e63dd"/>
+  <path d="m481 309 29-13 30 14-29 13Z" fill="#e8e8ec" stroke="#b9bbc6" stroke-width=".5"/>
+  <path d="M481 309v13l30 14 29-14v-12l-29 13Z" fill="#60646c"/>
+  <path d="m481 348 30-14 30 14-30 14Z" fill="#8da4ef" stroke="#3e63dd" stroke-width=".5"/>
+  <path d="m481 348 30 14v29l-30-14Z" fill="#3e63dd"/>
+  <path d="m541 348-30 14v29l30-14Z" fill="#3358d4"/>
+  <path d="m481 322 7 3v26l-7-3ZM534 325l6-3v26l-6 3Z" fill="#1c2024"/>
+  <path d="M241 278h3M282 304h3M311 112h3M344 148h3M462 201h3M487 229h3" stroke="#60646c" stroke-width=".5" stroke-linecap="round"/>
+</svg>

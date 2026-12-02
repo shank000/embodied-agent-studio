@@ -6,13 +6,70 @@ from copy import deepcopy
 import json
 from uuid import uuid4
 
+from pydantic import ValidationError
+
 from .telemetry import RECOVERY_CONTEXT
+
+_SCHEMA_SELF_CORRECTION_PHASES = frozenset(('agent_inference', 'planning'))
+
+
+def _schema_correction_feedback(exc, secrets=()):
+    detail = str(exc) or type(exc).__name__
+    for secret in secrets:
+        if secret:
+            detail = detail.replace(secret, '[已隐藏密钥]')
+    return (
+        f'Previous output failed JSON/schema validation ({type(exc).__name__}): {detail[:1200]}\n'
+        'Correction: Return exactly one valid JSON object matching the required schema and field constraints.'
+    )
 
 
 async def invoke_with_recovery(owner, phase, operation, observation, config):
     coordinator = getattr(owner, 'recovery', None)
-    if coordinator is None: return await operation('', config)
+    if coordinator is None:
+        try:
+            return await operation('', config)
+        except (ValidationError, json.JSONDecodeError) as exc:
+            if phase not in _SCHEMA_SELF_CORRECTION_PHASES:
+                raise
+            log = getattr(owner, 'run_log', None) or getattr(owner, 'log', None)
+            secrets = tuple(getattr(log, 'secrets', ())) if log is not None else ()
+            feedback = _schema_correction_feedback(exc, secrets)
+            if log is not None:
+                log.write('schema_self_correction_retry', {
+                    'round': owner.state.get('round', owner.state.get('step', 0)),
+                    'phase': phase, 'error': feedback[:800],
+                })
+            return await operation(feedback, config)
     return await coordinator.call(owner, phase, operation, observation, config)
+
+
+async def recover_execution(owner, error, observation, config):
+    """Diagnose at a newly stopped observation; never resubmit the old command."""
+    if getattr(owner, 'recovery', None) is None:
+        # Without a diagnosis coordinator, an execution failure is still
+        # recoverable feedback for the next model round. The old command was
+        # not replayed; the controller has already observed the stopped state.
+        return f'动作执行失败，未重放原命令：{error}', config
+    first = True
+    async def diagnose(feedback, effective_config):
+        nonlocal first
+        if first:
+            first = False
+            raise error
+        return feedback, effective_config
+    return await invoke_with_recovery(owner, 'execution', diagnose, observation, config)
+
+
+def execution_recovered(owner, log):
+    recovery = getattr(owner, 'recovery', None)
+    pending = getattr(owner, '_pending_execution_recovery', None)
+    if recovery and pending:
+        recovery.view = {**pending, 'status':'recovered', 'can_resume':False,
+                         'message':'重新观察和规划后的动作已执行完成，实验继续。'}
+        owner.state['recovery'] = recovery.snapshot()
+        log.write('recovery_complete', recovery.view)
+        owner._pending_execution_recovery = None
 
 
 class RecoveryCoordinator:
@@ -52,18 +109,70 @@ class RecoveryCoordinator:
         return self.repair.snapshot()
 
     @staticmethod
-    def _settings(config, plan):
+    def _config_fingerprint(config):
+        if config is None:
+            return None
+        secrets = []
+        for name in ('api_key', 'harness_api_key'):
+            secret = getattr(config, name, None)
+            secrets.append(secret.get_secret_value() if secret is not None else '')
+        router = getattr(config, 'router', None)
+        if router is not None:
+            for target in getattr(router, 'targets', ()):
+                secret = getattr(target, 'api_key', None)
+                secrets.append((target.id, secret.get_secret_value() if secret is not None else ''))
+        for tool in getattr(config, 'autonomy_tools', ()):
+            secret = getattr(tool, 'api_key', None)
+            secrets.append((tool.name, secret.get_secret_value() if secret is not None else ''))
+        return (config.model_dump(), tuple(secrets))
+
+    @staticmethod
+    def _settings(config, plan, target_id=None):
         changes = (plan.get('settings') or {})
         changes = {key:value for key,value in changes.items() if value is not None}
         if not changes: return config, {}
         if config is None: raise ValueError('该阶段不支持修改运行参数。')
         unknown = changes.keys()-type(config).model_fields.keys()
         if unknown: raise ValueError('当前策略不支持这些恢复参数：'+', '.join(sorted(unknown)))
-        updated = type(config).model_validate({**config.model_dump(), **changes})
-        if getattr(updated, 'reasoning_native', False) and getattr(updated, 'reasoning', None) is not None:
+        payload = config.model_dump()
+        if getattr(config, 'router', None) and config.router.enabled:
+            if target_id is None: raise ValueError('Router 参数修复需要明确失败请求的目标 ID。')
+            target = next((t for t in payload['router']['targets'] if t['id'] == target_id), None)
+            if target is None: raise ValueError('失败请求的 Router 目标已不存在，请重新配置。')
+            target.update(changes)
+        else:
+            payload.update(changes)
+        if 'api_key' in payload and getattr(config, 'catalog_ref', None) and config.catalog_ref.managed:
+            payload['api_key'] = ''
+        updated = type(config).model_validate(payload)
+        if hasattr(config, 'router'):
+            from pydantic import SecretStr
+            from .agent import retain_agent_credentials, uses_managed_model
+            if uses_managed_model(config) or any(uses_managed_model(t) for t in config.router.targets):
+                previous_ref = config.model_copy(deep=True)
+                if uses_managed_model(previous_ref):
+                    previous_ref.api_key = SecretStr('')
+                for t in previous_ref.router.targets:
+                    if uses_managed_model(t):
+                        t.api_key = SecretStr('')
+            else:
+                previous_ref = config
+            updated = retain_agent_credentials(updated, previous_ref)
+            if uses_managed_model(config) and uses_managed_model(updated):
+                updated.api_key = config.api_key
+            for target in updated.router.targets:
+                old = next((t for t in config.router.targets if (t.id, t.provider, t.base_url) ==
+                            (target.id, target.provider, target.base_url)), None)
+                if old is not None and uses_managed_model(target) and uses_managed_model(old):
+                    target.api_key = old.api_key
+        validation_config = updated
+        if getattr(updated, 'router', None) and updated.router.enabled:
+            from .model_router import target_config
+            validation_config = target_config(updated, next(t for t in updated.router.targets if t.id == target_id))
+        if getattr(validation_config, 'reasoning_native', False) and getattr(validation_config, 'reasoning', None) is not None:
             from .model_capabilities import cached_model_capabilities
-            capability = cached_model_capabilities(updated)
-            if capability.get('levels') is not None and updated.reasoning not in capability['levels']:
+            capability = cached_model_capabilities(validation_config)
+            if capability.get('levels') is not None and validation_config.reasoning not in capability['levels']:
                 raise ValueError('恢复方案的推理等级不属于该模型的原生等级。')
         return updated, changes
 
@@ -77,8 +186,9 @@ class RecoveryCoordinator:
                     self.view.update(status='stopped',can_resume=False,message='实验已停止，故障恢复已取消。')
                 elif self.view['status'] != 'exhausted':
                     from .repair import redact
+                    log=getattr(owner, 'run_log', None) or getattr(owner, 'log', None)
                     self.view.update(status='failed',can_resume=False,
-                        message=redact(str(exc) or type(exc).__name__,self.secrets()))
+                        message=redact(str(exc) or type(exc).__name__,(*self.secrets(), *getattr(log, 'secrets', ()))))
             raise
         finally:
             if self.current and self.current['task'] is asyncio.current_task(): self.current=None
@@ -94,6 +204,7 @@ class RecoveryCoordinator:
         config = owner._recovery_configs.get(phase,config)
         feedback = ''
         attempt = 0
+        schema_retried = False
         recovery_id = None
         previous_attempt_config = config.model_copy(deep=True) if config is not None else None
         while True:
@@ -118,9 +229,11 @@ class RecoveryCoordinator:
                 result = await operation(feedback, config)
                 self._check(owner, observation, run_id)
                 if recovery_id:
-                    self.view.update(status='recovered', can_resume=False, message='当前阶段已恢复，实验继续执行。')
+                    self.view.update(status='replanning' if phase == 'execution' else 'recovered', can_resume=False,
+                        message='诊断完成，正在依据停止后的新观察重新规划；尚未确认动作恢复。' if phase == 'execution' else '当前阶段已恢复，实验继续执行。')
                     owner.state['recovery'] = self.snapshot()
-                    log.write('recovery_complete', self.view)
+                    if phase == 'execution': owner._pending_execution_recovery = self.snapshot()
+                    log.write('recovery_replan' if phase == 'execution' else 'recovery_complete', self.view)
                 return result
             except asyncio.CancelledError:
                 if recovery_id and self.view:
@@ -129,6 +242,16 @@ class RecoveryCoordinator:
             except Exception as exc:
                 self._check(owner, observation, run_id)
                 if not self.repair.config.auto_analyze:
+                    if (not schema_retried and phase in _SCHEMA_SELF_CORRECTION_PHASES
+                            and isinstance(exc, (ValidationError, json.JSONDecodeError))):
+                        schema_retried = True
+                        attempt += 1
+                        feedback = _schema_correction_feedback(exc, (*self.secrets(), *getattr(log, 'secrets', ())))
+                        log.write('schema_self_correction_retry', {
+                            'round': owner.state.get('round', owner.state.get('step', 0)),
+                            'phase': phase, 'attempt': attempt, 'error': feedback[:800],
+                        })
+                        continue
                     skipped = {'failure_id':uuid4().hex, 'owner':log.metadata.get('kind'),
                         'source_run_id':run_id, 'round':owner.state.get('round', owner.state.get('step', 0)),
                         'phase':phase, 'status':'skipped', 'reason':'auto_analyze_disabled',
@@ -158,7 +281,8 @@ class RecoveryCoordinator:
                 recovery_id = uuid4().hex
                 used += 1
                 owner.state['recovery_attempts'] = used
-                message = redact(str(getattr(exc,'detail',exc)) or type(exc).__name__, self.secrets())[:6000]
+                secrets = (*self.secrets(), *log.secrets)
+                message = redact(str(getattr(exc,'detail',exc)) or type(exc).__name__, secrets)[:6000]
                 round_number = owner.state.get('round', owner.state.get('step', 0))
                 self.view = {'failure_id':recovery_id, 'owner':log.metadata.get('kind'), 'source_run_id':run_id,
                     'round':round_number, 'phase':phase, 'status':'diagnosing', 'attempts_used':used,
@@ -169,22 +293,26 @@ class RecoveryCoordinator:
                 live_before = getattr(owner,'config',None)
                 if live_before is None and hasattr(owner,'configs') and config is not None:
                     live_before = owner.configs.get(getattr(config,'kind',None))
-                live_before = live_before.model_dump() if live_before is not None else None
+                live_before = self._config_fingerprint(live_before)
                 RECOVERY_CONTEXT.set({'attempt':attempt+1,'recovery_id':recovery_id,'recovery_stage':'diagnosis'})
                 owner.state.update(status='repairing',message=self.view['message'],recovery=self.snapshot())
                 log.metadata['recovery_assisted'] = True
                 log.write('recoverable_error', {**self.view,'error':message,'attempt':attempt,
-                    'observation_time':observation['time'],'action_submitted':False})
+                    'observation_time':observation['time'],'action_submitted':phase == 'execution'})
                 plan = None
                 try:
                     try:
                         async with self.repair.lock:
                             await self.repair.start(RepairStart(source_run_id=run_id, description=
-                                f'Live experiment paused before submitting an action. Failure phase: {phase}. '
+                                ('Physical execution failed. The old motion has been stopped; it may have partially executed. '
+                                 'A fresh synchronized observation was captured after stopping. Retry means REPLAN from that new state, '
+                                 'never replay the old command. Do not change execution budgets or claim recovery before a new action succeeds. '
+                                 if phase == 'execution' else 'Live experiment paused before submitting an action. ')+
+                                f'Failure phase: {phase}. '
                                 f'Round: {round_number}. Authorized remaining recovery attempts: {budget-used+1}. '
                                 'Return a structured recovery plan. This is a new inference, not a replay of a motion. '
-                                'The current stage has not submitted a physical action. Original error: '+message),
-                                secrets=self.secrets(), parent_log=log)
+                                'Original error: '+message),
+                                secrets=secrets, parent_log=log)
                         try: await self.repair.task
                         except asyncio.CancelledError:
                             if asyncio.current_task().cancelling(): raise
@@ -194,7 +322,8 @@ class RecoveryCoordinator:
                             plan = None
                             notice = '已提出源码候选；请先停止实验，验证并应用修复、重启后端。当前适配器尚未更新，未自动重试。'
                         elif plan and plan.get('action') == 'retry':
-                            config, changes = self._settings(config, plan)
+                            config, changes = self._settings(config, plan,
+                                target_id=(owner.state.get('router_choice') or {}).get('target_id'))
                             notice = '诊断已给出恢复方案：'+plan.get('instruction','')
                             if changes: notice += ' 本次参数修正：'+json.dumps(changes,ensure_ascii=False)
                             log.write('recovery_plan',{'failure_id':recovery_id,'instruction':plan.get('instruction'),
@@ -204,7 +333,7 @@ class RecoveryCoordinator:
                     except asyncio.CancelledError: raise
                     except Exception as repair_error:
                         plan = None
-                        notice = '修复分析失败：'+redact(str(repair_error) or type(repair_error).__name__,self.secrets())
+                        notice = '修复分析失败：'+redact(str(repair_error) or type(repair_error).__name__,secrets)
                         log.write('recovery_diagnosis_error',{'failure_id':recovery_id,'message':notice})
                     self._check(owner, observation, run_id)
                     if not plan or plan.get('action') != 'retry' or not self.repair.config.auto_recover:
@@ -218,16 +347,29 @@ class RecoveryCoordinator:
                         live = getattr(owner,'config',None)
                         if live is None and hasattr(owner,'configs') and config is not None:
                             live = owner.configs.get(getattr(config,'kind',None))
-                        if live is not None and live.model_dump() != live_before:
-                            config = live.model_copy(deep=True)
+                        if live is not None and self._config_fingerprint(live) != live_before:
+                            resolve_model_config = getattr(owner, 'runtime_model_config', None)
+                            config = resolve_model_config(live) if resolve_model_config else live.model_copy(deep=True)
                             for name in ('api_key', 'harness_api_key'):
                                 secret = getattr(config, name, None)
+                                key = secret.get_secret_value() if secret is not None else ''
+                                if key and key not in log.secrets: log.secrets.append(key)
+                            router = getattr(config, 'router', None)
+                            if router is not None:
+                                for target in getattr(router, 'targets', ()):
+                                    secret = getattr(target, 'api_key', None)
+                                    key = secret.get_secret_value() if secret is not None else ''
+                                    if key and key not in log.secrets: log.secrets.append(key)
+                            for tool in getattr(config, 'autonomy_tools', ()):
+                                secret = getattr(tool, 'api_key', None)
                                 key = secret.get_secret_value() if secret is not None else ''
                                 if key and key not in log.secrets: log.secrets.append(key)
                         log.write('recovery_manual_settings',config.model_dump(exclude={'api_key', 'harness_api_key'}) if config else {})
                     self._check(owner, observation, run_id)
                     if self.repair.state.get('restart_required'): raise RuntimeError('源码变更尚未重启生效，未重试旧适配器。')
-                    feedback = ('Previous attempt failed before action submission: '+message+
+                    feedback = (('Previous physical action failed and may have partially executed. It has been stopped. '
+                        'Use the NEW observation to replan; never replay the previous motion blindly. Error: '
+                        if phase == 'execution' else 'Previous attempt failed before action submission: ')+message+
                         '\nCorrection: '+((plan or {}).get('instruction') or 'Return a valid result matching the exact provided schema; do not repeat an invalid or empty output.'))
                     attempt += 1
                     owner._recovery_configs[phase] = config

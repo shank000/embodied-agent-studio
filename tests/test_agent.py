@@ -18,6 +18,8 @@ from server.app import Worker
 from server.control import PoseAction, tcp_pose, solve_ik
 from server.simulation import Simulation
 
+from tests.worker_health import isolate_worker_health as setUpModule
+
 
 def action_at(pose, **changes):
     return PoseAction.model_validate({'status': 'move', **pose, 'gripper_open': 1., 'duration_s': .7,
@@ -140,15 +142,17 @@ class VisualLoopTests(unittest.TestCase):
         async def check():
             await self.worker.execute({'action': 'load', 'model': 'panda', 'scene_id': 'tabletop', 'task_id': 'reach_up'})
             agent = AgentController(self.worker)
+            agent.config = AgentConfig(provider='codex', model='visual-fixture', max_rounds=2)
             seen = []
             async def model_boundary(config, prompt, cameras):
                 info = json.loads(prompt)['observation']; seen.append(info)
                 pose = info['tcp']
                 if len(seen) == 1:
-                    pose['position_m'][2] += .02
+                    # The native controller settles a few millimeters below the target.
+                    pose['position_m'][2] += .027
                     return action_at(pose), None
                 return action_at(pose, status='done', explanation='已看到末端抬高。'), None
-            with patch('server.agent.codex_action', model_boundary):
+            with patch('server.agent.codex_action', model_boundary), patch('server.codex_auth.require_codex_login_configuration'):
                 await agent.start(AgentStart(task='抬高两厘米', evaluator_stop=False))
                 await asyncio.wait_for(agent.task, 20)
             self.assertEqual(agent.state['status'], 'verified', agent.state)
@@ -199,11 +203,12 @@ class VisualLoopTests(unittest.TestCase):
         async def check():
             await self.worker.execute({'action': 'load', 'model': 'panda'})
             agent = AgentController(self.worker); started = asyncio.Event()
+            agent.config = AgentConfig(provider='codex', model='visual-fixture')
             async def slow_model(config, prompt, cameras):
                 started.set(); await asyncio.sleep(10)
                 pose = json.loads(prompt)['observation']['tcp']; pose['position_m'][2] += .02
                 return action_at(pose), None
-            with patch('server.agent.codex_action', slow_model):
+            with patch('server.agent.codex_action', slow_model), patch('server.codex_auth.require_codex_login_configuration'):
                 await agent.start(AgentStart(task='等待中停止'))
                 await asyncio.wait_for(started.wait(), 5)
                 with self.worker.lock: before = self.worker.snapshot['time']
@@ -229,7 +234,7 @@ class VisualLoopTests(unittest.TestCase):
                 base_url='http://127.0.0.1:1/unused',auto_analyze=True))
             await self.worker.execute({'action':'load','model':'panda','scene_id':'tabletop','task_id':'reach_up'})
             agent=AgentController(self.worker)
-            agent.configure(AgentConfig(provider='compatible',model='local-visual-fixture',api_key='fixture-key'))
+            agent.configure(AgentConfig(provider='compatible',model='local-visual-fixture',api_key='fixture-key',max_rounds=2))
             agent.recovery=RecoveryCoordinator(repair)
             seen=[]
             @track_inference('agent_inference')
@@ -239,7 +244,7 @@ class VisualLoopTests(unittest.TestCase):
                 if len(seen)==1:raise ModelResponseError('模型正文为空，本轮未执行动作。',{'input_tokens':2,'output_tokens':3})
                 pose=payload['observation']['tcp']
                 if len(seen)==2:
-                    pose['position_m'][2]+=.02
+                    pose['position_m'][2]+=.027
                     action=action_at(pose)
                 else:action=action_at(pose,status='done',explanation='实际末端已抬高。')
                 usage={'input_tokens':2,'output_tokens':3}
@@ -282,7 +287,7 @@ class VisualLoopTests(unittest.TestCase):
         async def check():
             await self.worker.execute({'action': 'load', 'model': 'panda'})
             agent = AgentController(self.worker)
-            agent.configure(AgentConfig(provider='compatible', api_key='fixture-key'))
+            agent.configure(AgentConfig(provider='compatible', model='visual-fixture', api_key='fixture-key'))
             usage = {'completion_tokens': 4096, 'completion_tokens_details': {'reasoning_tokens': 4096}}
             async def truncated_model(*args):
                 raise ModelResponseError('模型输出被长度限制截断（finish_reason=length）。本轮未执行动作。', usage)

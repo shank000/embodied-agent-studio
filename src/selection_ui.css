@@ -1,0 +1,31 @@
+.selection-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px;min-width:0}
+.selection-count{font-size:12px;color:var(--slate-11);line-height:1.6}
+body.studio-ui .selection-toggle{font-size:12px;min-height:32px;padding:6px 12px;white-space:nowrap;flex-shrink:0}
+body.studio-ui .selection-scope[data-selection-mode=single] :is(.lab-method-toolbar,.lab-jobs-toolbar,#result-batch-controls,.run-select-control,[data-job-select],[name=method_ids]){display:none!important}
+body.studio-ui .selection-scope[data-selection-mode=single] :is(.lab-job-row,.run-select-row){grid-template-columns:minmax(0,1fr)}
+body.studio-ui #lab-view .selection-methods .lab-method-card{border:1px solid var(--slate-6);border-radius:8px;overflow:hidden;transition:background-color .15s,border-color .15s}
+body.studio-ui #lab-view .selection-methods .lab-method-card>label{padding:16px;cursor:pointer;outline-offset:-3px}
+body.studio-ui #lab-view .selection-methods .lab-method-card>.lab-method-actions{padding:0 16px 16px;gap:8px}
+body.studio-ui #lab-view .selection-methods .lab-method-card[data-selected=true]{background:#304aa5;border-color:#304aa5;color:#fff}
+body.studio-ui #lab-view .selection-methods .lab-method-card[data-selected=true]>label{background:transparent;color:#fff}
+body.studio-ui #lab-view .selection-methods .lab-method-card[data-selected=true]>label>span>strong{color:#fff}
+body.studio-ui #lab-view .selection-methods .lab-method-card[data-selected=true]>label>span>span{color:#e0e7ff}
+body.studio-ui #lab-view .selection-methods .lab-method-card[data-selected=true] .lab-method-actions button{background:#ffffff12;color:#fff;border-color:#ffffff50}
+body.studio-ui #lab-view .selection-methods .lab-method-card[data-selected=true] .lab-method-actions button:hover{background:#ffffff26}
+body.studio-ui #lab-view .selection-methods .lab-method-card[data-selected=true] :focus-visible{outline-color:#fff}
+body.studio-ui .selection-scope[data-selection-mode=batch] :is(.lab-method-toolbar,.lab-jobs-toolbar){padding:10px;border:1px solid var(--slate-6);border-radius:7px;background:var(--slate-2);flex-wrap:wrap}
+body.studio-ui #lab-view .selection-jobs[data-selection-mode=single] button[aria-current=true],
+body.studio-ui #lab-view .selection-jobs[data-selection-mode=batch] .lab-job-row:has(input:checked)>button,
+body.studio-ui .selection-results[data-selection-mode=single] .run-list-item.selected,
+body.studio-ui .selection-results[data-selection-mode=batch] .run-select-row:has(input:checked)>.run-list-item{background:#304aa5;color:#fff;border-color:#304aa5}
+body.studio-ui .selection-results[data-selection-mode=single] .run-list-item.selected :is(span,strong,p,small,em),
+body.studio-ui .selection-results[data-selection-mode=batch] .run-select-row:has(input:checked) .run-list-item :is(span,strong,p,small,em){color:#fff}
+body.studio-ui #lab-view .selection-jobs .lab-job-row>button{border-radius:7px;line-height:1.65;padding:12px 14px}
+body.studio-ui #lab-view .selection-jobs .lab-job-row{align-items:center;gap:10px}
+body.studio-ui #lab-view .selection-jobs .lab-job-row>input{margin:0}
+body.studio-ui #lab-view .selection-jobs .record-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;line-height:1.5}
+body.studio-ui #lab-view .selection-jobs .record-title strong{font-size:13px;font-weight:600}
+body.studio-ui #lab-view .selection-jobs .record-title>span{font-size:12px;opacity:.8}
+body.studio-ui #lab-view .selection-jobs .record-meta{display:block;font-size:12px;line-height:1.8;margin-top:6px;opacity:.8}
+body.studio-ui #lab-view .selection-methods .lab-method-card>label>span>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.7;font-size:12px}
+.selection-toolbar[hidden]{display:none!important}

@@ -1,0 +1,2738 @@
+{
+  "provider": "qwen",
+  "currency": "USD",
+  "source_url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+  "fetched_at": "2026-11-19T11:23:37.869228+00:00",
+  "models": [
+    {
+      "model": "MiniMax-M2.5",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.304,
+          "output_per_million": 1.213
+        }
+      }
+    },
+    {
+      "model": "ZHIPU/GLM-5.2",
+      "regions": {
+        "singapore": {
+          "input_per_million": 1.4,
+          "output_per_million": 4.4
+        }
+      }
+    },
+    {
+      "model": "ZHIPU/GLM-5.3",
+      "regions": {
+        "singapore": {
+          "input_per_million": 1.4,
+          "output_per_million": 4.4
+        }
+      }
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.4,
+          "output_per_million": 4.8
+        },
+        "china-beijing": {
+          "input_per_million": 1.65,
+          "output_per_million": 3.301
+        },
+        "eu": {
+          "input_per_million": 1.65,
+          "output_per_million": 3.301
+        }
+      }
+    },
+    {
+      "model": "glm-5",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.573,
+          "output_per_million": 2.58,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.573,
+              "output_per_million": 2.58
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 166000,
+              "input_per_million": 0.86,
+              "output_per_million": 3.154
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "glm-5.1",
+      "regions": {
+        "singapore": {
+          "input_per_million": 1.4,
+          "output_per_million": 4.4,
+          "long_context_threshold": 200000
+        },
+        "china-beijing": {
+          "input_per_million": 0.825,
+          "output_per_million": 3.301,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.825,
+              "output_per_million": 3.301
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 200000,
+              "input_per_million": 1.1,
+              "output_per_million": 3.851
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.825,
+          "output_per_million": 3.301,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.825,
+              "output_per_million": 3.301
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 200000,
+              "input_per_million": 1.1,
+              "output_per_million": 3.851
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.825,
+          "output_per_million": 3.301,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.825,
+              "output_per_million": 3.301
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 200000,
+              "input_per_million": 1.1,
+              "output_per_million": 3.851
+            }
+          ]
+        },
+        "japan": {
+          "input_per_million": 0.825,
+          "output_per_million": 3.301,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.825,
+              "output_per_million": 3.301
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 200000,
+              "input_per_million": 1.1,
+              "output_per_million": 3.851
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "glm-5.2",
+      "regions": {
+        "singapore": {
+          "input_per_million": 1.4,
+          "output_per_million": 4.4
+        },
+        "china-beijing": {
+          "input_per_million": 1.1,
+          "output_per_million": 3.851
+        },
+        "eu": {
+          "input_per_million": 1.1,
+          "output_per_million": 3.851
+        }
+      }
+    },
+    {
+      "model": "glm-5.2-fast-preview",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.8,
+          "output_per_million": 8.8
+        },
+        "china-beijing": {
+          "input_per_million": 2.2,
+          "output_per_million": 7.702
+        }
+      }
+    },
+    {
+      "model": "glm-5.3",
+      "regions": {
+        "singapore": {
+          "input_per_million": 1.4,
+          "output_per_million": 4.4
+        },
+        "china-beijing": {
+          "input_per_million": 1.131,
+          "output_per_million": 3.957
+        },
+        "eu": {
+          "input_per_million": 1.131,
+          "output_per_million": 3.957
+        },
+        "japan": {
+          "input_per_million": 1.131,
+          "output_per_million": 3.957
+        }
+      }
+    },
+    {
+      "model": "glm-5.3-prime",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.8,
+          "output_per_million": 8.8
+        }
+      }
+    },
+    {
+      "model": "kimi-k2.5",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.574,
+          "output_per_million": 3.011
+        },
+        "eu": {
+          "input_per_million": 0.574,
+          "output_per_million": 3.011
+        },
+        "us": {
+          "input_per_million": 0.574,
+          "output_per_million": 3.011
+        }
+      }
+    },
+    {
+      "model": "kimi-k2.5Context",
+      "regions": {
+        "japan": {
+          "input_per_million": 0.574,
+          "output_per_million": 3.011
+        }
+      }
+    },
+    {
+      "model": "kimi-k2.6",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.8939,
+          "output_per_million": 3.7131
+        }
+      }
+    },
+    {
+      "model": "kimi-k2.7-code",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.894,
+          "output_per_million": 3.713
+        },
+        "eu": {
+          "input_per_million": 0.894,
+          "output_per_million": 3.713
+        },
+        "us": {
+          "input_per_million": 0.894,
+          "output_per_million": 3.713
+        },
+        "singapore": {
+          "input_per_million": 0.95,
+          "output_per_million": 4.0
+        }
+      }
+    },
+    {
+      "model": "kimi-k2.7-codeContext",
+      "regions": {
+        "japan": {
+          "input_per_million": 0.894,
+          "output_per_million": 3.713
+        }
+      }
+    },
+    {
+      "model": "kimi-k3",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 2.827,
+          "output_per_million": 14.133
+        },
+        "eu": {
+          "input_per_million": 2.827,
+          "output_per_million": 14.133
+        },
+        "singapore": {
+          "input_per_million": 3.0,
+          "output_per_million": 15.0
+        }
+      }
+    },
+    {
+      "model": "kimi-k3Context",
+      "regions": {
+        "japan": {
+          "input_per_million": 2.827,
+          "output_per_million": 14.133
+        }
+      }
+    },
+    {
+      "model": "mindlab/macaron-v1-tall",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.45,
+          "output_per_million": 2.6
+        }
+      }
+    },
+    {
+      "model": "mindlab/macaron-v1.1-coding-venti",
+      "regions": {
+        "singapore": {
+          "input_per_million": 1.19,
+          "output_per_million": 3.74
+        }
+      }
+    },
+    {
+      "model": "mindlab/macaron-v1.1-venti",
+      "regions": {
+        "singapore": {
+          "input_per_million": 1.19,
+          "output_per_million": 3.74
+        }
+      }
+    },
+    {
+      "model": "qwen-deep-research",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 7.742,
+          "output_per_million": 23.367
+        }
+      }
+    },
+    {
+      "model": "qwen-doc-turbo",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.087,
+          "output_per_million": 0.144
+        }
+      }
+    },
+    {
+      "model": "qwen-flash",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.022,
+          "output_per_million": 0.216,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.022,
+              "output_per_million": 0.216
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.087,
+              "output_per_million": 0.861
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.173,
+              "output_per_million": 1.721
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.022,
+          "output_per_million": 0.216,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.022,
+              "output_per_million": 0.216
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.087,
+              "output_per_million": 0.861
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.173,
+              "output_per_million": 1.721
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen-flash-2025-07-28",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.022,
+          "output_per_million": 0.216,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.022,
+              "output_per_million": 0.216
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.087,
+              "output_per_million": 0.861
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.173,
+              "output_per_million": 1.721
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.022,
+          "output_per_million": 0.216,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.022,
+              "output_per_million": 0.216
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.087,
+              "output_per_million": 0.861
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.173,
+              "output_per_million": 1.721
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen-flash-character",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.05,
+          "output_per_million": 0.4
+        },
+        "china-beijing": {
+          "input_per_million": 0.034,
+          "output_per_million": 0.203
+        },
+        "us": {
+          "input_per_million": 0.034,
+          "output_per_million": 0.203
+        }
+      }
+    },
+    {
+      "model": "qwen-math-plus-2024-09-19",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.574,
+          "output_per_million": 1.721
+        }
+      }
+    },
+    {
+      "model": "qwen-max",
+      "regions": {
+        "singapore": {
+          "input_per_million": 1.6,
+          "output_per_million": 6.4
+        },
+        "china-beijing": {
+          "input_per_million": 0.345,
+          "output_per_million": 1.377
+        }
+      }
+    },
+    {
+      "model": "qwen-mt-flash",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.16,
+          "output_per_million": 0.49
+        },
+        "china-beijing": {
+          "input_per_million": 0.101,
+          "output_per_million": 0.28
+        },
+        "eu": {
+          "input_per_million": 0.101,
+          "output_per_million": 0.28
+        },
+        "us": {
+          "input_per_million": 0.101,
+          "output_per_million": 0.28
+        }
+      }
+    },
+    {
+      "model": "qwen-mt-lite",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.12,
+          "output_per_million": 0.36
+        },
+        "china-beijing": {
+          "input_per_million": 0.086,
+          "output_per_million": 0.229
+        },
+        "eu": {
+          "input_per_million": 0.086,
+          "output_per_million": 0.229
+        }
+      }
+    },
+    {
+      "model": "qwen-mt-plus",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.46,
+          "output_per_million": 7.37
+        },
+        "china-beijing": {
+          "input_per_million": 0.259,
+          "output_per_million": 0.775
+        },
+        "eu": {
+          "input_per_million": 0.259,
+          "output_per_million": 0.775
+        },
+        "us": {
+          "input_per_million": 0.259,
+          "output_per_million": 0.775
+        }
+      }
+    },
+    {
+      "model": "qwen-plus",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.4,
+          "output_per_million": null,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.4,
+              "output_per_million": null
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.2,
+              "output_per_million": null
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": null,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": null
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.345,
+              "output_per_million": null
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.689,
+              "output_per_million": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen-plus-2024-12-20",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.287
+        }
+      }
+    },
+    {
+      "model": "qwen-plus-2025-01-12",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.287
+        }
+      }
+    },
+    {
+      "model": "qwen-plus-2025-01-25",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.287
+        }
+      }
+    },
+    {
+      "model": "qwen-plus-2025-04-28",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.4,
+          "output_per_million": null
+        },
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": null
+        }
+      }
+    },
+    {
+      "model": "qwen-plus-2025-07-14",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.4,
+          "output_per_million": null
+        },
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": null
+        }
+      }
+    },
+    {
+      "model": "qwen-plus-2025-12-01",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.4,
+          "output_per_million": null,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.4,
+              "output_per_million": null
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.2,
+              "output_per_million": null
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": null,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": null
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.345,
+              "output_per_million": null
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.689,
+              "output_per_million": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen-plus-character",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.5,
+          "output_per_million": 1.4
+        },
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.287
+        },
+        "eu": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.287
+        },
+        "us": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.287
+        },
+        "japan": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.287
+        }
+      }
+    },
+    {
+      "model": "qwen-plus-character-ja",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.5,
+          "output_per_million": 1.4
+        }
+      }
+    },
+    {
+      "model": "qwen-plus-latest",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.4,
+          "output_per_million": null,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.4,
+              "output_per_million": null
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.2,
+              "output_per_million": null
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": null,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": null
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.345,
+              "output_per_million": null
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.689,
+              "output_per_million": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen-tts-flash",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.23,
+          "output_per_million": 1.434
+        }
+      }
+    },
+    {
+      "model": "qwen-vl-ocr",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.07,
+          "output_per_million": 0.16
+        },
+        "china-beijing": {
+          "input_per_million": 0.043,
+          "output_per_million": 0.072
+        },
+        "eu": {
+          "input_per_million": 0.043,
+          "output_per_million": 0.072
+        },
+        "us": {
+          "input_per_million": 0.043,
+          "output_per_million": 0.072
+        }
+      }
+    },
+    {
+      "model": "qwen-vl-ocr-2024-10-28",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.717,
+          "output_per_million": 0.717
+        }
+      }
+    },
+    {
+      "model": "qwen-vl-ocr-2025-11-20",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.07,
+          "output_per_million": 0.16
+        },
+        "china-beijing": {
+          "input_per_million": 0.043,
+          "output_per_million": 0.072
+        },
+        "eu": {
+          "input_per_million": 0.043,
+          "output_per_million": 0.072
+        },
+        "us": {
+          "input_per_million": 0.043,
+          "output_per_million": 0.072
+        }
+      }
+    },
+    {
+      "model": "qwen2-vl-72b-instruct",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 2.294,
+          "output_per_million": 6.881
+        }
+      }
+    },
+    {
+      "model": "qwen3-coder-flash",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.3,
+          "output_per_million": 1.5,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.3,
+              "output_per_million": 1.5
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 128000,
+              "input_per_million": 0.5,
+              "output_per_million": 2.5
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.8,
+              "output_per_million": 4.0
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.6,
+              "output_per_million": 9.6
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.144,
+          "output_per_million": 0.574,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.144,
+              "output_per_million": 0.574
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 128000,
+              "input_per_million": 0.216,
+              "output_per_million": 0.861
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.359,
+              "output_per_million": 1.434
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.717,
+              "output_per_million": 3.584
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.144,
+          "output_per_million": 0.574,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.144,
+              "output_per_million": 0.574
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 128000,
+              "input_per_million": 0.216,
+              "output_per_million": 0.861
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.359,
+              "output_per_million": 1.434
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.717,
+              "output_per_million": 3.584
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.144,
+          "output_per_million": 0.574,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.144,
+              "output_per_million": 0.574
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 128000,
+              "input_per_million": 0.216,
+              "output_per_million": 0.861
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.359,
+              "output_per_million": 1.434
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.717,
+              "output_per_million": 3.584
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3-coder-flash-2025-07-28",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.3,
+          "output_per_million": 1.5,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.3,
+              "output_per_million": 1.5
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 128000,
+              "input_per_million": 0.5,
+              "output_per_million": 2.5
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.8,
+              "output_per_million": 4.0
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.6,
+              "output_per_million": 9.6
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.144,
+          "output_per_million": 0.574,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.144,
+              "output_per_million": 0.574
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 128000,
+              "input_per_million": 0.216,
+              "output_per_million": 0.861
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.359,
+              "output_per_million": 1.434
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.717,
+              "output_per_million": 3.584
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.144,
+          "output_per_million": 0.574,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.144,
+              "output_per_million": 0.574
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 128000,
+              "input_per_million": 0.216,
+              "output_per_million": 0.861
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.359,
+              "output_per_million": 1.434
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.717,
+              "output_per_million": 3.584
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.144,
+          "output_per_million": 0.574,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.144,
+              "output_per_million": 0.574
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 128000,
+              "input_per_million": 0.216,
+              "output_per_million": 0.861
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.359,
+              "output_per_million": 1.434
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.717,
+              "output_per_million": 3.584
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3-vl-plus",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.2,
+          "output_per_million": 1.6,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.2,
+              "output_per_million": 1.6
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 128000,
+              "input_per_million": 0.3,
+              "output_per_million": 2.4
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.6,
+              "output_per_million": 4.8
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.143,
+          "output_per_million": 1.434,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.143,
+              "output_per_million": 1.434
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 128000,
+              "input_per_million": 0.215,
+              "output_per_million": 2.15
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.43,
+              "output_per_million": 4.301
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.143,
+          "output_per_million": 1.434,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.143,
+              "output_per_million": 1.434
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 128000,
+              "input_per_million": 0.215,
+              "output_per_million": 2.15
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.43,
+              "output_per_million": 4.301
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.5-122b-a10b",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.4,
+          "output_per_million": 3.2,
+          "long_context_threshold": 256000
+        },
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.917,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": 0.917
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.287,
+              "output_per_million": 2.294
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.917,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": 0.917
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.287,
+              "output_per_million": 2.294
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.917,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": 0.917
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.287,
+              "output_per_million": 2.294
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.5-27b",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.3,
+          "output_per_million": 2.4,
+          "long_context_threshold": 256000
+        },
+        "china-beijing": {
+          "input_per_million": 0.086,
+          "output_per_million": 0.688,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.086,
+              "output_per_million": 0.688
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.258,
+              "output_per_million": 2.064
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.086,
+          "output_per_million": 0.688,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.086,
+              "output_per_million": 0.688
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.258,
+              "output_per_million": 2.064
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.086,
+          "output_per_million": 0.688,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.086,
+              "output_per_million": 0.688
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.258,
+              "output_per_million": 2.064
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.5-35b-a3b",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.25,
+          "output_per_million": 2.0,
+          "long_context_threshold": 256000
+        },
+        "china-beijing": {
+          "input_per_million": 0.057,
+          "output_per_million": 0.459,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.057,
+              "output_per_million": 0.459
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.229,
+              "output_per_million": 1.835
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.057,
+          "output_per_million": 0.459,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.057,
+              "output_per_million": 0.459
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.229,
+              "output_per_million": 1.835
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.057,
+          "output_per_million": 0.459,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.057,
+              "output_per_million": 0.459
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.229,
+              "output_per_million": 1.835
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.5-397b-a17b",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.6,
+          "output_per_million": 3.6,
+          "long_context_threshold": 256000
+        },
+        "china-beijing": {
+          "input_per_million": 0.172,
+          "output_per_million": 1.032,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.172,
+              "output_per_million": 1.032
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.43,
+              "output_per_million": 2.58
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.172,
+          "output_per_million": 1.032,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.172,
+              "output_per_million": 1.032
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.43,
+              "output_per_million": 2.58
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.172,
+          "output_per_million": 1.032,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.172,
+              "output_per_million": 1.032
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.43,
+              "output_per_million": 2.58
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.5-flash",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.029,
+          "output_per_million": 0.287,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.029,
+              "output_per_million": 0.287
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.115,
+              "output_per_million": 1.147
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.172,
+              "output_per_million": 1.72
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.029,
+          "output_per_million": 0.287,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.029,
+              "output_per_million": 0.287
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.115,
+              "output_per_million": 1.147
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.172,
+              "output_per_million": 1.72
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.5-flash-2026-02-23",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.029,
+          "output_per_million": 0.287,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.029,
+              "output_per_million": 0.287
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.115,
+              "output_per_million": 1.147
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.172,
+              "output_per_million": 1.72
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.029,
+          "output_per_million": 0.287,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.029,
+              "output_per_million": 0.287
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.115,
+              "output_per_million": 1.147
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.172,
+              "output_per_million": 1.72
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.5-ocr",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.069,
+          "output_per_million": 0.275
+        }
+      }
+    },
+    {
+      "model": "qwen3.5-plus",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.4,
+          "output_per_million": 2.4,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.4,
+              "output_per_million": 2.4
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.5,
+              "output_per_million": 3.0
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.688,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": 0.688
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.287,
+              "output_per_million": 1.72
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.573,
+              "output_per_million": 3.44
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.688,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": 0.688
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.287,
+              "output_per_million": 1.72
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.573,
+              "output_per_million": 3.44
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.688,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": 0.688
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.287,
+              "output_per_million": 1.72
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.573,
+              "output_per_million": 3.44
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.5-plus-2026-02-15",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.4,
+          "output_per_million": 2.4,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.4,
+              "output_per_million": 2.4
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.5,
+              "output_per_million": 3.0
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.688,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": 0.688
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.287,
+              "output_per_million": 1.72
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.573,
+              "output_per_million": 3.44
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.688,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": 0.688
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.287,
+              "output_per_million": 1.72
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.573,
+              "output_per_million": 3.44
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.688,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": 0.688
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.287,
+              "output_per_million": 1.72
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.573,
+              "output_per_million": 3.44
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.5-plus-2026-04-20",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.4,
+          "output_per_million": 2.4,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.4,
+              "output_per_million": 2.4
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.5,
+              "output_per_million": 3.0
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.115,
+          "output_per_million": 0.688,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 128000,
+              "input_per_million": 0.115,
+              "output_per_million": 0.688
+            },
+            {
+              "min_exclusive": 128000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.287,
+              "output_per_million": 1.72
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.573,
+              "output_per_million": 3.44
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.6-27b",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.6,
+          "output_per_million": 3.6,
+          "long_context_threshold": 256000
+        },
+        "china-beijing": {
+          "input_per_million": 0.412564,
+          "output_per_million": 2.475384,
+          "long_context_threshold": 256000
+        }
+      }
+    },
+    {
+      "model": "qwen3.6-35b-a3b",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.375,
+          "output_per_million": 2.25,
+          "long_context_threshold": 256000
+        },
+        "china-beijing": {
+          "input_per_million": 0.248,
+          "output_per_million": 1.485,
+          "long_context_threshold": 256000
+        },
+        "eu": {
+          "input_per_million": 0.248,
+          "output_per_million": 1.485,
+          "long_context_threshold": 256000
+        },
+        "us": {
+          "input_per_million": 0.248,
+          "output_per_million": 1.485,
+          "long_context_threshold": 256000
+        }
+      }
+    },
+    {
+      "model": "qwen3.6-flash",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.165,
+          "output_per_million": 0.99,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.99
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.66,
+              "output_per_million": 3.961
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.165,
+          "output_per_million": 0.99,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.99
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.66,
+              "output_per_million": 3.961
+            }
+          ]
+        },
+        "japan": {
+          "input_per_million": 0.165,
+          "output_per_million": 0.99,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.99
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.66,
+              "output_per_million": 3.961
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.6-flash-2026-04-16",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.165,
+          "output_per_million": 0.99,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.99
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.66,
+              "output_per_million": 3.961
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.165,
+          "output_per_million": 0.99,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.99
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.66,
+              "output_per_million": 3.961
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.165,
+          "output_per_million": 0.99,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.99
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.66,
+              "output_per_million": 3.961
+            }
+          ]
+        },
+        "japan": {
+          "input_per_million": 0.165,
+          "output_per_million": 0.99,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.99
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.66,
+              "output_per_million": 3.961
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.6-plus",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.5,
+          "output_per_million": 3.0,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.5,
+              "output_per_million": 3.0
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 2.0,
+              "output_per_million": 6.0
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.276,
+          "output_per_million": 1.651,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.276,
+              "output_per_million": 1.651
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.101,
+              "output_per_million": 6.602
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.276,
+          "output_per_million": 1.651,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.276,
+              "output_per_million": 1.651
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.101,
+              "output_per_million": 6.602
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.276,
+          "output_per_million": 1.651,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.276,
+              "output_per_million": 1.651
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.101,
+              "output_per_million": 6.602
+            }
+          ]
+        },
+        "japan": {
+          "input_per_million": 0.5,
+          "output_per_million": 1.651,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.5,
+              "output_per_million": 1.651
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 2.0,
+              "output_per_million": 6.602
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.6-plus-2026-04-02",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.5,
+          "output_per_million": 3.0,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.5,
+              "output_per_million": 3.0
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 2.0,
+              "output_per_million": 6.0
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.276,
+          "output_per_million": 1.651,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.276,
+              "output_per_million": 1.651
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.101,
+              "output_per_million": 6.602
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.276,
+          "output_per_million": 1.651,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.276,
+              "output_per_million": 1.651
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.101,
+              "output_per_million": 6.602
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.276,
+          "output_per_million": 1.651,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.276,
+              "output_per_million": 1.651
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.101,
+              "output_per_million": 6.602
+            }
+          ]
+        },
+        "japan": {
+          "input_per_million": 0.5,
+          "output_per_million": 1.651,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.5,
+              "output_per_million": 1.651
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 2.0,
+              "output_per_million": 6.602
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.7-flash",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.03,
+          "output_per_million": 0.13,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.03,
+              "output_per_million": 0.13
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.1,
+              "output_per_million": 0.4
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.2,
+              "output_per_million": 0.8
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.028,
+          "output_per_million": 0.11,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.028,
+              "output_per_million": 0.11
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.083,
+              "output_per_million": 0.33
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.66
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.028,
+          "output_per_million": 0.11,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.028,
+              "output_per_million": 0.11
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.083,
+              "output_per_million": 0.33
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.66
+            }
+          ]
+        },
+        "japan": {
+          "input_per_million": 0.028,
+          "output_per_million": 0.11,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.028,
+              "output_per_million": 0.11
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.083,
+              "output_per_million": 0.33
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.66
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.7-flash-2026-07-15",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.03,
+          "output_per_million": 0.13,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.03,
+              "output_per_million": 0.13
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.1,
+              "output_per_million": 0.4
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.2,
+              "output_per_million": 0.8
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.028,
+          "output_per_million": 0.11,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.028,
+              "output_per_million": 0.11
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.083,
+              "output_per_million": 0.33
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.66
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.028,
+          "output_per_million": 0.11,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.028,
+              "output_per_million": 0.11
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.083,
+              "output_per_million": 0.33
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.66
+            }
+          ]
+        },
+        "japan": {
+          "input_per_million": 0.028,
+          "output_per_million": 0.11,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 32000,
+              "input_per_million": 0.028,
+              "output_per_million": 0.11
+            },
+            {
+              "min_exclusive": 32000,
+              "max_inclusive": 256000,
+              "input_per_million": 0.083,
+              "output_per_million": 0.33
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.165,
+              "output_per_million": 0.66
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.7-max",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.5,
+          "output_per_million": 7.5,
+          "long_context_threshold": 1000000
+        },
+        "china-beijing": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "eu": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "japan": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        }
+      }
+    },
+    {
+      "model": "qwen3.7-max-2026-05-17",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.5,
+          "output_per_million": 7.5,
+          "long_context_threshold": 1000000
+        }
+      }
+    },
+    {
+      "model": "qwen3.7-max-2026-05-20",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.5,
+          "output_per_million": 7.5,
+          "long_context_threshold": 1000000
+        },
+        "china-beijing": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "eu": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "us": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "japan": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        }
+      }
+    },
+    {
+      "model": "qwen3.7-max-2026-06-08",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.5,
+          "output_per_million": 7.5,
+          "long_context_threshold": 1000000
+        },
+        "china-beijing": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "eu": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "us": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        }
+      }
+    },
+    {
+      "model": "qwen3.7-max-preview",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.5,
+          "output_per_million": 7.5,
+          "long_context_threshold": 1000000
+        }
+      }
+    },
+    {
+      "model": "qwen3.7-plus-2026-05-26",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.4,
+          "output_per_million": 1.6,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.4,
+              "output_per_million": 1.6
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 1.2,
+              "output_per_million": 4.8
+            }
+          ]
+        },
+        "china-beijing": {
+          "input_per_million": 0.276,
+          "output_per_million": 1.101,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.276,
+              "output_per_million": 1.101
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.826,
+              "output_per_million": 3.301
+            }
+          ]
+        },
+        "eu": {
+          "input_per_million": 0.276,
+          "output_per_million": 1.101,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.276,
+              "output_per_million": 1.101
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.826,
+              "output_per_million": 3.301
+            }
+          ]
+        },
+        "us": {
+          "input_per_million": 0.276,
+          "output_per_million": 1.101,
+          "input_token_tiers": [
+            {
+              "min_exclusive": 0,
+              "max_inclusive": 256000,
+              "input_per_million": 0.276,
+              "output_per_million": 1.101
+            },
+            {
+              "min_exclusive": 256000,
+              "max_inclusive": 1000000,
+              "input_per_million": 0.826,
+              "output_per_million": 3.301
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen3.8-2.4t-a95b",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.0,
+          "output_per_million": 6.0,
+          "long_context_threshold": 1000000
+        },
+        "china-beijing": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        }
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.5,
+          "output_per_million": 3.0,
+          "long_context_threshold": 1000000
+        },
+        "china-beijing": {
+          "input_per_million": 0.424,
+          "output_per_million": 1.696,
+          "long_context_threshold": 1000000
+        }
+      }
+    },
+    {
+      "model": "qwen3.8-flash",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.15,
+          "output_per_million": 0.47,
+          "long_context_threshold": 1000000,
+          "cached_input_per_million": 0.016,
+          "explicit_cache_write_per_million": 0.2,
+          "explicit_cache_read_per_million": 0.016,
+          "cache_source_url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash"
+        },
+        "china-beijing": {
+          "input_per_million": 0.113,
+          "output_per_million": 0.382,
+          "long_context_threshold": 1000000,
+          "cached_input_per_million": 0.014,
+          "explicit_cache_write_per_million": 0.177,
+          "explicit_cache_read_per_million": 0.014,
+          "cache_source_url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash"
+        },
+        "japan": {
+          "input_per_million": 0.113,
+          "output_per_million": 0.382,
+          "long_context_threshold": 1000000,
+          "cached_input_per_million": 0.014,
+          "explicit_cache_write_per_million": 0.177,
+          "explicit_cache_read_per_million": 0.014,
+          "cache_source_url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash"
+        }
+      }
+    },
+    {
+      "model": "qwen3.8-max",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.0,
+          "output_per_million": 6.0,
+          "long_context_threshold": 1000000
+        },
+        "china-beijing": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "eu": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "japan": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        }
+      }
+    },
+    {
+      "model": "qwen3.8-max-0902",
+      "regions": {
+        "singapore": {
+          "input_per_million": 2.0,
+          "output_per_million": 6.0,
+          "long_context_threshold": 1000000
+        },
+        "china-beijing": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "eu": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "us": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        },
+        "japan": {
+          "input_per_million": 1.65,
+          "output_per_million": 4.951,
+          "long_context_threshold": 1000000
+        }
+      }
+    },
+    {
+      "model": "qwen3.8-omni-flash",
+      "regions": {
+        "singapore": {
+          "input_per_million": 0.15,
+          "output_per_million": 0.47,
+          "cached_input_per_million": 0.016
+        },
+        "china-beijing": {
+          "input_per_million": 0.113,
+          "output_per_million": 0.382,
+          "cached_input_per_million": 0.014
+        },
+        "japan": {
+          "input_per_million": 0.113,
+          "output_per_million": 0.382,
+          "cached_input_per_million": 0.014
+        },
+        "eu": {
+          "input_per_million": 0.113,
+          "output_per_million": 0.382,
+          "cached_input_per_million": 0.014
+        },
+        "us": {
+          "input_per_million": 0.113,
+          "output_per_million": 0.382,
+          "cached_input_per_million": 0.014
+        }
+      }
+    },
+    {
+      "model": "qwen4-max",
+      "regions": {
+        "singapore": {
+          "input_per_million": 1.5,
+          "output_per_million": 4.5,
+          "cache_write_5m_per_million": 1.875,
+          "cache_write_1h_per_million": 3.0,
+          "cached_input_per_million": 0.075,
+          "long_context_threshold": 1000000
+        },
+        "china-beijing": {
+          "input_per_million": 1.413,
+          "output_per_million": 4.24,
+          "cache_write_5m_per_million": 1.767,
+          "cache_write_1h_per_million": 2.827,
+          "cached_input_per_million": 0.071,
+          "long_context_threshold": 1000000
+        },
+        "eu": {
+          "input_per_million": 1.413,
+          "output_per_million": 4.24,
+          "cache_write_5m_per_million": 1.767,
+          "cache_write_1h_per_million": 2.827,
+          "cached_input_per_million": 0.071,
+          "long_context_threshold": 1000000
+        },
+        "us": {
+          "input_per_million": 1.413,
+          "output_per_million": 4.24,
+          "cache_write_5m_per_million": 1.767,
+          "cache_write_1h_per_million": 2.827,
+          "cached_input_per_million": 0.071,
+          "long_context_threshold": 1000000
+        },
+        "japan": {
+          "input_per_million": 1.413,
+          "output_per_million": 4.24,
+          "cache_write_5m_per_million": 1.767,
+          "cache_write_1h_per_million": 2.827,
+          "cached_input_per_million": 0.071,
+          "long_context_threshold": 1000000
+        }
+      }
+    },
+    {
+      "model": "tongyi-intent-detect-v3",
+      "regions": {
+        "china-beijing": {
+          "input_per_million": 0.058,
+          "output_per_million": 0.144
+        }
+      }
+    }
+  ],
+  "issues": [],
+  "service_tier": "standard",
+  "scope": "first_party_public_token_rates"
+}

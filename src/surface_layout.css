@@ -1,0 +1,41 @@
+/* Bound content to its panel instead of hiding page overflow or shrinking type. */
+body.studio-ui[data-studio-page=workspace] .workspace-context-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+body.studio-ui[data-studio-page=workspace] .workspace-context-actions .shell-page-actions{display:flex;align-items:center;margin:0;padding:0;gap:8px}
+body.studio-ui[data-studio-page=workspace] .workspace-context-actions :is(button,.tieract-menu>summary){font-size:12px;min-height:34px;padding:7px 10px;white-space:nowrap}
+@media(max-width:900px){body.studio-ui[data-studio-page=workspace] .tieract-context-line{grid-template-columns:minmax(0,1fr)}body.studio-ui[data-studio-page=workspace] .workspace-context-actions{justify-content:flex-start}}
+body.studio-ui :is(dialog,.panel,.rsi-card,.lab-pane,.comparison-card){box-sizing:border-box}
+body.studio-ui :is(.lab-columns,.rsi-main-grid,.rsi-bottom-grid,.logs-layout,.comparison-grid)>*{min-width:0}
+body.studio-ui :is(.lab-fields,.rsi-fields,.config-columns,.analysis-filters)>*{min-width:0;max-width:100%}
+body.studio-ui :is(.rsi-card-heading,.comparison-card-heading,.evaluation-heading,.cost-panel-heading,.log-detail-heading,.lab-method-detail-head){flex-wrap:wrap;gap:10px 16px}
+body.studio-ui :is(.rsi-card-heading,.comparison-card-heading,.log-detail-heading)>:first-child{min-width:0;overflow-wrap:anywhere}
+body.studio-ui :is(.result-dialog-actions,.router-buttons,.rsi-version-actions){display:flex;flex-wrap:wrap;gap:8px}
+body.studio-ui :is(.result-dialog-actions,.router-buttons,.rsi-version-actions)>button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+body.studio-ui :is(.rsi-fields,.config-form,.lab-fields,.analysis-filters) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+body.studio-ui .result-management-dialog{max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+body.studio-ui :is(.result-batch-delete-list,.result-delete-name,.config-error,.connection-validation){min-width:0;overflow-wrap:anywhere}
+body.studio-ui #policy-config-dialog[data-surface-layout]{width:680px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);padding:0;overflow:hidden;scrollbar-gutter:auto}
+body.studio-ui #policy-config-dialog[data-surface-layout][open]{display:flex;flex-direction:column}
+body.studio-ui #policy-config-dialog .surface-dialog-header{position:relative;flex:none;padding:20px 24px;border-bottom:1px solid var(--slate-6);min-height:64px;box-sizing:border-box}
+body.studio-ui #policy-config-dialog h2{margin:0 44px 0 0;font-size:18px;line-height:1.5}
+body.studio-ui #policy-config-dialog .dialog-close{top:16px;right:24px}
+body.studio-ui #policy-config-form{display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:0;margin:0}
+body.studio-ui #policy-config-dialog .surface-dialog-fields{display:grid;gap:16px;padding:20px 24px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+body.studio-ui #policy-config-dialog .surface-dialog-actions{display:grid;gap:10px;padding:14px 24px;border-top:1px solid var(--slate-6);background:var(--white);flex:none}
+body.studio-ui #policy-config-dialog .surface-dialog-actions>p{margin:0;max-height:20dvh;overflow:auto}
+body.studio-ui #policy-config-dialog .config-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+body.studio-ui #policy-config-dialog label{font-size:13px;gap:6px;line-height:1.6}
+body.studio-ui #agent-config-dialog .model-setup-basics>.tieract-capability-action{display:flex;align-self:stretch}
+body.studio-ui #lab-view :is(.lab-method-detail,.lab-attempt,.lab-usage-panel,.lab-history>*){min-width:0}
+body.studio-ui #lab-view .lab-attempt-head{flex-wrap:wrap}
+body.studio-ui #lab-view :is(.lab-tabs,.lab-actions,.lab-method-actions){max-width:100%}
+body.studio-ui #lab-view .lab-timeline-task select{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media(max-width:900px){body.studio-ui .rsi-protocol-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ body.studio-ui #policy-config-dialog[data-surface-layout]{max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}
+ body.studio-ui #policy-config-dialog :is(.surface-dialog-header,.surface-dialog-fields,.surface-dialog-actions){padding-inline:16px}
+ body.studio-ui #policy-config-dialog .dialog-close{right:16px}
+ body.studio-ui #policy-config-dialog .config-columns,body.studio-ui :is(.rsi-protocol-fields,.rsi-budget-fields){grid-template-columns:minmax(0,1fr)}
+ body.studio-ui :is(.result-dialog-actions,.rsi-version-actions)>button{flex:1 1 120px}
+ body.studio-ui #lab-view .lab-timeline-heading{align-items:flex-start}
+ body.studio-ui #lab-view .lab-timeline-heading h3{flex-basis:100%}
+}

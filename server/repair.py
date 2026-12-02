@@ -15,8 +15,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from .data_paths import data_path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -30,7 +32,7 @@ from .agent import (AgentConfig, invoke_agent_action, validate_agent_access,
 from .runlog import RunLog, CURRENT_LOG, LIVE_RUNS, run_folder, list_runs
 
 ROOT = Path(__file__).resolve().parents[1]
-REPAIRS = ROOT / 'artifacts' / 'repairs'
+REPAIRS = data_path('artifacts', 'repairs')
 EDITABLE = ('server/agent.py', 'server/policy.py', 'server/decision.py',
             'server/model_capabilities.py', 'server/policy_service.py', 'server/composition.py')
 REGRESSION = 'tests/test_repair_candidate.py'
@@ -38,7 +40,8 @@ SKILL_DIR = Path(__file__).with_name('repair_skills')
 
 
 class RepairConfig(AgentConfig):
-    model: str = 'gpt-6-astra'
+    harness_mode: Literal['action'] = 'action'
+    model: str = ''
     reasoning: str | None = 'high'
     timeout_s: int = Field(default=300, ge=15, strict=True)
     extra_instructions: str = Field(default='', max_length=3000)
@@ -123,7 +126,9 @@ def system_contract():
             'Return one JSON instance of the supplied repair proposal schema. '
             'Explain diagnosis, evidence and advice in Chinese. Do not use tools, shell or files. '
             'For a paused live experiment, provide a structured recovery plan: retry means one bounded '
-            'new inference at the same observation, never replay a previous physical command. '
+            'new inference, never replay a previous physical command. Inference failures reuse the unchanged observation; '
+            'physical execution failures require the newly captured stopped observation. Diagnose the action, progress and '
+            'controller feedback; recommend smaller or corrected targets when supported by evidence. '
             'Give a short corrective instruction for invalid/empty JSON, or an evidenced settings correction. '
             'Use stop for unavailable credentials, missing evidence, unsafe recovery or code requiring restart. '
             'Do not call a source edit applied or effective before validation/restart. '
@@ -154,7 +159,7 @@ def source_context(run_id, description, secrets=()):
             for line in handle:
                 try: event = json.loads(line)
                 except ValueError: continue
-                if event.get('event') in ('start', 'inference', 'model_output', 'error', 'recoverable_error', 'cleanup_error', 'finish'):
+                if event.get('event') in ('start', 'inference', 'model_output', 'error', 'recoverable_error', 'execution_error', 'recovery_observation', 'cleanup_error', 'finish'):
                     # Inference records duplicate the raw output and its reasoning.
                     # Keep call/error metadata and the actual output once, without
                     # filling the diagnostic prompt with long reasoning transcripts.
@@ -215,15 +220,20 @@ def prepare_edits(root, edits):
 
 
 class RepairController:
-    def __init__(self, root=ROOT):
+    def __init__(self, root=ROOT, *, repairs_dir=None):
         self.root = Path(root)
+        self.repairs_dir = (
+            Path(repairs_dir) if repairs_dir is not None
+            else (REPAIRS if self.root.resolve() == ROOT.resolve() else self.root / 'artifacts' / 'repairs')
+        )
         self.config = RepairConfig()
+        self.model_config_resolver = None
         self.lock = asyncio.Lock()
         self.task = None
         self._clock = None
         self.state = {'active': False, 'status': 'idle', 'message': '选择一个报错实验，配置编码模型后分析。'}
         self.current = None
-        pointer = self.root/'artifacts/repairs/last_applied.json'
+        pointer = self.repairs_dir / 'last_applied.json'
         if pointer.exists():
             try:
                 saved = json.loads(pointer.read_text(encoding='utf-8'))
@@ -239,11 +249,22 @@ class RepairController:
                 self.state = manifest['state']
                 if self.state.get('status') == 'applied':
                     self.state.update(restart_required=False, message='已重启载入修复后的源码；仍可恢复应用前版本。')
+                elif self.state.get('status') == 'restored':
+                    self.state.update(restart_required=False, message='已重启载入恢复后的原始源码。')
             except (OSError, ValueError, KeyError, TypeError) as exc:
                 self.state['message'] = f'上次修复恢复信息无法读取：{exc}'
 
+    def runtime_model_config(self, config=None):
+        settings = self.config if config is None else config
+        resolved = self.model_config_resolver(settings) if self.model_config_resolver else settings
+        return settings.model_copy(deep=True) if resolved is settings else resolved
+
     def public_config(self):
-        return {**self.config.model_dump(exclude=AGENT_SECRET_FIELDS), 'has_api_key': bool(self.config.api_key.get_secret_value()),
+        try:
+            current = self.runtime_model_config()
+        except ValueError:
+            current = self.config
+        return {**self.config.model_dump(exclude=AGENT_SECRET_FIELDS), 'has_api_key': bool(current.api_key.get_secret_value()),
                 'has_harness_api_key': bool(self.config.harness_api_key.get_secret_value()),
                 'skills': [item['name'] for item in skills()], 'editable_files': list(EDITABLE),
                 'application_mode': 'review_then_apply', 'validation_scope': 'fixed_local_provider_contracts_and_candidate_regression'}
@@ -272,15 +293,15 @@ class RepairController:
         if self.state['active']: raise ValueError('已有修复任务在运行。')
         if self.state.get('status') in ('applying','apply_failed','restoring','restore_failed') or self.state.get('restart_required'):
             raise ValueError('上一项代码变更尚待重启或恢复，请先完成后再开始新诊断。')
-        validate_agent_access(self.config)
-        config = self.config.model_copy(deep=True)
+        config = self.runtime_model_config()
+        validate_agent_access(config)
         sensitive = (*secrets, *agent_secrets(config))
         context = source_context(request.source_run_id, request.description, sensitive)
         source_bytes = {path:safe_path(self.root,path).read_bytes() for path in EDITABLE}
         if (self.root/REGRESSION).exists(): source_bytes[REGRESSION] = safe_path(self.root,REGRESSION).read_bytes()
         sources = {path:content.decode('utf-8').replace('\r\n','\n') for path,content in source_bytes.items()}
         job_id = uuid4().hex
-        folder = self.root / 'artifacts' / 'repairs' / job_id
+        folder = self.repairs_dir / job_id
         folder.mkdir(parents=True)
         self.current = {'id': job_id, 'folder': folder, 'source_hashes': {path:digest(content) for path,content in source_bytes.items()},
                         'source_run_id': request.source_run_id, 'secrets': sensitive}
@@ -381,9 +402,12 @@ sys.exit(0 if result.wasSuccessful() else 1)
                     for path,content in self.current['after'].items(): (folder/path).write_bytes(content)
                 report_path = folder.parent/f'test-result-{index}.json'
                 command = [sys.executable, str(runner), pattern, str(report_path)]
+                from .resource_admission import guarded_command
+                command = guarded_command(command)
                 process = await asyncio.create_subprocess_exec(*command, cwd=folder, env=environment,
                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
-                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
+                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0,
+                    start_new_session=os.name != 'nt')
                 try: stdout, _ = await asyncio.wait_for(process.communicate(), 90)
                 except (asyncio.CancelledError, TimeoutError):
                     await self._terminate(process)
@@ -420,20 +444,33 @@ sys.exit(0 if result.wasSuccessful() else 1)
                     creationflags=subprocess.CREATE_NO_WINDOW)
                 try: await asyncio.wait_for(killer.wait(),5)
                 except TimeoutError: killer.kill()
-            else: process.kill()
+            else:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError, OSError):
+                    process.kill()
         try: await asyncio.wait_for(process.communicate(),5)
         except TimeoutError:
-            if process.returncode is None: process.kill()
+            if process.returncode is None:
+                if os.name != 'nt':
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except (ProcessLookupError, PermissionError, OSError):
+                        process.kill()
+                else:
+                    process.kill()
             raise RuntimeError('验证进程清理超时，请检查本机残留子进程。')
 
     def _journal(self):
         manifest = {'files':list(self.current['after']), 'existed':self.current['existed'], 'state':self.state}
         atomic_bytes(self.current['folder']/'applied.json',json.dumps(manifest,ensure_ascii=False,indent=2).encode('utf-8'))
-        atomic_bytes(self.root/'artifacts/repairs/last_applied.json',json.dumps({'job_id':self.current['id']}).encode('utf-8'))
+        atomic_bytes(self.repairs_dir / 'last_applied.json',json.dumps({'job_id':self.current['id']}).encode('utf-8'))
 
     def apply(self):
         if self.state.get('status') != 'validated' or not (self.state.get('validation') or {}).get('passed'):
             raise ValueError('只有通过验证的当前候选才能应用。')
+        if not os.access(self.root, os.W_OK):
+            raise ValueError('当前发布源码目录为只读，无法直接应用源码修改；请先导出诊断并在可写代码库中应用。')
         for path, original in self.current['before'].items():
             target = safe_path(self.root, path)
             if (target.read_bytes() if target.exists() else b'') != original: raise ValueError(f'{path} 已被其他操作修改，请重新分析。')

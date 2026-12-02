@@ -1,0 +1,7 @@
+body.studio-ui .attempt-cost{margin-top:14px;padding-top:12px;border-top:1px solid var(--slate-6);display:grid;gap:5px;min-width:0}
+body.studio-ui .attempt-cost[hidden]{display:none!important}
+body.studio-ui .attempt-cost-heading{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+body.studio-ui .attempt-cost-label{font-size:12px;color:var(--slate-11);font-weight:500}
+body.studio-ui .attempt-cost-value{display:block;font-size:19px;line-height:1.5;font-weight:600;letter-spacing:-.25px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body.studio-ui .attempt-cost-note{font-size:12px;color:var(--slate-11);line-height:1.6}
+body.studio-ui .monitor-inspector>.attempt-cost{max-width:440px;margin-bottom:16px;padding:12px 14px;border:1px solid var(--slate-6);border-radius:8px;background:var(--slate-2)}

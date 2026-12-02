@@ -8,6 +8,7 @@ import json
 import os
 import re
 from pathlib import Path
+from .data_paths import data_path
 import signal
 import sys
 import time
@@ -28,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM_REVISION = '3af7d561d531ce3e3a3884a3f801c41b8b98e2fe'
 UPSTREAM_URL = 'https://github.com/Darwin-Agent/HarnessPAI'
 PYTHON = ROOT / '.venv-harnesspai' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
-LIBRARY = ROOT / 'methods' / 'harnesspai'
+LIBRARY = data_path('methods', 'harnesspai')
 EXAMPLE = ROOT / 'examples' / 'harnesspai' / 'reach_up.py'
 
 
@@ -80,6 +81,8 @@ class ProgramValidation(BaseModel):
 
     @model_validator(mode='after')
     def valid_task(self):
+        if self.coder.harness_mode != 'action':
+            raise ValueError('HarnessPAI 程序生成器使用结构化代码接口；自主机器人工具模式请从 Agent 接管启动。')
         if self.scene_id not in SCENES or self.task_id not in SCENES[self.scene_id]['tasks']:
             raise ValueError('所选任务不属于该 MuJoCo 场景。')
         if self.mode != 'auto' and not self.source:
@@ -167,6 +170,7 @@ class HarnessPAIController:
         self.started = None
         self.state = {'active': False, 'status': 'idle', 'rows': [], 'message': '等待程序验证。'}
         self._probe = None
+        self.model_config_resolver = None
 
     def snapshot(self):
         state = deepcopy(self.state)
@@ -183,7 +187,8 @@ class HarnessPAIController:
                         'from harnesspai.execution.rollout import run_rollout; '
                         'from harnesspai.evolution.candidate import prepare_candidate_workspace; '
                         'root=Path(harnesspai.__file__).resolve().parents[1]; '
-                        'revision=subprocess.run(["git","-C",str(root),"rev-parse","HEAD"],capture_output=True,text=True,check=True).stdout.strip(); '
+                        'from server.workspace_revision import source_revision; '
+                        'revision=source_revision(root) or subprocess.run(["git","-C",str(root),"rev-parse","HEAD"],capture_output=True,text=True,check=True).stdout.strip(); '
                         'print(json.dumps({"revision":revision,"python":list(sys.version_info[:2])}))',
                         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
                         **({'creationflags': 0x08000000} if os.name == 'nt' else {}))
@@ -214,8 +219,11 @@ class HarnessPAIController:
         if request.allow_local_code_execution is not True:
             raise ValueError('运行自定义 Python 前，请确认执行本机代码。独立进程不构成安全沙箱。')
         if not (await self.info())['ready']: raise ValueError(self._probe['error'])
-        if request.mode == 'evolve': validate_agent_access(request.coder)
-        self.coder = request.coder.model_copy(deep=True)
+        coder = request.coder
+        if request.mode in ('auto', 'evolve') and self.model_config_resolver:
+            coder = self.model_config_resolver(coder)
+        if request.mode == 'evolve': validate_agent_access(coder)
+        self.coder = coder.model_copy(deep=True)
         self.action_model = request.action_model
         self.tools = request.tools
         self._primitive_calls = 0
@@ -272,8 +280,10 @@ class HarnessPAIController:
         token = CURRENT_LOG.set(self.log)
         try:
             with (folder / 'runner.log').open('wb') as output:
-                self.process = await asyncio.create_subprocess_exec(str(PYTHON), '-X', 'utf8', '-m',
-                    'tools.harnesspai_evolve' if job.get('mode') in ('auto','evolve') else 'tools.harnesspai_runner', '--run-dir', str(folder), cwd=ROOT,
+                from .resource_admission import guarded_command
+                arguments = guarded_command([str(PYTHON), '-X', 'utf8', '-m',
+                    'tools.harnesspai_evolve' if job.get('mode') in ('auto','evolve') else 'tools.harnesspai_runner', '--run-dir', str(folder)])
+                self.process = await asyncio.create_subprocess_exec(*arguments, cwd=ROOT,
                     env={**os.environ, 'PYTHONUTF8': '1', 'PYTHONPATH': str(ROOT)},
                     stdout=output, stderr=asyncio.subprocess.STDOUT,
                     **({'creationflags': 0x08000000} if os.name == 'nt' else {'start_new_session': True}))
@@ -414,8 +424,10 @@ class HarnessPAIController:
             if digest((destination / 'program.py').read_text(encoding='utf-8')) != job['source_sha256']:
                 raise ValueError('已验证程序库中的文件已变化；不覆盖已有版本，请重新验证。')
             return json_file(destination / 'manifest.json')
-        process = await asyncio.create_subprocess_exec(str(PYTHON), '-X', 'utf8', '-m', 'tools.harnesspai_runner',
-            '--run-dir', str(folder), '--promote', cwd=ROOT, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        from .resource_admission import guarded_command
+        arguments = guarded_command([str(PYTHON), '-X', 'utf8', '-m', 'tools.harnesspai_runner',
+                                     '--run-dir', str(folder), '--promote'])
+        process = await asyncio.create_subprocess_exec(*arguments, cwd=ROOT, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
             env={**os.environ, 'PYTHONUTF8': '1', 'PYTHONPATH': str(ROOT)},
             **({'creationflags': 0x08000000} if os.name == 'nt' else {}))
         try: stdout, stderr = await asyncio.wait_for(process.communicate(), 30)

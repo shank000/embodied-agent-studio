@@ -1,0 +1,24 @@
+{
+	admin off
+	auto_https off
+}
+
+# The fixed existing HTTPS tunnel stays connected to the same loopback port.
+:{$EMBODI_PUBLIC_GATEWAY_PORT:8081} {
+	bind 127.0.0.1
+	@brand path /TierAct /TierAct/
+	handle @brand {
+		header Cache-Control "no-store"
+		redir * /login 303
+	}
+	handle {
+		# Authentication and workspace routing happen together. Do not strip
+		# identity cookies here; the application strips them before each backend.
+		# Strip any client-supplied X-TierAct-Peer so loopback rate-limiting
+		# cannot be bypassed by forged headers.
+		reverse_proxy {$TIERACT_WORKSPACE_UPSTREAM:127.0.0.1:8083} {
+			header_up -X-TierAct-Peer
+			flush_interval -1
+		}
+	}
+}

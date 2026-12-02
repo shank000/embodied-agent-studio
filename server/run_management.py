@@ -1,6 +1,8 @@
 """Editable names and reversible result deletion, separate from experiment evidence."""
 from datetime import datetime, timezone
 import json
+import os
+import tempfile
 from threading import RLock
 
 from .runlog import LIVE_RUNS, live_snapshot, run_folder
@@ -15,15 +17,40 @@ class RunInUseError(ValueError):
 def read_run_record(run_id):
     folder = run_folder(run_id)
     summary = folder / 'summary.json'
+    corrupt_summary = False
     if summary.is_file():
-        return json.loads(summary.read_text(encoding='utf-8'))
+        try:
+            data = json.loads(summary.read_text(encoding='utf-8'))
+            if isinstance(data, dict):
+                return data
+            corrupt_summary = True
+        except (OSError, ValueError, TypeError):
+            corrupt_summary = True
     live = LIVE_RUNS.get(run_id)
     if live is not None and not live._finished:
         return live_snapshot(live)
-    with (folder / 'events.jsonl').open(encoding='utf-8') as stream:
-        event = json.loads(stream.readline())
-    return {**event['data'], 'started_at': event['data'].get('started_at') or event.get('timestamp'),
-            'status': 'interrupted', 'message': '服务中断或未正常结束，已有事件仍可下载。'}
+    events_path = folder / 'events.jsonl'
+    if events_path.is_file():
+        try:
+            with events_path.open(encoding='utf-8') as stream:
+                first_line = stream.readline()
+            event = json.loads(first_line) if first_line else {}
+            event_data = event.get('data') if isinstance(event, dict) and isinstance(event.get('data'), dict) else {}
+            if event_data:
+                record = {**event_data, 'started_at': event_data.get('started_at') or event.get('timestamp'),
+                          'status': 'interrupted',
+                          'message': '运行摘要损坏，已按事件日志恢复记录。' if corrupt_summary else '服务中断或未正常结束，已有事件仍可下载。'}
+                if corrupt_summary:
+                    record['corrupt_summary'] = True
+                return record
+        except (OSError, ValueError, TypeError):
+            pass
+    if corrupt_summary:
+        return {'run_id': run_id, 'status': 'corrupted', 'corrupt_summary': True,
+                'message': '运行摘要损坏，无法解析完整结果。'}
+    if not events_path.is_file():
+        raise FileNotFoundError(str(events_path))
+    raise ValueError('实验日志缺少有效的开始事件。')
 
 
 def primary_models(record, *, _seen=()):
@@ -47,7 +74,13 @@ def primary_models(record, *, _seen=()):
 
 def _management(folder):
     path = folder / 'record.json'
-    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError, TypeError):
+        return {}
 
 
 def record_labels(record):
@@ -70,9 +103,18 @@ def record_labels(record):
 def _update(run_id, changes):
     folder = run_folder(run_id)
     data = {**_management(folder), **changes}
-    pending = folder / 'record.pending.json'
-    pending.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
-    pending.replace(folder / 'record.json')
+    payload = json.dumps(data, ensure_ascii=False, indent=2)
+    fd, temp_name = tempfile.mkstemp(dir=folder, prefix='.record-', suffix='.pending.json')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as out:
+            out.write(payload)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(temp_name, folder / 'record.json')
+    finally:
+        if os.path.exists(temp_name):
+            try: os.unlink(temp_name)
+            except OSError: pass
     return {'run_id': run_id, **record_labels(read_run_record(run_id))}
 
 

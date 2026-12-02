@@ -15,6 +15,7 @@ from types import SimpleNamespace
 
 from .alfworld_backend import CONFIGURED_DATA, ROOT, TASKS as TEXT_TASKS
 from .thor_backend import INTERACTIONS, ThorSimulation, decode_action
+from .thor_runtime import require_native_platform
 
 
 TASKS = deepcopy(TEXT_TASKS)
@@ -94,6 +95,7 @@ class ALFWorldThorSimulation(ThorSimulation):
             toggle=params['toggle_target'].lower(), mrecep=params['mrecep_target'].lower())
 
     def _create_controller(self):
+        require_native_platform()
         if version('ai2thor') != '2.1.0':
             raise RuntimeError('ALFWorld 0.4.2 视觉任务需要独立 ai2thor==2.1.0 环境，不能使用 AI2-THOR 5.x 房间替代。')
         from .alfworld_thor_assets import executable_path

@@ -54,6 +54,84 @@ class PricingSourceTests(unittest.TestCase):
         self.assertEqual(model['input_per_million'], 2); self.assertEqual(model['output_per_million'], 9)
         self.assertNotIn('cache_write_30m_per_million', model)
 
+    def test_current_openai_context_tables_keep_standard_short_and_long_rates_separate(self):
+        document = (FIXTURES/'openai-context-tiers-20261104.md').read_text(encoding='utf-8')
+        models = self.models('openai', document)
+        self.assertEqual(set(models), {'gpt-6-astra', 'gpt-6.1-sol', 'gpt-5.4-mini', 'gpt-5.6-cyber'})
+        astra = models['gpt-6-astra']
+        self.assertEqual(astra['input_per_million'], 10.)
+        self.assertEqual(astra['output_per_million'], 50.)
+        self.assertEqual(astra['cache_write_30m_per_million'], 12.5)
+        self.assertEqual(astra['long_context_rates']['input_per_million'], 20.)
+        self.assertEqual(astra['long_context_rates']['output_per_million'], 75.)
+        self.assertEqual(astra['long_context_rates']['cache_write_12h_per_million'], 50.)
+        self.assertEqual(models['gpt-5.4-mini']['input_per_million'], .75)
+        self.assertNotIn('long_context_rates', models['gpt-5.6-cyber'])
+        self.assertIn('long_context', models['gpt-5.6-cyber']['unsupported'])
+        # Context columns supply rates, not an implicit token threshold.
+        self.assertIn('long_context', astra['unsupported'])
+        self.assertNotIn('long_context_threshold', astra)
+        with self.assertRaises(PricingSourceError):
+            self.models('openai', document[document.index('### Batch pricing data'):document.rindex('### Standard pricing data')])
+        with self.assertRaises(PricingSourceError):
+            self.models('openai', '# Pricing\n### Standard pricing data\n#### Flex\n' +
+                        '| Model | Input | Output |\n| --- | --- | --- |\n| gpt-fixture | $1 | $2 |\n')
+        with self.assertRaises(PricingSourceError):
+            self.models('openai', document.replace('| $20.00 | $75.00 |', '| - | $75.00 |', 1))
+
+    def test_current_openai_table_fetch_and_exact_model_threshold_enable_codex_reference(self):
+        from server.costing import calculate_call_cost
+        native_client = httpx.AsyncClient
+        document = (FIXTURES/'openai-context-tiers-20261104.md').read_text(encoding='utf-8')
+        policy = (FIXTURES/'openai-astra-context-20261104.md').read_text(encoding='utf-8')
+        def serve(request):
+            if request.url.path.endswith('/pricing.md'): return httpx.Response(200, text=document)
+            # The explicitly published long-context table remains authoritative
+            # even when a model's prose does not specify its cache multiplier.
+            text = policy if request.url.path.endswith('/gpt-6-astra.md') else policy.replace(' and cache rates', '')
+            return httpx.Response(200, text=text)
+        with patch('server.pricing_sources.httpx.AsyncClient', side_effect=lambda **kwargs: native_client(**kwargs, transport=httpx.MockTransport(serve))):
+            catalog = asyncio.run(fetch_official_prices('openai'))
+        models = {row['model']: row for row in catalog['models']}
+        astra = models['gpt-6-astra']
+        self.assertEqual(astra['long_context_threshold'], 272000)
+        self.assertNotIn('long_context', astra['unsupported'])
+        self.assertEqual(models['gpt-6.1-sol']['long_context_rates']['cached_input_per_million'], .2)
+        self.assertNotIn('long_context_cache', models['gpt-6.1-sol']['unsupported'])
+        quote = {**astra, 'provider': 'openai', 'status': 'ready', 'currency': 'USD', 'billing_kind': 'reference'}
+        # Actual returned counter shape from the read-only 2026-11-04 audit;
+        # this fixture never changes a user's run or its saved price snapshot.
+        call = {'usage': {'input_tokens': 15146, 'cached_input_tokens': 0,
+                         'cache_write_input_tokens': 0, 'output_tokens': 159, 'reasoning_output_tokens': 49}}
+        cost = calculate_call_cost(call, quote)
+        self.assertEqual(cost['status'], 'reference')
+        self.assertAlmostEqual(cost['reference_amount_usd'], .15941)
+        self.assertIsNone(cost['amount_usd'])
+        self.assertEqual(cost['missing_calls'], 0)
+
+    def test_missing_explicit_long_cache_rate_never_inherits_the_short_rate(self):
+        from server.costing import calculate_call_cost
+        native_client = httpx.AsyncClient
+        document = (FIXTURES/'openai-context-tiers-20261104.md').read_text(encoding='utf-8').replace(
+            '| $4.00 | $15.00 | $0.20 | $5.00 | $10.00 |', '| $4.00 | $15.00 | - | $5.00 | $10.00 |', 1)
+        policy = (FIXTURES/'openai-astra-context-20261104.md').read_text(encoding='utf-8').replace(' and cache rates', '')
+        def serve(request):
+            return httpx.Response(200, text=document if request.url.path.endswith('/pricing.md') else policy)
+        with patch('server.pricing_sources.httpx.AsyncClient', side_effect=lambda **kwargs: native_client(**kwargs, transport=httpx.MockTransport(serve))):
+            catalog = asyncio.run(fetch_official_prices('openai'))
+        sol = next(row for row in catalog['models'] if row['model'] == 'gpt-6.1-sol')
+        quote = {**sol, 'provider': 'openai', 'status': 'ready', 'currency': 'USD', 'billing_kind': 'api'}
+        call = {'usage': {'input_tokens': 273000, 'cached_input_tokens': 100000,
+                         'cache_write_input_tokens': 0, 'output_tokens': 100}}
+        cost = calculate_call_cost(call, quote)
+        self.assertEqual(cost['status'], 'partial')
+        self.assertIsNone(cost['amount_usd'])
+        self.assertAlmostEqual(cost['known_amount_usd'], .6935)
+        call['usage']['input_tokens'] = 272000
+        short = calculate_call_cost(call, quote)
+        self.assertEqual(short['status'], 'complete')
+        self.assertAlmostEqual(short['amount_usd'], .355)
+
     def test_ambiguous_conflicting_or_missing_standard_prices_fail_instead_of_guessing(self):
         unscoped = '| Model | Input | Output |\n| --- | --- | --- |\n| gpt-fixture | $2 | $10 |\n'
         for document in (unscoped, '## Fast\n'+unscoped,
@@ -97,6 +175,17 @@ class PricingSourceTests(unittest.TestCase):
         self.assertNotIn('off_peak_utc', flash, 'Weekday/holiday conditions cannot be reduced to a daily time window.')
         self.assertEqual(flash['aliases'], ['deepseek-v4-flash', 'deepseek-v4-flash-vision-exp'])
         self.assertEqual(models['deepseek-v4-pro']['off_peak']['output_per_million'], 1.98)
+
+    def test_qwen_model_page_keeps_region_and_implicit_cache_rates(self):
+        document = (FIXTURES/'qwen3-8-flash.html').read_text(encoding='utf-8')
+        flash = self.models('qwen', document)['qwen3.8-flash']
+        self.assertEqual(flash['regions']['china-beijing']['input_per_million'], .113)
+        self.assertEqual(flash['regions']['china-beijing']['output_per_million'], .382)
+        self.assertEqual(flash['regions']['china-beijing']['cached_input_per_million'], .014)
+        self.assertEqual(flash['regions']['china-beijing']['explicit_cache_write_per_million'], .177)
+        self.assertEqual(flash['regions']['singapore']['input_per_million'], .15)
+        self.assertEqual(flash['regions']['singapore']['cached_input_per_million'], .016)
+        self.assertEqual(flash['default_region'], 'china-beijing')
 
     def test_unknown_schedule_or_incomplete_rates_remain_unsupported_or_fail(self):
         source = self.fixture('deepseek')

@@ -1,0 +1,736 @@
+{
+  "schema_version": "official-prices-v1",
+  "snapshot_date": "2026-11-19",
+  "providers": {
+    "openai": {
+      "provider": "openai",
+      "currency": "USD",
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "fetched_at": "2026-11-19T11:33:35+00:00",
+      "models": [
+        {
+          "model": "gpt-4.1",
+          "input_per_million": 2.0,
+          "output_per_million": 8.0,
+          "cached_input_per_million": 0.5,
+          "long_context_threshold": 1047576,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-4.1-2025-04-14"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-4.1"
+        },
+        {
+          "model": "gpt-4.1-mini",
+          "input_per_million": 0.4,
+          "output_per_million": 1.6,
+          "cached_input_per_million": 0.1,
+          "long_context_threshold": 1047576,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-4.1-mini-2025-04-14"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-4.1-mini"
+        },
+        {
+          "model": "gpt-4o",
+          "input_per_million": 2.5,
+          "output_per_million": 10.0,
+          "cached_input_per_million": 1.25,
+          "long_context_threshold": 128000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-4o-2024-08-06"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-4o"
+        },
+        {
+          "model": "gpt-4o-mini",
+          "input_per_million": 0.15,
+          "output_per_million": 0.6,
+          "cached_input_per_million": 0.075,
+          "long_context_threshold": 128000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-4o-mini-2024-07-18"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-4o-mini"
+        },
+        {
+          "model": "gpt-5",
+          "input_per_million": 1.25,
+          "output_per_million": 10.0,
+          "cached_input_per_million": 0.125,
+          "long_context_threshold": 272000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-5-2025-08-07"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5"
+        },
+        {
+          "model": "gpt-5-mini",
+          "input_per_million": 0.25,
+          "output_per_million": 2.0,
+          "cached_input_per_million": 0.025,
+          "long_context_threshold": 272000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-5-mini-2025-08-07"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5-mini"
+        },
+        {
+          "model": "gpt-5-nano",
+          "input_per_million": 0.05,
+          "output_per_million": 0.4,
+          "cached_input_per_million": 0.005,
+          "long_context_threshold": 272000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-5-nano-2025-08-07"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5-nano"
+        },
+        {
+          "model": "gpt-5-pro",
+          "input_per_million": 15.0,
+          "output_per_million": 120.0,
+          "long_context_threshold": 400000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-5-pro-2025-10-06"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5-pro"
+        },
+        {
+          "model": "gpt-5.1",
+          "input_per_million": 1.25,
+          "output_per_million": 10.0,
+          "cached_input_per_million": 0.125,
+          "long_context_threshold": 400000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-5.1-2025-11-13"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.1"
+        },
+        {
+          "model": "gpt-5.2",
+          "input_per_million": 1.75,
+          "output_per_million": 14.0,
+          "cached_input_per_million": 0.175,
+          "long_context_threshold": 400000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-5.2-2025-12-11"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.2"
+        },
+        {
+          "model": "gpt-5.2-pro",
+          "input_per_million": 21.0,
+          "output_per_million": 168.0,
+          "long_context_threshold": 400000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-5.2-pro-2025-12-11"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.2-pro"
+        },
+        {
+          "model": "gpt-5.4-mini",
+          "input_per_million": 0.75,
+          "output_per_million": 4.5,
+          "cached_input_per_million": 0.075,
+          "long_context_threshold": 272000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-5.4-mini-2026-03-17"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.4-mini"
+        },
+        {
+          "model": "gpt-5.4-nano",
+          "input_per_million": 0.2,
+          "output_per_million": 1.25,
+          "cached_input_per_million": 0.02,
+          "long_context_threshold": 272000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "gpt-5.4-nano-2026-03-17"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.4-nano"
+        },
+        {
+          "model": "gpt-5.6-luna",
+          "input_per_million": 0.2,
+          "output_per_million": 1.2,
+          "cached_input_per_million": 0.02,
+          "cache_write_30m_per_million": 0.25,
+          "cache_write_12h_per_million": 0.5,
+          "long_context_rates": {
+            "input_per_million": 0.4,
+            "output_per_million": 1.8,
+            "cached_input_per_million": 0.04,
+            "cache_write_30m_per_million": 0.5,
+            "cache_write_12h_per_million": 1.0
+          },
+          "long_context_threshold": 272000,
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.6-luna"
+        },
+        {
+          "model": "gpt-5.6-sol",
+          "input_per_million": 4.0,
+          "output_per_million": 20.0,
+          "cached_input_per_million": 0.4,
+          "cache_write_30m_per_million": 5.0,
+          "cache_write_12h_per_million": 10.0,
+          "long_context_rates": {
+            "input_per_million": 8.0,
+            "output_per_million": 30.0,
+            "cached_input_per_million": 0.8,
+            "cache_write_30m_per_million": 10.0,
+            "cache_write_12h_per_million": 20.0
+          },
+          "long_context_threshold": 272000,
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+          "snapshot_valid_through": "2026-11-30"
+        },
+        {
+          "model": "gpt-5.6-terra",
+          "input_per_million": 2.0,
+          "output_per_million": 12.0,
+          "cached_input_per_million": 0.2,
+          "cache_write_30m_per_million": 2.5,
+          "cache_write_12h_per_million": 5.0,
+          "long_context_rates": {
+            "input_per_million": 4.0,
+            "output_per_million": 18.0,
+            "cached_input_per_million": 0.4,
+            "cache_write_30m_per_million": 5.0,
+            "cache_write_12h_per_million": 10.0
+          },
+          "long_context_threshold": 272000,
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.6-terra"
+        },
+        {
+          "model": "gpt-6-astra",
+          "input_per_million": 10.0,
+          "output_per_million": 50.0,
+          "cached_input_per_million": 1.0,
+          "cache_write_30m_per_million": 12.5,
+          "cache_write_12h_per_million": 25.0,
+          "long_context_rates": {
+            "input_per_million": 20.0,
+            "output_per_million": 75.0,
+            "cached_input_per_million": 2.0,
+            "cache_write_30m_per_million": 25.0,
+            "cache_write_12h_per_million": 50.0
+          },
+          "long_context_threshold": 272000,
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-6-astra"
+        },
+        {
+          "model": "gpt-6-luna",
+          "input_per_million": 0.1,
+          "output_per_million": 0.5,
+          "cached_input_per_million": 0.01,
+          "cache_write_30m_per_million": 0.125,
+          "cache_write_12h_per_million": 0.25,
+          "long_context_rates": {
+            "input_per_million": 0.2,
+            "output_per_million": 0.75,
+            "cached_input_per_million": 0.02,
+            "cache_write_30m_per_million": 0.25,
+            "cache_write_12h_per_million": 0.5
+          },
+          "long_context_threshold": 272000,
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+        },
+        {
+          "model": "gpt-6-sol",
+          "input_per_million": 2.0,
+          "output_per_million": 10.0,
+          "cached_input_per_million": 0.2,
+          "cache_write_30m_per_million": 2.5,
+          "cache_write_12h_per_million": 5.0,
+          "long_context_rates": {
+            "input_per_million": 4.0,
+            "output_per_million": 15.0,
+            "cached_input_per_million": 0.4,
+            "cache_write_30m_per_million": 5.0,
+            "cache_write_12h_per_million": 10.0
+          },
+          "long_context_threshold": 272000,
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-6-sol"
+        },
+        {
+          "model": "gpt-6.1-sol",
+          "input_per_million": 2.0,
+          "output_per_million": 10.0,
+          "cached_input_per_million": 0.1,
+          "cache_write_30m_per_million": 2.5,
+          "cache_write_12h_per_million": 5.0,
+          "long_context_rates": {
+            "input_per_million": 4.0,
+            "output_per_million": 15.0,
+            "cached_input_per_million": 0.2,
+            "cache_write_30m_per_million": 5.0,
+            "cache_write_12h_per_million": 10.0
+          },
+          "long_context_threshold": 272000,
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol"
+        },
+        {
+          "model": "gpt-6.1-terra",
+          "input_per_million": 1.0,
+          "output_per_million": 5.0,
+          "cached_input_per_million": 0.05,
+          "cache_write_30m_per_million": 1.25,
+          "cache_write_12h_per_million": 2.5,
+          "long_context_rates": {
+            "input_per_million": 2.0,
+            "output_per_million": 7.5,
+            "cached_input_per_million": 0.1,
+            "cache_write_30m_per_million": 2.5,
+            "cache_write_12h_per_million": 5.0
+          },
+          "long_context_threshold": 272000,
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "input_per_million": 8.0,
+          "output_per_million": 40.0,
+          "cached_input_per_million": 0.4,
+          "cache_write_30m_per_million": 10.0,
+          "cache_write_12h_per_million": 20.0,
+          "long_context_rates": {
+            "input_per_million": 16.0,
+            "output_per_million": 60.0,
+            "cached_input_per_million": 0.8,
+            "cache_write_30m_per_million": 20.0,
+            "cache_write_12h_per_million": 40.0
+          },
+          "long_context_threshold": 272000,
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra"
+        },
+        {
+          "model": "gpt-6.2-sol",
+          "input_per_million": 2.0,
+          "output_per_million": 10.0,
+          "cached_input_per_million": 0.1,
+          "cache_write_30m_per_million": 2.5,
+          "cache_write_12h_per_million": 5.0,
+          "long_context_rates": {
+            "input_per_million": 4.0,
+            "output_per_million": 15.0,
+            "cached_input_per_million": 0.2,
+            "cache_write_30m_per_million": 5.0,
+            "cache_write_12h_per_million": 10.0
+          },
+          "long_context_threshold": 272000,
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
+        },
+        {
+          "model": "o3",
+          "input_per_million": 2.0,
+          "output_per_million": 8.0,
+          "cached_input_per_million": 0.5,
+          "long_context_threshold": 200000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "o3-2025-04-16"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/o3"
+        },
+        {
+          "model": "o3-pro",
+          "input_per_million": 20.0,
+          "output_per_million": 80.0,
+          "long_context_threshold": 200000,
+          "input_limit_basis": "documented_single_rate_window",
+          "aliases": [
+            "o3-pro-2025-06-10"
+          ],
+          "long_context_source_url": "https://developers.openai.com/api/docs/models/o3-pro"
+        }
+      ],
+      "issues": [
+        "未解析缺少明确 Standard 作用域的表格；未混用 Flex/Batch/Fast 费率。",
+        "未解析缺少明确 Standard 作用域的表格；未混用 Flex/Batch/Fast 费率。",
+        "未解析缺少明确 Standard 作用域的表格；未混用 Flex/Batch/Fast 费率。",
+        "未解析缺少明确 Standard 作用域的表格；未混用 Flex/Batch/Fast 费率。",
+        "未解析缺少明确 Standard 作用域的表格；未混用 Flex/Batch/Fast 费率。"
+      ],
+      "service_tier": "standard",
+      "scope": "first_party_global_standard_text_tokens",
+      "pricing_unit": "USD_per_1M_tokens",
+      "catalog_snapshot": "verified_official_table",
+      "source_document": {
+        "source_url": "https://developers.openai.com/api/docs/pricing.md",
+        "sha256": "427698a0c4f1cf4abb2569cb0f9a4ca7fcacfa2f45d61a75f221f0b590ac5114"
+      },
+      "excluded_billing_modes": [
+        "Batch",
+        "Flex",
+        "Fast",
+        "Ultrafast",
+        "eligible background window",
+        "regional processing",
+        "FedRAMP",
+        "additional tool fees"
+      ],
+      "excluded_models": {
+        "gpt-5.5": "费率表标注上下文条件；旧型号会话跨越阈值的计价不能从单次调用的输入量独立确认。",
+        "gpt-5.5-pro": "费率表标注上下文条件；旧型号会话跨越阈值的计价不能从单次调用的输入量独立确认。",
+        "gpt-5.4": "费率表标注上下文条件；旧型号会话跨越阈值的计价不能从单次调用的输入量独立确认。",
+        "gpt-5.4-pro": "费率表标注上下文条件；旧型号会话跨越阈值的计价不能从单次调用的输入量独立确认。"
+      }
+    },
+    "anthropic": {
+      "provider": "anthropic",
+      "currency": "USD",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "fetched_at": "2026-11-19T11:33:35+00:00",
+      "models": [
+        {
+          "model": "claude-fable-5",
+          "input_per_million": 10.0,
+          "cache_write_5m_per_million": 12.5,
+          "cache_write_1h_per_million": 20.0,
+          "cached_input_per_million": 1.0,
+          "output_per_million": 50.0
+        },
+        {
+          "model": "claude-fable-5-1",
+          "input_per_million": 10.0,
+          "cache_write_5m_per_million": 12.5,
+          "cache_write_1h_per_million": 20.0,
+          "cached_input_per_million": 0.25,
+          "output_per_million": 50.0
+        },
+        {
+          "model": "claude-fable-5-2",
+          "input_per_million": 8.0,
+          "cache_write_5m_per_million": 10.0,
+          "cache_write_1h_per_million": 16.0,
+          "cached_input_per_million": 0.2,
+          "output_per_million": 40.0
+        },
+        {
+          "model": "claude-haiku-4-5",
+          "input_per_million": 1.0,
+          "cache_write_5m_per_million": 1.25,
+          "cache_write_1h_per_million": 2.0,
+          "cached_input_per_million": 0.1,
+          "output_per_million": 5.0,
+          "aliases": [
+            "claude-haiku-4-5-20251001"
+          ],
+          "long_context_threshold": 200000,
+          "long_context_source_url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+        },
+        {
+          "model": "claude-haiku-5-5",
+          "long_context_threshold": 100000,
+          "input_per_million": 0.1,
+          "cache_write_5m_per_million": 0.125,
+          "cache_write_1h_per_million": 0.2,
+          "cached_input_per_million": 0.01,
+          "output_per_million": 0.5,
+          "long_context_rates": {
+            "input_per_million": 0.5,
+            "cache_write_5m_per_million": 0.625,
+            "cache_write_1h_per_million": 1.0,
+            "cached_input_per_million": 0.05,
+            "output_per_million": 2.5
+          }
+        },
+        {
+          "model": "claude-mythos-5",
+          "input_per_million": 10.0,
+          "cache_write_5m_per_million": 12.5,
+          "cache_write_1h_per_million": 20.0,
+          "cached_input_per_million": 1.0,
+          "output_per_million": 50.0
+        },
+        {
+          "model": "claude-mythos-5-1",
+          "input_per_million": 10.0,
+          "cache_write_5m_per_million": 12.5,
+          "cache_write_1h_per_million": 20.0,
+          "cached_input_per_million": 0.25,
+          "output_per_million": 50.0
+        },
+        {
+          "model": "claude-mythos-5-2",
+          "input_per_million": 8.0,
+          "cache_write_5m_per_million": 10.0,
+          "cache_write_1h_per_million": 16.0,
+          "cached_input_per_million": 0.2,
+          "output_per_million": 40.0
+        },
+        {
+          "model": "claude-opus-4",
+          "input_per_million": 15.0,
+          "cache_write_5m_per_million": 18.75,
+          "cache_write_1h_per_million": 30.0,
+          "cached_input_per_million": 1.5,
+          "output_per_million": 75.0,
+          "retired": true,
+          "aliases": [
+            "claude-opus-4-20250514"
+          ],
+          "long_context_threshold": 200000,
+          "long_context_source_url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+        },
+        {
+          "model": "claude-opus-4-1",
+          "input_per_million": 15.0,
+          "cache_write_5m_per_million": 18.75,
+          "cache_write_1h_per_million": 30.0,
+          "cached_input_per_million": 1.5,
+          "output_per_million": 75.0,
+          "retired": true,
+          "aliases": [
+            "claude-opus-4-1-20250805"
+          ],
+          "long_context_threshold": 200000,
+          "long_context_source_url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+        },
+        {
+          "model": "claude-opus-4-5",
+          "input_per_million": 5.0,
+          "cache_write_5m_per_million": 6.25,
+          "cache_write_1h_per_million": 10.0,
+          "cached_input_per_million": 0.5,
+          "output_per_million": 25.0,
+          "aliases": [
+            "claude-opus-4-5-20251101"
+          ],
+          "long_context_threshold": 200000,
+          "long_context_source_url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+        },
+        {
+          "model": "claude-opus-4-6",
+          "input_per_million": 5.0,
+          "cache_write_5m_per_million": 6.25,
+          "cache_write_1h_per_million": 10.0,
+          "cached_input_per_million": 0.5,
+          "output_per_million": 25.0
+        },
+        {
+          "model": "claude-opus-4-7",
+          "input_per_million": 5.0,
+          "cache_write_5m_per_million": 6.25,
+          "cache_write_1h_per_million": 10.0,
+          "cached_input_per_million": 0.5,
+          "output_per_million": 25.0
+        },
+        {
+          "model": "claude-opus-4-8",
+          "input_per_million": 5.0,
+          "cache_write_5m_per_million": 6.25,
+          "cache_write_1h_per_million": 10.0,
+          "cached_input_per_million": 0.5,
+          "output_per_million": 25.0
+        },
+        {
+          "model": "claude-opus-5",
+          "input_per_million": 5.0,
+          "cache_write_5m_per_million": 6.25,
+          "cache_write_1h_per_million": 10.0,
+          "cached_input_per_million": 0.5,
+          "output_per_million": 25.0
+        },
+        {
+          "model": "claude-opus-5-5",
+          "input_per_million": 4.0,
+          "cache_write_5m_per_million": 5.0,
+          "cache_write_1h_per_million": 8.0,
+          "cached_input_per_million": 0.2,
+          "output_per_million": 20.0
+        },
+        {
+          "model": "claude-sonnet-4",
+          "input_per_million": 3.0,
+          "cache_write_5m_per_million": 3.75,
+          "cache_write_1h_per_million": 6.0,
+          "cached_input_per_million": 0.3,
+          "output_per_million": 15.0,
+          "retired": true,
+          "aliases": [
+            "claude-sonnet-4-20250514"
+          ],
+          "long_context_threshold": 200000,
+          "long_context_source_url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+        },
+        {
+          "model": "claude-sonnet-4-5",
+          "input_per_million": 3.0,
+          "cache_write_5m_per_million": 3.75,
+          "cache_write_1h_per_million": 6.0,
+          "cached_input_per_million": 0.3,
+          "output_per_million": 15.0,
+          "aliases": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "long_context_threshold": 200000,
+          "long_context_source_url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+        },
+        {
+          "model": "claude-sonnet-4-6",
+          "input_per_million": 3.0,
+          "cache_write_5m_per_million": 3.75,
+          "cache_write_1h_per_million": 6.0,
+          "cached_input_per_million": 0.3,
+          "output_per_million": 15.0
+        },
+        {
+          "model": "claude-sonnet-5",
+          "input_per_million": 2.0,
+          "cache_write_5m_per_million": 2.5,
+          "cache_write_1h_per_million": 4.0,
+          "cached_input_per_million": 0.2,
+          "output_per_million": 10.0
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "input_per_million": 2.0,
+          "cache_write_5m_per_million": 2.5,
+          "cache_write_1h_per_million": 4.0,
+          "cached_input_per_million": 0.1,
+          "output_per_million": 10.0
+        }
+      ],
+      "issues": [],
+      "service_tier": "standard",
+      "scope": "first_party_global_standard_messages_tokens",
+      "pricing_unit": "USD_per_1M_tokens",
+      "catalog_snapshot": "verified_official_table",
+      "source_document": {
+        "source_url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+        "sha256": "8fba19f5dbcab60a1ebb3f68b7d3785f6286f76e239d9a3191f2a2a1e06de9d3"
+      },
+      "excluded_billing_modes": [
+        "fast mode",
+        "Message Batches",
+        "US-only inference",
+        "Bedrock",
+        "Foundry",
+        "Google Cloud",
+        "additional tool fees"
+      ],
+      "model_id_source": {
+        "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
+        "sha256": "83b08416da9fbbcbd9ca771e881eca703839588e3385dd3fe5cb6c028471a2e8"
+      },
+      "context_window_source": {
+        "source_url": "https://platform.claude.com/docs/en/about-claude/models/overview.md",
+        "sha256": "d5d0ec8acea9cde0b2a218c7ab4224e6be514b8a04fc995c0e08d784ded3da8e"
+      }
+    },
+    "deepseek": {
+      "provider": "deepseek",
+      "currency": "USD",
+      "source_url": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "fetched_at": "2026-11-19T11:33:34+00:00",
+      "models": [
+        {
+          "model": "deepseek-flash",
+          "peak": {
+            "cached_input_per_million": 0.006,
+            "input_per_million": 0.3,
+            "output_per_million": 1.2
+          },
+          "off_peak": {
+            "cached_input_per_million": 0.003,
+            "input_per_million": 0.15,
+            "output_per_million": 0.6
+          },
+          "peak_utc": [
+            [
+              60,
+              240
+            ],
+            [
+              360,
+              600
+            ]
+          ],
+          "peak_weekdays_utc": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "holiday_region": "CN",
+          "unsupported": {
+            "calendar": "峰价仅适用于周一至五且排除中国公众假期；自动选择需权威假日日历，不能仅按每日 UTC 小时判断。"
+          },
+          "cached_input_per_million": 0.006,
+          "input_per_million": 0.3,
+          "output_per_million": 1.2,
+          "default_rate_tier": "peak_reference_only",
+          "aliases": [
+            "deepseek-v4-flash",
+            "deepseek-v4-flash-vision-exp"
+          ]
+        },
+        {
+          "model": "deepseek-v4-pro",
+          "peak": {
+            "cached_input_per_million": 0.044,
+            "input_per_million": 1.32,
+            "output_per_million": 3.96
+          },
+          "off_peak": {
+            "cached_input_per_million": 0.022,
+            "input_per_million": 0.66,
+            "output_per_million": 1.98
+          },
+          "peak_utc": [
+            [
+              60,
+              240
+            ],
+            [
+              360,
+              600
+            ]
+          ],
+          "peak_weekdays_utc": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "holiday_region": "CN",
+          "unsupported": {
+            "calendar": "峰价仅适用于周一至五且排除中国公众假期；自动选择需权威假日日历，不能仅按每日 UTC 小时判断。"
+          },
+          "cached_input_per_million": 0.044,
+          "input_per_million": 1.32,
+          "output_per_million": 3.96,
+          "default_rate_tier": "peak_reference_only"
+        }
+      ],
+      "issues": [],
+      "service_tier": "standard",
+      "scope": "first_party_token_pricing_by_utc_time",
+      "pricing_unit": "USD_per_1M_tokens",
+      "catalog_snapshot": "verified_official_table",
+      "source_document": {
+        "source_url": "https://api-docs.deepseek.com/quick_start/pricing/",
+        "sha256": "38d9c0ff29a72b17651aaa742a610b4eee4b34f3df803db811d3fa17388ec41e"
+      },
+      "excluded_billing_modes": [
+        "separate search, fetch, OCR, ASR and TTS usage"
+      ]
+    }
+  }
+}

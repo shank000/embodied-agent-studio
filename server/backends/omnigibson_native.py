@@ -5,6 +5,8 @@ this release returns lists / length-one tensors even for num_envs=1. Do not
 silently reinterpret a different upstream version's observation/action contract.
 """
 from copy import deepcopy
+from contextlib import contextmanager, nullcontext
+from functools import wraps
 import hashlib
 import json
 import math
@@ -17,12 +19,65 @@ import numpy as np
 from .omnigibson_catalog import SOURCE_COMMIT, SOURCE_REF, resolve_selection
 
 MANUAL_EPISODE_MAX_STEPS = 108000
+# isaac62-path16-optix-v1: preserve the original final-pose step + viewer
+# renders, then allow stationary reads to accumulate 4 x 16 spp. These are
+# successful render calls, not a claimed measurement of RTX pixel samples.
+FIRST_OBSERVATION_RENDERS = 2
+STATIONARY_RENDER_LIMIT = 4
+
+
+@contextmanager
+def configured_robot_scene_filter(scene_class):
+    """Honor include_robots=False for Isaac6's generic Robot serialization.
+
+    The upstream migration registers robot *model* names but still compares
+    serialized class names in this filter. A saved Robot(obs_modalities=[])
+    otherwise bypasses the caller's configured R1Pro sensors/controllers.
+    Nonrobot objects, scene states and BDDL predicates remain untouched.
+    """
+    original = scene_class._should_load_object
+
+    @wraps(original)
+    def should_load(scene, obj_info, task_metadata):
+        if (not scene._include_robots and obj_info.get('class_name') == 'Robot'
+                and obj_info.get('class_module') == 'omnigibson.robots.robot'):
+            return False
+        return original(scene, obj_info, task_metadata)
+
+    scene_class._should_load_object = should_load
+    try:
+        yield
+    finally:
+        scene_class._should_load_object = original
 
 
 def array(value):
     if hasattr(value, 'detach'):
         value = value.detach().cpu().numpy()
     return np.asarray(value)
+
+
+def camera_intrinsics(sensor, render, *, max_rerenders=8):
+    """Wait for native camera-parameter AOVs without advancing physics.
+
+    Kit can attach the annotator before its Fabric camera data is populated.
+    Retry only that observed initialization failure, never substitute a matrix.
+    """
+    for attempt in range(max_rerenders + 1):
+        try:
+            matrix = array(sensor.intrinsic_matrix)
+        except AssertionError as exc:
+            if str(exc) != f'intrinsic matrix for sensor: {sensor.name} is degenerate!':
+                raise
+            failure = exc
+        else:
+            if (matrix.shape == (3, 3) and np.isfinite(matrix).all()
+                    and matrix[0, 0] > 0 and matrix[1, 1] > 0):
+                return matrix.copy()
+            failure = RuntimeError(f'原生相机 {sensor.name} 返回无效内参：{matrix}')
+        if attempt == max_rerenders:
+            raise RuntimeError(f'原生相机 {sensor.name} 经过 {max_rerenders} 次纯渲染更新后内参仍无效。') from failure
+        render()
 
 
 def single(value, label):
@@ -47,18 +102,28 @@ def json_value(value):
 
 class NativeSession:
     def __init__(self, model_id, scene_id, task_id, seed, render=True):
-        from ..omnigibson import runtime_config
+        from ..omnigibson import runtime_config, runtime_identity, COMPAT_PROFILE
         config = runtime_config() or {}
+        self.runtime_identity = runtime_identity(config)
         self.selection = resolve_selection(model_id, scene_id, task_id, seed, config.get('data_path'))
         data_path = config.get('data_path')
         if not data_path:
             raise ValueError('OmniGibson 数据目录未配置，请按 docs/omnigibson.md 配置独立运行环境。')
         os.environ['OMNIGIBSON_DATA_PATH'] = str(Path(data_path).resolve())
         os.environ['OMNIGIBSON_HEADLESS'] = 'True'
+        from ..omnigibson_paths import prepare_workspace_paths
+        prepare_workspace_paths()
         # Importing the SDK cannot download assets or accept a license here.
         import torch
         import yaml
         import omnigibson as og
+        if self.runtime_identity['profile'] == COMPAT_PROFILE:
+            # Upstream #2313 ports the SDK to Kit 110 / Isaac 6.0.1. This
+            # explicitly named research profile tests that experience on 6.2.
+            import importlib
+            module = importlib.import_module('omnigibson.simulator')
+            with module.m.unlocked():
+                module.m.KIT_FILES[(6, 2, 0)] = 'omnigibson_6_0.kit'
         from omnigibson.macros import gm
         from omnigibson.metrics.task_metric import compute_q_score
         from omnigibson.controllers.controller_view import ControllerView
@@ -92,7 +157,16 @@ class NativeSession:
                 highlight_task_relevant_objects=False, include_obs=False,
                 termination_config={'max_steps': MANUAL_EPISODE_MAX_STEPS})
             torch.manual_seed(seed)
-            self.env = og.Environment(configs=cfg)
+            if config.get('profile') == COMPAT_PROFILE:
+                from omnigibson.scenes.scene_base import Scene
+                robot_filter = configured_robot_scene_filter(Scene)
+            else:
+                robot_filter = nullcontext()
+            with robot_filter:
+                self.env = og.Environment(configs=cfg)
+            if config.get('profile') == COMPAT_PROFILE:
+                from .rtx_rendering import apply_profile
+                self.runtime_identity['render_profile'] = apply_profile()
             if self.env.num_envs != 1:
                 raise RuntimeError('工作台交互会话必须使用 num_envs=1。')
             self.robot = self.env.scene.robots[0]
@@ -103,8 +177,14 @@ class NativeSession:
             self.action_spec = self._action_spec()
             self.reset()
         except BaseException as exc:
-            try: self.close()
-            except Exception as cleanup: exc.add_note(f'OmniGibson 资源清理失败：{cleanup}')
+            # Kit close may terminate Python. Preserve the original exception
+            # before cleanup, so an EOF/exit 0 cannot hide a failed startup.
+            import traceback
+            traceback.print_exception(exc)
+            from .native_lifecycle import defer_startup_cleanup
+            if config.get('profile') != COMPAT_PROFILE or not defer_startup_cleanup(self.close):
+                try: self.close()
+                except Exception as cleanup: exc.add_note(f'OmniGibson 资源清理失败：{cleanup}')
             raise
 
     def _action_spec(self):
@@ -130,6 +210,7 @@ class NativeSession:
                 'control_groups': groups, 'grasping_mode': 'physical', 'max_repeat_steps': 120}
 
     def reset(self):
+        self._pose_renders = 0
         # A new manual episode must not inherit the preceding experiment's
         # short budget. A subsequent run_limits configures its own budget.
         self.env.task._termination_conditions['timeout']._max_steps = MANUAL_EPISODE_MAX_STEPS
@@ -149,12 +230,26 @@ class NativeSession:
                 self.camera_map[alias] = (name, sensor)
         if not self.camera_map:
             raise RuntimeError('R1Pro 没有返回原生 RGB 相机，不能开始视觉实验。')
-        self.initial_state = {**self.selection, 'source_ref': SOURCE_REF, 'source_commit': SOURCE_COMMIT,
+        self.initial_state = {**self.selection, **self.runtime_identity,
             'initial_goal_options': deepcopy(self.initial_options), 'native_version': self.og.__version__,
             'simulation_mode': 'turn_based', 'physics_frequency': 120, 'action_frequency': 30,
             'gpu_dynamics': True, 'state_restore_verified': False}
         self.native_step_limit = self.env.task._termination_conditions['timeout']._max_steps
         self._setup_viewer()
+        if self.runtime_identity.get('profile') == 'isaacsim62-research':
+            # Register all camera-parameter annotators before publishing ready.
+            # Creating them lazily in the first observation can leave the next
+            # camera's AOV uninitialized while the idle RPC worker is paused.
+            for _, sensor in self.camera_map.values():
+                sensor.initialize_sensors(names='camera_params')
+            for _ in range(STATIONARY_RENDER_LIMIT): self._render_pose()
+            self.initial_state['camera_calibration'] = {
+                name: camera_intrinsics(sensor, self._render_pose).tolist()
+                for name, sensor in self.camera_map.values()}
+            # Those renders initialized cameras/Fabric and may still contain
+            # the viewer's previous pose. They cannot satisfy the first public
+            # frame's budget: render again after all camera setup is complete.
+            self._pose_renders = 0
 
     def set_budget(self, duration_s):
         # The interactive track uses the workbench's declared episode budget.
@@ -166,19 +261,54 @@ class NativeSession:
     def _setup_viewer(self):
         # Start from a real robot camera, avoiding a free-camera spawn inside
         # walls. Subsequent panning moves in camera image-plane axes.
-        sensor = next(iter(self.camera_map.values()))[1]
+        # R1Pro enumerates its wrist cameras first; that is a poor default
+        # overview. Use its real head ZED pose while retaining every sensor.
+        cameras = list(self.camera_map.values())
+        name, sensor = next((camera for token in ('zed_link', 'head', 'torso')
+                             for camera in cameras if token in camera[0].lower()), cameras[0])
         pos, quat = sensor.get_position_orientation()
         self.og.sim.viewer_camera.set_position_orientation(position=pos, orientation=quat)
+        self.initial_state['viewer_initial_camera'] = name
 
     def hold_action(self):
         return np.concatenate([array(self.ControllerView.compute_no_op_action(key, idx))
                                for key, idx in self.robot.controllers.values()]).tolist()
 
-    def advance(self, action):
+    def advance(self, action, *, render=True):
         if self.terminated or self.truncated:
             raise ValueError('原生任务已终止或截断，请重置后继续。')
-        obs, reward, terminated, truncated, info = self.env.step(self.torch.tensor(action, dtype=self.torch.float32))
-        self.latest = single(obs, 'step observation')
+        tensor = self.torch.tensor(action, dtype=self.torch.float32)
+        from ..omnigibson import COMPAT_PROFILE
+        if self.runtime_identity['profile'] == COMPAT_PROFILE:
+            # Kit app.update() can render without advancing its physics clock.
+            # Use the upstream explicit physics path (four 120 Hz substeps for
+            # one 30 Hz action). Workbench action batches consume physical
+            # state / BDDL reward each step, but request images at their own
+            # observation or recording boundary. Do not path-trace all four
+            # cameras again for each internal action in that batch.
+            native_time = float(self.og.sim.current_time)
+            previous_render = self.og.sim._render_on_step
+            self._pose_renders = 0
+            try:
+                with self.og.sim.render_on_step(False):
+                    transition = self.env.step(tensor, n_render_iterations=2 if render else 1)
+            finally:
+                # The pinned upstream context manager does not use finally.
+                self.og.sim._render_on_step = previous_render
+            advanced = float(self.og.sim.current_time) - native_time
+            if not math.isfinite(advanced) or abs(advanced-self.timestep) > max(1e-6, self.timestep*1e-4):
+                raise RuntimeError(f'OmniGibson 原生物理时钟推进异常：本轮实际 {advanced:.9g} 秒，'
+                                   f'应为 {self.timestep:.9g} 秒；未累计为已执行动作，请检查 Isaac 物理步进。')
+            # Eager env.step already rendered this final pose once; do not
+            # count renders from earlier physics poses toward its convergence.
+            self._pose_renders = int(render)
+        else:
+            transition = self.env.step(tensor)
+        obs, reward, terminated, truncated, info = transition
+        # The SDK still runs its full task/scene update. A deferred RGB result
+        # is not a current observation and must not be published as one.
+        observation = single(obs, 'step observation')
+        self.latest = None if self.runtime_identity['profile'] == COMPAT_PROFILE and not render else observation
         self.reward = float(array(reward).reshape(-1)[0])
         self.terminated = bool(array(terminated).reshape(-1)[0])
         self.truncated = bool(array(truncated).reshape(-1)[0])
@@ -231,35 +361,80 @@ class NativeSession:
             'proprioception': array(proprio).tolist(), 'gripper': {'unit': 'native_controller_command'},
             'arm_dof': 6, 'hand_dof': 1}
 
-    def images(self):
+    def _render_pose(self):
+        native_time = float(self.og.sim.current_time)
+        self.og.sim.render()
+        after = float(self.og.sim.current_time)
+        if not math.isfinite(after) or after != native_time:
+            self._pose_renders = 0
+            raise RuntimeError('OmniGibson 纯渲染意外推进了物理时钟；未将该画面作为当前观察。')
+        # Increment only after a successful, physics-free render. A failure
+        # leaves the remaining budget pending and is propagated to the caller.
+        self._pose_renders = getattr(self, '_pose_renders', 0) + 1
+
+    def _ensure_render(self):
+        if self.runtime_identity.get('profile') != 'isaacsim62-research':
+            self.og.sim.render()
+            return
+        count = getattr(self, '_pose_renders', 0)
+        target = max(FIRST_OBSERVATION_RENDERS, min(count + 1, STATIONARY_RENDER_LIMIT))
+        while getattr(self, '_pose_renders', 0) < target:
+            self._render_pose()
+
+    def _camera_observation(self):
+        if self.runtime_identity.get('profile') == 'isaacsim62-research':
+            self._ensure_render()
         observation, _ = self.env.get_obs()
-        robot_obs = single(observation, 'observation').get(self.robot.name, {})
+        self.latest = single(observation, 'observation')
+        return self.latest.get(self.robot.name, {})
+
+    @staticmethod
+    def _camera_rgb(name, frame):
+        rgb = array(frame.get('rgb'))
+        if rgb.dtype != np.uint8 or rgb.ndim != 3 or rgb.shape[2] not in (3, 4):
+            raise RuntimeError(f'原生相机 {name} 没有返回 uint8 RGB。')
+        return np.ascontiguousarray(rgb[..., :3])
+
+    def video_images(self):
+        robot_obs = self._camera_observation()
+        views = {}
+        for alias, (name, _) in self.camera_map.items():
+            try:
+                views[alias] = self._camera_rgb(name, robot_obs.get(name, {}))
+            except Exception as exc:
+                views[alias] = exc
+        return views
+
+    def images(self):
+        robot_obs = self._camera_observation()
         result = {}
         for alias, (name, sensor) in self.camera_map.items():
             frame = robot_obs.get(name, {})
-            rgb = array(frame.get('rgb'))
-            if rgb.dtype != np.uint8 or rgb.ndim != 3 or rgb.shape[2] not in (3, 4):
-                raise RuntimeError(f'原生相机 {name} 没有返回 uint8 RGB。')
+            rgb = self._camera_rgb(name, frame)
             depth = array(frame.get('depth'))
             if depth.ndim != 2 or depth.shape != rgb.shape[:2]:
                 raise RuntimeError(f'原生相机 {name} 没有返回与 RGB 同尺寸的米制深度。')
             invalid = ~np.isfinite(depth) | (depth <= 0)
             depth = np.where(invalid, 0, depth).astype(np.float32)
             pos, quat = sensor.get_position_orientation()
-            result[alias] = {'rgb': np.ascontiguousarray(rgb[..., :3]), 'depth': depth,
-                'native_name': name, 'intrinsics': array(sensor.intrinsic_matrix).tolist(),
+            intrinsics = (camera_intrinsics(sensor, self._render_pose)
+                          if self.runtime_identity.get('profile') == 'isaacsim62-research'
+                          else array(sensor.intrinsic_matrix))
+            result[alias] = {'rgb': rgb, 'depth': depth,
+                'native_name': name, 'intrinsics': intrinsics.tolist(),
                 'position_world_m': array(pos).tolist(), 'quaternion_xyzw': array(quat).tolist(),
                 'depth_measurement': 'distance_to_camera', 'invalid_depth_value': 0.}
         return result
 
     def viewer_rgb(self):
-        self.og.sim.render()
+        self._ensure_render()
         raw = array(self.og.sim.viewer_camera.get_obs()[0]['rgb'])
         if raw.dtype != np.uint8 or raw.ndim != 3 or raw.shape[2] not in (3, 4):
             raise RuntimeError('OmniGibson 自由相机没有返回有效 RGB。')
         return np.ascontiguousarray(raw[..., :3])
 
     def camera(self, payload):
+        self._pose_renders = 0
         from scipy.spatial.transform import Rotation
         pos, quat = self.og.sim.viewer_camera.get_position_orientation()
         pos, orientation = array(pos).astype(float), Rotation.from_quat(array(quat))
@@ -277,4 +452,11 @@ class NativeSession:
         if self.closed: return
         self.closed = True
         self.env = None
-        self.og.shutdown(due_to_signal=True)
+        try:
+            self.og.shutdown(due_to_signal=True)
+        finally:
+            try:
+                from ..omnigibson_paths import cleanup_workspace_paths
+                cleanup_workspace_paths()
+            except Exception:
+                pass

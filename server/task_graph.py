@@ -28,6 +28,9 @@ TASK_GRAPHS = {
     },
 }
 
+from .composite_scenes import GRAPHS as COMPOSITE_GRAPHS
+TASK_GRAPHS.update(COMPOSITE_GRAPHS)
+
 
 class TaskGraph:
     """No observation-only progress; dependencies use the prior physical state.
@@ -36,19 +39,39 @@ class TaskGraph:
     explicitly historical requirements (a drawer must open before it closes).
     First achievements are counted once; current potential may decrease.
     """
+    MAX_EVENTS = 200
+
     def __init__(self, task_id):
         self.spec = deepcopy(TASK_GRAPHS[task_id])
         self.stages = {s['id']: {**s, 'status': 'pending', 'satisfied': False,
                                 'hold_elapsed_s': 0., 'since': None, 'achieved_at': None,
                                 'ever_achieved': False} for s in self.spec['stages']}
         self.events = []
+        self._next_event_id = 1
         self.terminal_failure = False
         self.failure_reason = None
         self.last_time = None
 
+    def _compact_events(self):
+        excess = len(self.events) - self.MAX_EVENTS
+        if excess <= 0:
+            return
+        kept = []
+        dropped = 0
+        for event in self.events:
+            pinned = event.get('first_achievement') is True or event.get('type') == 'violation'
+            if not pinned and dropped < excess:
+                dropped += 1
+                continue
+            kept.append(event)
+        self.events = kept
+
     def _event(self, kind, stage, now, **extra):
-        self.events.append({'id': len(self.events) + 1, 'type': kind,
+        self.events.append({'id': self._next_event_id, 'type': kind,
                             'stage_id': stage, 'time': now, **extra})
+        self._next_event_id += 1
+        if len(self.events) > self.MAX_EVENTS:
+            self._compact_events()
 
     def update(self, now, predicates, violation=None):
         now = float(now)
@@ -84,9 +107,9 @@ class TaskGraph:
         self.last_time = now
 
     def snapshot(self):
-        stages = list(self.stages.values())
-        return {'version': self.spec['version'], 'stages': deepcopy(stages),
-                'events': deepcopy(self.events), 'terminal_failure': self.terminal_failure,
+        stages = [{**s, 'after': list(s['after'])} for s in self.stages.values()]
+        return {'version': self.spec['version'], 'stages': stages,
+                'events': [dict(e) for e in self.events], 'terminal_failure': self.terminal_failure,
                 'failure_reason': self.failure_reason,
                 'potential': sum(s['satisfied'] for s in stages) / len(stages),
                 'first_achievements': sum(s['ever_achieved'] for s in stages),
@@ -99,5 +122,6 @@ class TaskGraph:
             raise ValueError('任务图阶段与检查点不匹配。')
         self.stages = {s['id']: deepcopy(s) for s in value['stages']}
         self.events = deepcopy(value['events'])
+        self._next_event_id = max((e.get('id', 0) for e in self.events), default=0) + 1
         self.terminal_failure = value['terminal_failure']
         self.failure_reason = value['failure_reason']

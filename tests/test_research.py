@@ -1,6 +1,8 @@
 """Real MuJoCo regression checks; only remote policy inference is a fixture."""
 import asyncio
 import json
+import os
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import tempfile
@@ -13,7 +15,8 @@ import xml.etree.ElementTree as ET
 import mujoco
 import numpy as np
 
-from server.agent import AgentController, AgentStart
+from server import policy as policy_module, robot_assets
+from server.agent import AgentConfig, AgentController, AgentStart
 from server.app import Worker
 from server.comparison import ComparisonController, ComparisonStart
 from server.control import PoseAction
@@ -21,6 +24,8 @@ from server.policy import PolicyConfig, PolicyController, PolicyStart, ensure_lo
 from server.runlog import RunLog
 from server.scenes import SCENES, add_scene
 from server.simulation import Simulation
+
+from tests.worker_health import isolate_worker_health as setUpModule
 
 
 class SceneTests(unittest.TestCase):
@@ -42,10 +47,22 @@ class SceneTests(unittest.TestCase):
                                     and c.dist < -1e-7 * scale]
                         self.assertFalse(overlaps, overlaps)
 
-    def test_drawer_objects_stay_clear_of_fixtures_on_all_robots(self):
+    def test_drawer_objects_stay_clear_of_fixtures_on_bundled_robots(self):
+        self.assert_drawer_objects_stay_clear(('panda', 'so101'))
+
+    def test_rm65_gaia_drawer_objects_stay_clear_of_fixtures(self):
+        self.require_rm65_gaia_assets()
+        self.assert_drawer_objects_stay_clear(('rm65_gaia',))
+
+    def require_rm65_gaia_assets(self):
+        vendor = robot_assets.ROOT / 'vendor'
+        if not all((vendor / name / 'SOURCE.json').is_file() for name in ('realman', 'gaia_hand')):
+            self.skipTest('Install the optional RM65 and GaiaHand assets to exercise their native physics.')
+
+    def assert_drawer_objects_stay_clear(self, robots):
         sim = Simulation(render=False)
         try:
-            for robot in ('panda', 'so101', 'rm65_gaia'):
+            for robot in robots:
                 for seed in (1, 17, 42, 43, 255):
                     with self.subTest(robot=robot, seed=seed):
                         sim.load(robot, 'drawer', seed)
@@ -103,6 +120,7 @@ class SceneTests(unittest.TestCase):
         finally: sim.close()
 
     def test_official_rm65_gaia_has_independent_actuated_fingers(self):
+        self.require_rm65_gaia_assets()
         sim=Simulation('rm65_gaia',render=False)
         try:
             self.assertEqual(sim.model.nu,21)
@@ -194,8 +212,17 @@ class ResearchLoopTests(unittest.TestCase):
                 self.assertEqual(row['video']['status'], 'saved', row)
                 summary=json.loads((folder/'summary.json').read_text(encoding='utf-8'))
                 self.assertEqual(row['video'],summary['artifacts']['video'])
-                self.assertEqual(row['video']['frame_count'],21)
-                self.assertTrue((folder/row['video']['path']).is_file())
+                primary = row['video']
+                self.assertEqual(primary['fps'], 15)
+                self.assertEqual(primary['frame_count'], 16)
+                self.assertEqual(primary['dropped_intervals'], 0)
+                self.assertAlmostEqual(primary['end_sim_time'] - primary['start_sim_time'], 1, places=3)
+                views = summary['artifacts']['video_views']
+                self.assertGreaterEqual(len(views), 2)
+                for view in views:
+                    self.assertEqual(view['status'], 'saved', view)
+                    self.assertEqual(view['frame_count'], primary['frame_count'])
+                    self.assertTrue((folder/view['path']).is_file())
             for body in PolicyFixture.requests:
                 self.assertEqual(len(body['observation']['cameras']),3)
                 self.assertNotIn('blocks',body['observation'])
@@ -208,11 +235,15 @@ class ResearchLoopTests(unittest.TestCase):
             await self.worker.execute({'action':'load','model':'panda','scene_id':'tabletop'})
             await self.worker.execute({'action':'settle'})
             agent=AgentController(self.worker)
-            async def boundary(config,prompt,cameras):
+            config = AgentConfig(provider='compatible', harness='workbench',
+                                 model='budget-fixture', api_key='fixture-key')
+
+            async def boundary(config, prompt, cameras, **options):
                 pose=json.loads(prompt)['observation']['tcp']; pose['position_m'][2]+=.02
                 return PoseAction(status='move',**pose,gripper_open=1,duration_s=4,explanation='fixture'),None
-            with patch('server.agent.codex_action',boundary):
-                await agent.start(AgentStart(task='fixture',max_sim_time_s=1))
+
+            with patch('server.agent.api_action', boundary):
+                await agent.start(AgentStart(task='fixture',max_sim_time_s=1), runtime_config=config)
                 await asyncio.wait_for(agent.task,10)
             self.assertEqual(agent.state['status'],'limit',agent.state)
             self.assertAlmostEqual(agent.state['metrics']['sim_time_s'],1,places=3)
@@ -229,34 +260,72 @@ class ResearchLoopTests(unittest.TestCase):
         self.assertIn('public action',text); self.assertIn('actions',text)
 
     def test_cancel_loading_releases_owned_sidecar_and_can_start_again(self):
-        # Start a real sidecar/Windows venv launcher, but stop before loading weights.
-        # An existing user-started service must not be disturbed by this test.
-        try:
-            with socket.create_connection(('127.0.0.1',8010),timeout=3):
-                self.skipTest('8010 already hosts an external policy service')
-        except OSError: pass
+        # Keep the real launcher, process ownership, readiness, and cancel paths.
+        # Replace only the model server with a lightweight health-only child.
+        health_server = '''
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import sys
+
+class Health(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200 if self.path == '/health' else 404)
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+        self.wfile.write(b'{"service":"embodied-smolvla"}')
+
+HTTPServer(('127.0.0.1', int(sys.argv[1])), Health).serve_forever()
+'''
+        with socket.socket() as reserved:
+            reserved.bind(('127.0.0.1', 0))
+            port = reserved.getsockname()[1]
+
         async def check():
             await self.worker.execute({'action':'load','model':'so101','scene_id':'tabletop'})
-            policy=PolicyController(self.worker); started=asyncio.Event()
-            async def loading_boundary():
-                await ensure_local_service()
+            policy = PolicyController(self.worker)
+            started = asyncio.Event()
+
+            async def loading_boundary(kind):
+                self.assertEqual(kind, 'smolvla')
+                await ensure_local_service(port)
                 started.set()
                 await asyncio.Future()
-            try:
-                with patch.object(policy,'warmup',loading_boundary):
-                    await policy.start(PolicyStart(task='lifecycle fixture'))
-                    await asyncio.wait_for(started.wait(),20)
-                    await policy.stop()
-                self.assertFalse(policy.state['active'])
-                self.assertEqual(policy.state['status'],'stopped',policy.state)
-                with self.assertRaises(OSError): socket.create_connection(('127.0.0.1',8010),timeout=3)
-                await ensure_local_service()
-                self.assertTrue(await release_local_service())
-                self.assertFalse(await release_local_service())
-                with self.assertRaises(OSError): socket.create_connection(('127.0.0.1',8010),timeout=3)
-                with self.worker.lock: self.assertTrue(self.worker.snapshot['ready'])
-            finally:
-                await policy.stop(); await release_local_service()
+
+            with tempfile.TemporaryDirectory(prefix='policy-sidecar-test-') as folder:
+                # Production validates the interpreter path before asking for a launch
+                # command. Use a sentinel because the substituted command runs sys.executable.
+                interpreter = Path(folder) / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+                interpreter.parent.mkdir()
+                interpreter.touch()
+                with (
+                    patch.multiple(policy_module, LOCAL_POLICY_VENVS={port: (folder, 'fixture')},
+                                   _local_process=None, _local_processes={}),
+                    patch.dict(os.environ, {'EMBODI_DATA_ROOT': folder}),
+                    patch('server.resource_admission.guarded_command',
+                          return_value=[sys.executable, '-u', '-c', health_server, str(port)]),
+                ):
+                    try:
+                        with patch.object(policy, 'warmup', loading_boundary):
+                            await policy.start(PolicyStart(task='lifecycle fixture'))
+                            await asyncio.wait_for(started.wait(), 15)
+                            first = policy_module._local_processes[port]
+                            self.assertIsNone(first.poll())
+                            await policy.stop()
+                        self.assertFalse(policy.state['active'])
+                        self.assertEqual(policy.state['status'], 'stopped', policy.state)
+                        self.assertIsNotNone(first.poll())
+                        with socket.socket() as connection:
+                            self.assertNotEqual(connection.connect_ex(('127.0.0.1', port)), 0)
+                        await ensure_local_service(port)
+                        self.assertIsNot(policy_module._local_processes[port], first)
+                        self.assertTrue(await release_local_service(port))
+                        self.assertFalse(await release_local_service(port))
+                        with socket.socket() as connection:
+                            self.assertNotEqual(connection.connect_ex(('127.0.0.1', port)), 0)
+                        with self.worker.lock:
+                            self.assertTrue(self.worker.snapshot['ready'])
+                    finally:
+                        await policy.stop()
+                        await release_local_service(port)
         asyncio.run(check())
 
 

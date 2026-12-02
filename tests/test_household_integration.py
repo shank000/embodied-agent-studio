@@ -21,6 +21,8 @@ from server.app import Worker
 from server.runlog import RunLog
 from server.video import find_ffmpeg
 
+from tests.worker_health import isolate_worker_health as setUpModule
+
 
 class HouseholdWorkerCase(unittest.IsolatedAsyncioTestCase):
     async def open_worker(self, engine):
@@ -122,7 +124,10 @@ class ALFWorldIntegrationTests(HouseholdWorkerCase):
             self.assertFalse(summary['metrics']['success'])
             self.assertIsNone(summary['metrics']['sim_time_s'])
             self.assertEqual(summary['metrics']['environment_steps'], 1)
-            self.assertEqual(summary['artifacts']['observation_count'], 3)
+            self.assertEqual(summary['artifacts']['observation_count'], 6)
+            manifest = [json.loads(line) for line in (folder/'observations/manifest.jsonl').read_text().splitlines()]
+            self.assertEqual([(item['step'], item['phase']) for item in manifest],
+                             [(step, phase) for step in range(1, 4) for phase in ('before', 'after')])
             self.assertGreaterEqual(summary['artifacts']['trajectory_frames'], 2)
             events = [json.loads(line) for line in (folder/'events.jsonl').read_text(encoding='utf-8').splitlines()]
             verifications = [event['data'] for event in events if event['event'] == 'completion_verification']
@@ -245,7 +250,7 @@ class ALFWorldVisualIntegrationTests(HouseholdWorkerCase):
             self.assertFalse(summary['metrics']['success'])
             self.assertEqual(summary['metrics']['environment_steps'], 1)
             self.assertIsNone(summary['metrics']['sim_time_s'])
-            self.assertEqual(summary['artifacts']['observation_count'], 2)
+            self.assertEqual(summary['artifacts']['observation_count'], 4)
             self.assert_saved_video(summary, folder)
             events = [json.loads(line) for line in (folder/'events.jsonl').read_text(encoding='utf-8').splitlines()]
             verification = [item['data'] for item in events if item['event'] == 'completion_verification']

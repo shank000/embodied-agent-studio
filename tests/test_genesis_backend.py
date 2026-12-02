@@ -5,11 +5,52 @@ import importlib.util
 import io
 import time
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
 
 HAS_GENESIS = importlib.util.find_spec('genesis') is not None
+
+
+@unittest.skipUnless(HAS_GENESIS, 'Genesis is installed in the separate .venv-genesis environment')
+class GenesisInitializationTests(unittest.TestCase):
+    def test_arm_without_cpu_brand_retains_native_cpu_selection(self):
+        import cpuinfo
+        from server.backends import genesis_backend as backend
+        original_info = {'arch': 'ARM_8', 'bits': 64}
+        with patch.object(cpuinfo, 'get_cpu_info', return_value=original_info) as reader, \
+             patch.object(backend.platform, 'machine', return_value='aarch64'), \
+             patch.object(backend.gs, 'init', side_effect=lambda **kw: cpuinfo.get_cpu_info()) as initialize:
+            backend.initialize_genesis_cpu(42)
+            initialize.assert_called_once_with(backend=backend.gs.cpu, logging_level='warning', seed=42)
+            self.assertIs(cpuinfo.get_cpu_info, reader)
+            self.assertEqual(original_info, {'arch': 'ARM_8', 'bits': 64})
+
+    def test_missing_name_is_supplied_and_existing_names_are_preserved(self):
+        import cpuinfo
+        from server.backends import genesis_backend as backend
+        for original_info in ({'arch': 'ARM_8'}, {'brand_raw': 'Known CPU'}, {'hardware_raw': 'Known ARM'}):
+            with self.subTest(original_info=original_info):
+                observed = []
+                with patch.object(cpuinfo, 'get_cpu_info', return_value=original_info), \
+                     patch.object(backend.platform, 'machine', return_value='aarch64'), \
+                     patch.object(backend.gs, 'init', side_effect=lambda **kw: observed.append(cpuinfo.get_cpu_info())):
+                    backend.initialize_genesis_cpu(0)
+                if len(original_info) == 1 and 'arch' in original_info:
+                    self.assertEqual(observed[0]['hardware_raw'], 'aarch64 CPU (model name unavailable)')
+                else:
+                    self.assertIs(observed[0], original_info)
+
+    def test_other_initialization_errors_are_not_hidden_or_retried(self):
+        import cpuinfo
+        from server.backends import genesis_backend as backend
+        with patch.object(cpuinfo, 'get_cpu_info', return_value={}) as reader, \
+             patch.object(backend.gs, 'init', side_effect=RuntimeError('real initialization failure')) as initialize:
+            with self.assertRaisesRegex(RuntimeError, 'real initialization failure'):
+                backend.initialize_genesis_cpu(0)
+            self.assertIs(cpuinfo.get_cpu_info, reader)
+            initialize.assert_called_once()
 
 
 @unittest.skipUnless(HAS_GENESIS, 'Genesis is installed in the separate .venv-genesis environment')

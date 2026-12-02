@@ -61,7 +61,7 @@ test('no-edit explanation and actual evolution round distinguish probes from fin
   const {run,node}=setup();
   const html=run(`evolutionResultsMarkup('run',{mode:'evolve',last_model_response:{id:1,role:'edit',file_count:0,explanation:'<no change>'},batches:[{path:'evolution/runs/round_001/probe_0',rows:[]},{path:'evolution/runs/round_001/rollout',rows:[]}]})`);
   assert.match(html,/返回 0 个文件/);assert.match(html,/&lt;no change&gt;/);
-  assert.match(html,/演化第 2 轮 · 小批次检查/);assert.match(html,/演化第 2 轮 · 完整演化批次/);
+  assert.match(html,/演化第 2 轮 \/ 小批次检查/);assert.match(html,/演化第 2 轮 \/ 完整演化批次/);
   run(`info={ready:true};renderHarnessPAI({ready:true,harnesspai:{run_id:'run',elapsed_s:5,rows:[],last_model_response:{id:1,role:'edit',file_count:0,explanation:'no change'}}})`);
   assert.match(node('hp-time').textContent,/0 个最终验证种子/);
   assert.match(node('hp-model-response').innerHTML,/no change/);
@@ -69,7 +69,7 @@ test('no-edit explanation and actual evolution round distinguish probes from fin
 
 test('automatic mode hides manual registration and reports reuse in historical results',()=>{
   const {run,node}=setup();
-  node('hp-mode').value='auto';run('modeFields()');
+  node('hp-mode').value='auto';run('coderPicker={root:{dataset:{loaded:"true"}}};modeFields()');
   assert.equal(node('hp-program-editor').hidden,true);
   assert.equal(node('hp-source').required,false);
   assert.match(node('hp-start').textContent,/自动复用/);

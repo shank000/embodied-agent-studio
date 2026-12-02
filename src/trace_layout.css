@@ -1,0 +1,80 @@
+/* Timeline marks are proportional chart geometry, never ordinary form buttons. */
+body.studio-ui .execution-trace{--trace-label-width:88px;min-width:0;padding:16px;background:var(--slate-2,#f7f9fc)}
+body.studio-ui .execution-trace .trace-axis{margin:16px 0 8px var(--trace-label-width);font:12px/1.5 ui-monospace,monospace;gap:8px}
+body.studio-ui .execution-trace .trace-lane{display:grid;grid-template-columns:var(--trace-label-width) minmax(0,1fr);margin:10px 0;min-width:0;align-items:center}
+body.studio-ui .execution-trace .trace-lane>strong{font-size:12px;line-height:1.5;font-weight:500;padding-right:10px;overflow-wrap:anywhere}
+body.studio-ui .execution-trace .trace-track{position:relative;height:32px;min-width:0;overflow:hidden;border-radius:4px}
+body.studio-ui .execution-trace button.trace-block,
+body.studio-ui #lab-view .execution-trace button.trace-block{position:absolute;top:2px;bottom:2px;display:block;min-width:2px;max-width:100%;min-height:0;height:auto;box-sizing:border-box;margin:0;padding:0;border:1px solid var(--indigo-7);border-radius:3px;font-size:12px;font-weight:500;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:clip;cursor:pointer}
+body.studio-ui .execution-trace button.trace-block>span{padding-inline:4px}
+body.studio-ui .execution-trace button.trace-model,
+body.studio-ui #lab-view .execution-trace button.trace-model{background:var(--indigo-5,#d9e2ff);border-color:var(--indigo-8,#a2b3ff);color:var(--indigo-12,#243a7a)}
+body.studio-ui .execution-trace button.trace-tool,
+body.studio-ui #lab-view .execution-trace button.trace-tool{background:var(--teal-5,#c5ede5);border-color:var(--teal-8,#60b8a7);color:var(--teal-12,#124b43)}
+body.studio-ui .execution-trace button.trace-environment,
+body.studio-ui #lab-view .execution-trace button.trace-environment{background:var(--cyan-5,#c4eaf5);border-color:var(--cyan-8,#60b6d1);color:var(--cyan-12,#184b60)}
+body.studio-ui .execution-trace button.trace-session,
+body.studio-ui #lab-view .execution-trace button.trace-session{background:var(--violet-5,#e5ddfb);border-color:var(--violet-8,#b29ade);color:var(--violet-12,#47316d)}
+body.studio-ui .execution-trace button.trace-error,
+body.studio-ui #lab-view .execution-trace button.trace-error{border-style:dashed;border-color:var(--red-9,#e5484d)}
+body.studio-ui .execution-trace button.trace-block:is(:hover,:focus-visible,[aria-pressed=true]),
+body.studio-ui #lab-view .execution-trace button.trace-block:is(:hover,:focus-visible,[aria-pressed=true]){filter:brightness(.93);outline:2px solid var(--indigo-9,#3e63dd);outline-offset:-2px;z-index:3}
+body.studio-ui #lab-view .execution-trace .trace-heading label{flex-direction:row;align-items:center;font-size:12px;gap:8px}
+body.studio-ui #lab-view .execution-trace .trace-heading select{width:auto;min-width:110px;max-width:180px;font-size:12px;padding:6px 8px}
+body.studio-ui #lab-view .lab-timeline-heading .lab-timeline-follow{flex-direction:row;align-items:center;font-size:12px;gap:6px}
+body.studio-ui .execution-trace .trace-detail{line-height:1.7;min-width:0}
+body.studio-ui #lab-view .execution-trace .trace-detail p{font-size:13px;line-height:1.7}
+body.studio-ui .execution-trace .trace-table-scroll{min-width:0;max-width:100%;overflow:auto}
+body.studio-ui[data-studio-page=workspace] .execution-trace .trace-axis{margin-inline-start:var(--trace-label-width)}
+body.studio-ui[data-studio-page=workspace] .execution-trace button.trace-block{min-width:2px;padding:0;box-sizing:border-box;font-size:12px;line-height:20px}
+@media(max-width:600px){body.studio-ui .execution-trace{--trace-label-width:64px;padding:12px}body.studio-ui .execution-trace .trace-axis{font-size:12px}body.studio-ui .lab-execution-timeline{padding:12px}}
+
+/* Readable calls and faithful time geometry are separate views. */
+body.studio-ui .execution-trace [hidden]{display:none!important}
+body.studio-ui .execution-trace .trace-view-switch{display:flex;gap:4px;padding:4px;background:var(--slate-3);border:1px solid var(--slate-6);border-radius:8px;width:fit-content;max-width:100%;margin:16px 0}
+body.studio-ui .execution-trace :is(.trace-view-switch,.trace-call-filters,.trace-call-pagination)>button,
+body.studio-ui #lab-view .execution-trace :is(.trace-view-switch,.trace-call-filters,.trace-call-pagination)>button{font-size:12px;line-height:1.5;min-height:30px;padding:6px 10px;min-width:0;margin:0;border:1px solid transparent;background:transparent;color:var(--slate-11);white-space:nowrap;box-shadow:none;border-radius:5px}
+body.studio-ui .execution-trace .trace-view-switch>button[aria-pressed=true],
+body.studio-ui #lab-view .execution-trace .trace-view-switch>button[aria-pressed=true]{color:#fff;background:#304aa5;border-color:#304aa5;font-weight:600}
+body.studio-ui .execution-trace .trace-call-filters{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+body.studio-ui .execution-trace .trace-call-filters>button[aria-pressed=true],
+body.studio-ui #lab-view .execution-trace .trace-call-filters>button[aria-pressed=true]{color:var(--indigo-11);background:var(--indigo-3);border-color:var(--indigo-6)}
+body.studio-ui .execution-trace .trace-call-list{display:grid;gap:6px;min-width:0}
+body.studio-ui .execution-trace button.trace-call-row,
+body.studio-ui #lab-view .execution-trace button.trace-call-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;margin:0;min-height:58px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-align:left;background:var(--white,#fff);border:1px solid var(--slate-6);border-radius:7px;color:var(--slate-12);line-height:1.5;box-shadow:none;white-space:normal}
+body.studio-ui .execution-trace button.trace-call-row:is(:hover,:focus-visible,[aria-pressed=true]),
+body.studio-ui #lab-view .execution-trace button.trace-call-row:is(:hover,:focus-visible,[aria-pressed=true]){border-color:var(--indigo-8);background:var(--indigo-2)}
+body.studio-ui .execution-trace .trace-call-kind{display:block;text-align:center;font-size:12px;font-weight:500;border-radius:4px;padding:4px 6px;background:var(--slate-3);color:var(--slate-11)}
+body.studio-ui .execution-trace .trace-call-kind[data-lane=model]{background:var(--indigo-3);color:var(--indigo-11)}
+body.studio-ui .execution-trace .trace-call-kind[data-lane=tool]{background:var(--teal-3);color:var(--teal-11)}
+body.studio-ui .execution-trace .trace-call-kind[data-lane=environment]{background:var(--cyan-3);color:var(--cyan-11)}
+body.studio-ui .execution-trace .trace-call-kind[data-lane=session]{background:var(--violet-3);color:var(--violet-11)}
+body.studio-ui .execution-trace .trace-call-name{min-width:0;overflow-wrap:anywhere}
+body.studio-ui .execution-trace .trace-call-name>strong{display:block;font-size:13px;font-weight:600;white-space:normal}
+body.studio-ui .execution-trace .trace-call-name>small,body.studio-ui .execution-trace .trace-call-timing>small{display:block;font-size:12px;font-weight:400;color:var(--slate-11);margin-top:3px}
+body.studio-ui .execution-trace .trace-call-timing{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.studio-ui .execution-trace .trace-call-timing>strong{font-size:13px;font-weight:600}
+body.studio-ui .execution-trace .trace-call-pagination{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+body.studio-ui .execution-trace .trace-call-pagination>span{margin-right:auto;font-size:12px;line-height:1.6;color:var(--slate-11)}
+body.studio-ui .execution-trace .trace-calls-empty{font-size:13px;line-height:1.7;color:var(--slate-11);padding:20px 0;text-align:center}
+@media(max-width:600px){body.studio-ui .execution-trace button.trace-call-row,body.studio-ui #lab-view .execution-trace button.trace-call-row{gap:8px;padding:9px 10px;grid-template-columns:40px minmax(0,1fr) auto}body.studio-ui .execution-trace .trace-call-timing>small{font-size:12px}body.studio-ui .execution-trace .trace-call-pagination>span{flex-basis:100%}}
+
+/* One named group per model. Concurrent requests share its nested tracks. */
+body.studio-ui .execution-trace{--trace-label-width:154px}
+body.studio-ui .execution-trace .trace-lane{padding-block:7px;border-bottom:1px solid var(--slate-5);margin:0}
+body.studio-ui .execution-trace .trace-lane>strong{font-size:12px;font-weight:600;padding-right:16px;line-height:1.6}
+body.studio-ui .execution-trace .trace-lane>strong>small{display:block;font-size:12px;font-weight:400;line-height:1.5;color:var(--slate-11);margin-top:3px}
+body.studio-ui .execution-trace .trace-lane-tracks{display:grid;gap:4px;min-width:0}
+body.studio-ui .execution-trace .trace-track-empty{display:flex;align-items:center;padding-left:8px;font-size:12px;color:var(--slate-10)}
+body.studio-ui .execution-trace [data-model-tone="1"] button.trace-model,
+body.studio-ui #lab-view .execution-trace [data-model-tone="1"] button.trace-model{background:#d8eafe;border-color:#88b5e9;color:#1f4879}
+body.studio-ui .execution-trace [data-model-tone="2"] button.trace-model,
+body.studio-ui #lab-view .execution-trace [data-model-tone="2"] button.trace-model{background:#e7e1fa;border-color:#b5a2e6;color:#4e3684}
+body.studio-ui .execution-trace [data-model-tone="3"] button.trace-model,
+body.studio-ui #lab-view .execution-trace [data-model-tone="3"] button.trace-model{background:#dde5ec;border-color:#98adbf;color:#34536e}
+body.studio-ui .execution-trace .trace-preview-model[data-model-tone="1"]{stroke:#528bd2}
+body.studio-ui .execution-trace .trace-preview-model[data-model-tone="2"]{stroke:#9071c7}
+body.studio-ui .execution-trace .trace-preview-model[data-model-tone="3"]{stroke:#6b859c}
+body.studio-ui :is(.round-call,.round-record)[data-trace-target=true]{outline:2px solid var(--indigo-8);outline-offset:3px;border-radius:8px;scroll-margin-block:90px}
+body.studio-ui .round-call[data-trace-target=true]{background:var(--indigo-2)}
+@media(max-width:600px){body.studio-ui .execution-trace{--trace-label-width:104px}body.studio-ui .execution-trace .trace-lane>strong{font-size:12px;padding-right:9px}}

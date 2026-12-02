@@ -1,11 +1,54 @@
+import {cameraDisplayLabel} from '../src/camera_labels.js';
+import {dom} from './dom_fixture.mjs';
+import {createStatePoller} from '../src/connection_state.js';
+import {recordDisplayName} from '../web/portal/record_display.js';
+import {callOutputState} from '../src/call_output.js';
+import {selectRunVideo,runVideoMarkup,renderRunVideo} from '../src/run_videos.js';
+import {evidenceMarkup,evidenceMessage,toolEvidenceMarkup} from '../src/evidence_values.js';
+import {initCameraGestures} from '../src/camera_gestures.js';
 // Pure DOM-state contracts. No browser, network, model, or simulator is started.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import {createCatalogModelPicker,managedCatalogRef} from '../src/catalog_model_picker.js';
+
+test('camera inspection preserves zoom on a new observation and resets it when changing cameras',()=>{
+  const node=()=>({children:[],dataset:{},attributes:{},listeners:{},style:{setProperty(name,value){this[name]=value;}},hidden:false,clientWidth:800,clientHeight:600,naturalWidth:640,naturalHeight:480,
+    classList:{add(){},remove(){},toggle(){}},append(child){this.children.push(child);},replaceChildren(){this.children=[];},
+    setAttribute(key,value){this.attributes[key]=String(value);},getAttribute(key){return this.attributes[key]??null;},removeAttribute(key){delete this.attributes[key];},
+    addEventListener(type,fn){this.listeners[type]=fn;},focus(){},querySelector(){return null;}});
+  const panel=node(),grid=node(),time=node(),stage=node(),image=node(),tabs=node(),dialog=node(),nodes=new Map(),observers=[];
+  image.hidden=true;time.textContent='第 1 次采集';
+  const part=selector=>{if(!nodes.has(selector))nodes.set(selector,node());return nodes.get(selector);};
+  nodes.set('.camera-viewer-stage',stage);nodes.set('.camera-viewer-tabs',tabs);stage.querySelector=()=>image;
+  dialog.querySelector=part;dialog.showModal=()=>dialog.open=true;dialog.close=()=>{dialog.open=false;dialog.listeners.close?.();};
+  panel.querySelector=()=>grid;
+  const sources=['front','wrist'].map(name=>{
+    const img=node(),box=node();img.dataset.camera=name;img.src=`http://fixture/${name}/1`;img.complete=true;img.alt=name;
+    img.getAttribute=key=>key==='src'?img.src:null;const figure=node();figure.querySelector=()=>({textContent:name});img.closest=()=>figure;img.parentElement=box;
+    box.querySelector=selector=>selector==='img'?img:null;box.closest=()=>box;return img;
+  });
+  grid.querySelectorAll=()=>sources;
+  const stop=node();stop.disabled=true;
+  const scope=vm.createContext({workspaceSession:()=>null,renderLoadingProgress(){},document:{querySelector:selector=>({'#camera-panel':panel,'#observation-time':time}[selector]||null),createElement:tag=>tag==='dialog'?dialog:node(),body:{append(){}},getElementById:()=>stop},
+    MutationObserver:class{constructor(fn){observers.push(fn);}observe(){}},ResizeObserver:class{observe(){}}});
+  const source=readFileSync(new URL('../src/camera_viewer.js',import.meta.url),'utf8').replace(/^import .*;\s*$/gm,'').replace(/\bexport /g,'');
+  vm.runInContext(source+';initCameraViewer();',scope);
+  assert.equal(sources[0].parentElement.style['--camera-aspect'],'640 / 480');
+  sources[1].naturalWidth=1280;sources[1].naturalHeight=720;observers[0]();
+  assert.equal(sources[1].parentElement.style['--camera-aspect'],'1280 / 720');
+  grid.listeners.click({target:sources[0].parentElement});image.listeners.load();
+  part('[data-camera-zoom="in"]').listeners.click();assert.equal(part('#camera-viewer-scale').value,'125%');
+  sources[0].src='http://fixture/front/2';time.textContent='第 2 次采集';observers[0]();image.listeners.load();
+  assert.equal(part('#camera-viewer-scale').value,'125%');assert.equal(image.src,sources[0].src);
+  tabs.listeners.click({target:{closest:()=>tabs.children[1]}});image.listeners.load();assert.equal(part('#camera-viewer-scale').value,'100%');
+  part('[data-camera-zoom="in"]').listeners.click();dialog.close();
+  grid.listeners.click({target:sources[1].parentElement});image.listeners.load();assert.equal(part('#camera-viewer-scale').value,'100%');
+});
 import {setTaskDraft,syncTaskDraft} from '../src/task_drafts.js';
 import {taskGraphMarkup} from '../src/task_graph.js';
-import {effectiveHarness,harnessCompatibility,harnessReasoningError} from '../src/agent_harness.js';
+import {harnessNames,effectiveHarness,harnessCompatibility,harnessReasoningError,harnessModeError} from '../src/agent_harness.js';
 
 class Element {
   constructor(tag='div', id='') { this.tagName=tag;this.id=id;this.children=[];this.dataset={};this.value='';this.hidden=false;this.disabled=false;this.open=false;this.scrollTop=0;this.scrollLeft=0;this.classList={toggle(){}}; }
@@ -15,7 +58,7 @@ class Element {
   set innerHTML(value) {
     this.replaceChildren();this.html=value;
     // These tests inspect only the two text scrollers within each call card.
-    for(const match of value.matchAll(/<pre>([\s\S]*?)<\/pre>/g)){const pre=new Element('pre');pre.textContent=match[1];this.append(pre);}
+    for(const match of value.matchAll(/<pre(?:\s[^>]*)?>([\s\S]*?)<\/pre>/g)){const pre=new Element('pre');pre.textContent=match[1];this.append(pre);}
   }
   get innerHTML() { return this.html||''; }
   replaceChildren(...nodes) { for(const child of this.children)child.parentElement=null;this.children=[];this.text='';this.html='';this.append(...nodes); }
@@ -30,16 +73,28 @@ class Element {
   querySelector(selector) { return this.querySelectorAll(selector)[0]||null; }
   insertAdjacentHTML(_,value) { this.html=(this.html||'')+value; }
   setAttribute() {}
+  toggleAttribute(name,force){if(force)this.setAttribute(name,'');else this.removeAttribute(name);return force;}
+  dispatchEvent(event){this.listeners?.[event.type]?.(event);return true;}
   removeAttribute(name) { delete this[name]; }
   addEventListener(type,listener) { (this.listeners??={})[type]=listener; }
   focus() { this.focused=true; }
   after() {}
+  closest() { return null; }
 }
 
 function moduleContext(file,extra={}) {
-  const nodes=new Map(),element=id=>{if(!nodes.has(id))nodes.set(id,new Element('div',id));return nodes.get(id);};
-  const scope=vm.createContext({renderRoundTimeline(){},renderExperimentCosts(){},renderProgramAnalysis(){},taskGraphMarkup,console,URLSearchParams,setTaskDraft,syncTaskDraft,window:{addEventListener(){}},...extra,document:{querySelector:selector=>element(selector.slice(1)),querySelectorAll:()=>[],createElement:tag=>new Element(tag)},Option:function(name,value){const option=new Element('option');option.textContent=name;option.value=value;return option;}});
-  const code=readFileSync(new URL('../src/'+file,import.meta.url),'utf8').replace(/^import .*;\s*$/gm,'').replace(/\bexport /g,'');
+  const nodes=new Map(),element=id=>{if(!nodes.has(id)){const node=new Element('div',id);node.ownerDocument=document;nodes.set(id,node);}return nodes.get(id);};
+  const document=Object.assign(new EventTarget(),{querySelector:selector=>element(selector.slice(1)),querySelectorAll:()=>[],createElement:tag=>new Element(tag),defaultView:{Event}});
+  const directoryPicker=options=>createCatalogModelPicker({...options,request:async path=>{
+    assert.equal(path,'/catalog');return {models:[],providers:[]};
+  }});
+  const scope=vm.createContext({createCatalogModelPicker:directoryPicker,managedCatalogRef,cameraDisplayLabel,recordDisplayName,workspaceSession:()=>null,renderLoadingProgress(){},renderRoundTimeline(){},renderExperimentCosts(){},renderProgramAnalysis(){},taskGraphMarkup,console,URLSearchParams,setTaskDraft,syncTaskDraft,window:{addEventListener(){}},...extra,document,Option:function(name,value){const option=new Element('option');option.textContent=name;option.value=value;return option;}});
+  const code=readFileSync(new URL('../src/'+file,import.meta.url),'utf8').replace(/^(?:import\b.*|export\s+\{[^}]*\}\s+from\s+['"][^'"]+['"]);\s*$/gm,'').replace(/\bexport /g,'');
+  if(file==='research.js'){
+    const taskLibrary=readFileSync(new URL('../src/task_library.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'').replace(/\bexport /g,'');
+    vm.runInContext('Object.assign(globalThis,(()=>{'+taskLibrary+';return {renderTaskChoices,renderTaskGuide};})());',scope);
+    Object.assign(scope,{callOutputState,evidenceMarkup,evidenceMessage,toolEvidenceMarkup,selectRunVideo,runVideoMarkup,renderRunVideo,createEvaluationResults:()=>({refresh(){},open(){},clear(){},setVisible(){},render(){}}),renderEventJournal(){},updateEvidencePages(){}});
+  }
   vm.runInContext(code,scope);
   return {scope,element,run:code=>vm.runInContext(code,scope)};
 }
@@ -126,6 +181,33 @@ test('run timer distinguishes no requests, completed requests and an active requ
   run("renderRunTimer(document.querySelector('#timer'),timerRun)");
   assert.match(element('timer').innerHTML,/当前请求等待 <strong>3\.50 s/);
   assert.doesNotMatch(element('timer').innerHTML,/暂无推理请求|当前无进行中的推理请求/);
+});
+
+test('CLI session activity and missing request timings do not fabricate zero-second inference',()=>{
+  const {scope,element,run}=moduleContext('research.js');
+  scope.timerRun={active:true,timing:{elapsed_wall_s:18,inference_elapsed_s:0,current_inference_s:0,
+    active_calls:1,active_request_calls:0,active_session_calls:1,inference_calls:1,inference_unknown_calls:0}};
+  run("renderRunTimer(document.querySelector('#timer'),timerRun)");
+  assert.match(element('timer').innerHTML,/Harness 会话进行中/);assert.match(element('timer').innerHTML,/请求级耗时未返回/);
+  assert.doesNotMatch(element('timer').innerHTML,/0\.00 s|当前请求等待/);
+  Object.assign(scope.timerRun.timing,{active_calls:0,active_session_calls:0,inference_unknown_calls:1});scope.timerRun.active=false;
+  run("renderRunTimer(document.querySelector('#timer'),timerRun)");
+  assert.match(element('timer').innerHTML,/1 项调用计时未返回/);assert.doesNotMatch(element('timer').innerHTML,/0\.00 s/);
+  Object.assign(scope.timerRun.timing,{inference_elapsed_s:4});run("renderRunTimer(document.querySelector('#timer'),timerRun)");
+  assert.match(element('timer').innerHTML,/已知调用耗时/);assert.match(element('timer').innerHTML,/4\.00 s/);
+});
+
+test('result calls label request and session scope independently of tool round zero',()=>{
+  const {scope,element,run}=resultsContext();
+  scope.analysis={rounds:[{call_id:'first',round:0,harness_mode:'autonomous',usage_scope:'request',public_text:'First model output',inference_s:.2},
+    {call_id:'aggregate',round:0,usage_scope:'harness_session',public_text:'Session result',inference_s:null}],total:{calls:2,inference_s:null,known_inference_s:.2}};
+  run("renderResultAnalysis(analysis,{run_id:'no-tools'})");
+  assert.equal(element('result-calls').children.length,2);
+  assert.match(element('result-calls').children[0].innerHTML,/会话模型请求/);
+  assert.match(element('result-calls').children[1].innerHTML,/Harness 会话汇总/);
+  assert.match(element('result-calls').children[1].innerHTML,/未返回/);
+  assert.doesNotMatch(element('result-calls').children.map(node=>node.innerHTML).join(''),/第 0 轮/);
+  assert.match(element('result-summary').innerHTML,/已知调用耗时/);assert.match(element('result-summary').innerHTML,/不完整/);
 });
 
 test('inactive configuration controls are disabled and regain their entered values when visible',()=>{
@@ -312,7 +394,7 @@ test('Codex repair mode ignores stale invalid API fields in validation and paylo
 test('repair custom service reopens its harness endpoint and saved credential without changing model API providers',async()=>{
   const {scope,element,run}=moduleContext('repair.js');
   const errors=[];scope.fixtureToast=message=>errors.push(message);
-  run('context={toast:fixtureToast};request=async path=>path==="config"?fixtureConfig:path==="sources"?[]:{};');
+  run('context={toast:fixtureToast};modelPicker=createCatalogModelPicker({mount:$("#repair-model-picker"),autoload:false});request=async path=>path==="config"?fixtureConfig:path==="sources"?[]:{};');
   let opened=0;element('repair-dialog').showModal=()=>opened++;
   const shared={model:'repair-model',base_url:'https://model.example/v1',timeout_s:120,max_output_tokens:4096,skills:[],extra_instructions:''};
   for(const [config,expectedUrl,hasKey] of [
@@ -382,9 +464,9 @@ test('partial token totals retain known usage without claiming a complete total'
 });
 
 test('Agent provider fields disable hidden token inputs and restore API validation',()=>{
-  const {element,run}=moduleContext('repair.js',{URL,effectiveHarness,harnessCompatibility,harnessReasoningError,selectedReasoning:()=>null});
+  const {element,run}=moduleContext('repair.js',{URL,harnessNames,effectiveHarness,harnessCompatibility,harnessReasoningError,harnessModeError,state:null,agentConfig:null,autonomyToolEditor:{setDisabled(){}},selectedReasoning:()=>null,routerConfigError,routerEditor:{read:()=>({enabled:false,targets:[]}),enabled:()=>false}});
   const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
-  run('const capabilityLoading=false;function reasoningFields(){};'+source.slice(source.indexOf('function providerFields(){'),source.indexOf("\n$('#config-base-url').addEventListener")));
+  run('const capabilityLoading=false,connectionTesting=false,workbenchCatalogRef=null;function reasoningFields(){};'+source.slice(source.indexOf('function providerFields(){'),source.indexOf("\n$('#config-base-url').addEventListener")));
   for(const id of ['config-base-url','config-api-key']){element(id).tagName='input';element('api-config-fields').append(element(id));}
   element('config-base-url').value='invalid-url';element('config-output-tokens').value='invalid-number';
   for(const provider of ['codex','custom','openai']){
@@ -424,16 +506,16 @@ test('experiment categories use environment metrics and never promote model comp
 test('drawer evaluation shows physical measurements, thresholds, hold time, and rejected conditions',()=>{
   const {scope,element,run}=resultsContext();
   scope.evaluation={task_id:'open_drawer',name:'打开抽屉',criterion:'打开距离 ≥ 0.18 m 并稳定 0.3 s',source:'mujoco_privileged_state',version:'task-evaluation-v2',success:false,currently_satisfied:false,hold_s:0,required_hold_s:0.3,evaluated_at_sim_s:2.5,checks:[{key:'drawer_open',label:'抽屉打开距离',actual:0,expected:'≥ 0.18 m',unit:'m',passed:false}],failure_reasons:['抽屉尚未打开']};
-  run('renderSceneEvaluation(evaluation)');
-  assert.equal(element('evaluation-result').textContent,'未通过环境验收');
+  run("renderSceneEvaluation(evaluation,{ready:true,backend:{evaluator_source:'mujoco_privileged_state'}})");
+  assert.equal(element('evaluation-result').textContent,'条件未满足');
   const evidence=element('evaluation-evidence').innerHTML;
   for(const text of ['MuJoCo 特权状态','task-evaluation-v2','抽屉打开距离','0 m','≥ 0.18 m','0.000 / 0.300 s','抽屉尚未打开','failed'])assert.ok(evidence.includes(text),text);
   scope.evaluation.currently_satisfied=true;scope.evaluation.hold_s=0.1;
-  run('renderSceneEvaluation(evaluation)');
-  assert.equal(element('evaluation-result').textContent,'未通过环境验收');
+  run("renderSceneEvaluation(evaluation,{ready:true,backend:{evaluator_source:'mujoco_privileged_state'}})");
+  assert.equal(element('evaluation-result').textContent,'条件未满足');
   assert.match(element('evaluation-evidence').innerHTML,/正在等待稳定性验收/);
   scope.evaluation.success=true;scope.evaluation.hold_s=0.3;scope.evaluation.checks[0].passed=true;
-  run('renderSceneEvaluation(evaluation)');
+  run("renderSceneEvaluation(evaluation,{ready:true,backend:{evaluator_source:'mujoco_privileged_state'}})");
   assert.equal(element('evaluation-result').textContent,'环境验收通过');
 });
 
@@ -446,7 +528,7 @@ test('record details retain rejected model claims and never replace failed final
   assert.equal(element('result-evaluation-result').textContent,'未通过环境验收');
   assert.match(element('result-evaluation-evidence').innerHTML,/0 m/);
   assert.match(element('result-evaluation-evidence').innerHTML,/&lt;unsafe&gt;/);
-  assert.match(element('result-completion-verifications').innerHTML,/第 1 轮 · 模型完成声明/);
+  assert.match(element('result-completion-verifications').innerHTML,/第 1 轮 \/ 模型完成声明/);
   assert.match(element('result-completion-verifications').innerHTML,/环境拒绝/);
   assert.match(element('result-completion-verifications').innerHTML,/模型声明：抽屉已打开 &lt;unsafe&gt;/);
   assert.match(element('result-completion-note').textContent,/逐条保留/);
@@ -482,7 +564,7 @@ test('live policy delegates full round records while retaining completion reject
   run('renderResearch(fixtureState)');
   assert.equal(forwarded[0].root,element('policy-history'));
   assert.equal(forwarded[0].controller,scope.fixtureState.policy);
-  assert.equal(element('policy-status').textContent,'未通过核验 · 重新决策');
+  assert.equal(element('policy-status').textContent,'未通过核验 / 重新决策');
 });
 
 test('a newly loaded native environment remains connected while its old scene catalog is replaced',()=>{
@@ -542,7 +624,7 @@ test('composition rejection history renders without an action or selected candid
   scope.fixtureRun={run_id:'composition',step:4,history:[{step:4,result:{status:'completion_rejected',message:'环境尚未验收，请重新规划。'}}]};
   run('renderRunFeedback(fixtureRun)');
   const html=element('rsi-run-history').innerHTML;
-  assert.match(html,/第 4 轮 · 完成声明被环境拒绝/);
+  assert.match(html,/第 4 轮 \/ 完成声明被环境拒绝/);
   assert.match(html,/环境尚未验收，请重新规划。/);
   assert.doesNotMatch(html,/undefined|NaN|completion_rejected|位置误差|姿态误差/);
 });
@@ -550,7 +632,7 @@ test('composition rejection history renders without an action or selected candid
 test('normalized mobile commands retain native units and missing measurements do not become angles',()=>{
   const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
   const code=source.slice(source.indexOf('const angular='),source.indexOf('function buildJoints()'));
-  const scope=vm.createContext({});vm.runInContext(code,scope);
+  const scope=vm.createContext({workspaceSession:()=>null,renderLoadingProgress(){},});vm.runInContext(code,scope);
   assert.equal(vm.runInContext("targetText({unit:'normalized_command'},.5)",scope),'0.50');
   assert.equal(vm.runInContext("fromDisplay({unit:'normalized_command'},.5)",scope),.5);
   assert.equal(vm.runInContext("actualText({unit:'normalized_command',actual:null})",scope),'—');
@@ -624,7 +706,7 @@ for(const [file,reload] of [['research.js','reloadResearchCatalog'],['rsi.js','r
 test('workspace model responses cannot mark an old catalog as belonging to a new session',async()=>{
   const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
   const code=source.slice(source.indexOf('function reloadWorkspaceCatalog()'),source.indexOf('const frame='));
-  const updates=[],scope=vm.createContext({updates,toast(){},enableControls(){},updateModelCatalog:models=>updates.push(models),reloadResearchCatalog:async()=>true,reloadRsiCatalog:async()=>true});
+  const updates=[],scope=vm.createContext({workspaceSession:()=>null,renderLoadingProgress(){},updates,toast(){},enableControls(){},updateModelCatalog:models=>updates.push(models),reloadResearchCatalog:async()=>true,reloadRsiCatalog:async()=>true});
   vm.runInContext("let state={session_id:'old',backend:{engine_id:'old'}};let catalogSession='',catalogLoading=false,catalogPromise=null;let pending=[];let fetch=()=>new Promise(resolve=>pending.push(resolve));",scope);
   vm.runInContext(code,scope);const first=vm.runInContext('reloadWorkspaceCatalog()',scope);
   vm.runInContext("state={session_id:'new',backend:{engine_id:'new'}};pending[0]({ok:true,json:async()=>[{id:'old-robot'}]})",scope);
@@ -634,13 +716,19 @@ test('workspace model responses cannot mark an old catalog as belonging to a new
 });
 
 test('environments without camera controls retain normal page scrolling and do not capture pointer gestures',()=>{
-  const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8'),listeners={},calls=[];
-  const scope=vm.createContext({frame:{addEventListener:(type,fn)=>listeners[type]=fn,setPointerCapture:id=>calls.push(id)},flushCamera:()=>calls.push('camera'),calls});
-  vm.runInContext("let connected=true,state={backend:{capabilities:['observe']}},pointer=null,cameraPending={zoom:0};",scope);
-  for(const line of source.split('\n').filter(line=>line.startsWith("frame.addEventListener('pointerdown'")||line.startsWith("frame.addEventListener('wheel'")))vm.runInContext(line,scope);
-  const event={button:0,pointerId:1,deltaY:10,preventDefault:()=>calls.push('prevented')};listeners.pointerdown(event);listeners.wheel(event);
+  const {document}=dom('<div id="toolbar"></div><img id="frame">');
+  const frame=document.querySelector('#frame'),toolbar=document.querySelector('#toolbar'),listeners={},calls=[];
+  let enabled=false;
+  frame.addEventListener=(type,handler)=>{listeners[type]=handler;};
+  frame.setPointerCapture=id=>calls.push(id);
+  initCameraGestures({frame,toolbar,enabled:()=>enabled,onMove:()=>calls.push('camera')});
+  const event={button:0,pointerId:1,deltaY:10,preventDefault:()=>calls.push('prevented'),stopPropagation(){}};
+  listeners.pointerdown(event);listeners.wheel(event);
   assert.deepEqual(calls,[]);
-  vm.runInContext("state.backend.capabilities=['camera']",scope);listeners.pointerdown(event);listeners.wheel(event);
+  enabled=true;
+  listeners.pointerdown({...event,button:2});
+  assert.deepEqual(calls,[],'right drag remains a browser gesture');
+  listeners.pointerdown(event);listeners.wheel(event);
   assert.deepEqual(calls,['prevented',1,'prevented','camera']);
 });
 
@@ -667,7 +755,7 @@ test('observation images retain native camera names and clear stale sources acro
   run("renderObservationCameras(['head','left_wrist','right_wrist'],'agent',{observation_id:'round-1'},true)");
   const images=element('camera-grid').querySelectorAll('img');
   assert.deepEqual(images.map(img=>img.src),['head','left_wrist','right_wrist'].map(name=>`/api/agent/camera/${name}?observation=round-1`));
-  assert.match(element('camera-grid').textContent,/左腕相机/);
+  assert.match(element('camera-grid').textContent,/左腕/);
   run("renderObservationCameras(['front'],'policy',{observation_id:'round-2'},true)");
   const front=element('camera-grid').querySelectorAll('img');
   assert.equal(front.length,1);assert.equal(front[0].src,'/api/policy/camera/front?observation=round-2');
@@ -693,7 +781,7 @@ test('gripper telemetry follows the selected arm and open fraction uses percent 
 
 test('lack of restorable checkpoints disables paired research but permits single method runs',()=>{
   const {element,run}=moduleContext('rsi.js');
-  run("context={};methods=[{id:'one'},{id:'two'}];protocols=[{id:'protocol'}];currentState={ready:true,backend:{engine_id:'robodojo',action_mode:'tcp_pose',capabilities:['observe','move_tcp','checkpoint']}};renderLocks()");
+  run("context={};dataReady=true;methods=[{id:'one'},{id:'two'}];protocols=[{id:'protocol'}];currentState={ready:true,backend:{engine_id:'robodojo',action_mode:'tcp_pose',capabilities:['observe','move_tcp','checkpoint']}};renderLocks()");
   assert.equal(element('rsi-run-start').disabled,false);assert.equal(element('rsi-run-once').disabled,false);
   assert.equal(element('rsi-save').disabled,false);assert.equal(element('rsi-save-protocol').disabled,true);
   assert.equal(element('rsi-experiment-start').disabled,true);assert.match(element('rsi-environment-note').textContent,/支持单次方法组合/);
@@ -740,7 +828,7 @@ test('RoboDojo policy timing rejects default 0.05 seconds and preserves other en
 test('a replacement server session rebuilds robot controls even when generation and active arm repeat',()=>{
   const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8'),start=source.indexOf('function renderState(){')+'function renderState(){'.length;
   const body=source.slice(start,source.indexOf('const discrete=',start)),counts={build:0,clear:0};
-  const scope=vm.createContext({counts,buildJoints:()=>counts.build++,$:()=>({replaceChildren:()=>counts.clear++})});
+  const scope=vm.createContext({workspaceSession:()=>null,renderLoadingProgress(){},counts,buildJoints:()=>counts.build++,$:()=>({replaceChildren:()=>counts.clear++})});
   vm.runInContext("let state={session_id:'first',backend:{engine_id:'robocasa365'},model:'panda_omron',generation:1,active_robot:'arm1'};let generation=-1,activeRobot='',renderedModelContext='',lastEvent=0;",scope);
   vm.runInContext(`function renderControls(){${body}}`,scope);vm.runInContext('renderControls();renderControls()',scope);
   assert.equal(counts.build,1);
@@ -751,8 +839,8 @@ test('a replacement server session rebuilds robot controls even when generation 
 test('initialization failures without robot fields still disable controls, and task helpers unlock after catalog sync',()=>{
   const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8'),body=source.slice(source.indexOf('function enableControls(){'),source.indexOf('async function operate('));
   const nodes=new Map(),element=id=>{if(!nodes.has(id))nodes.set(id,{disabled:false});return nodes.get(id);},useTask=element('#use-task');
-  const scope=vm.createContext({$:element,document:{querySelectorAll:selector=>selector.includes('#use-task')?[useTask]:[]}});
-  vm.runInContext("let state={ready:false,error:'Native initialization failed'},connected=false,busy=false,catalogLoading=false,catalogSession='';",scope);vm.runInContext(body,scope);
+  const scope=vm.createContext({workspaceSession:()=>null,renderLoadingProgress(){},$:element,document:{querySelectorAll:selector=>selector.includes('#use-task')?[useTask]:[]}});
+  vm.runInContext("let state={ready:false,error:'Native initialization failed'},connected=false,busy=false,stopPending=false,catalogLoading=false,catalogSession='',agentConfig=null;",scope);vm.runInContext(body,scope);
   assert.doesNotThrow(()=>vm.runInContext('enableControls()',scope));assert.equal(useTask.disabled,true);
   vm.runInContext("state={ready:true,session_id:'new',task:{status:'idle'},paused:true};connected=true;catalogLoading=true;enableControls()",scope);assert.equal(useTask.disabled,true);
   vm.runInContext("catalogLoading=false;catalogSession='new';enableControls()",scope);assert.equal(useTask.disabled,false);
@@ -767,12 +855,12 @@ for(const file of ['research.js','rsi.js'])test(`${file} locks execution after a
   const render=file==='research.js'?'renderResearch':'renderRsi';
   const other=file==='research.js'?'renderRsi':'renderResearch';
   scope[other]=()=>{};
-  Object.assign(scope,{enableControls(){},renderHarnessPAI(){},renderMultiarm(){},renderEnvironment(){},renderSimulator(){},renderBenchmarks(){},renderBehavior(){},frame:{removeAttribute(){}},poll(){}});
+  Object.assign(scope,{enableControls(){},renderHarnessPAI(){},renderMultiarm(){},renderEnvironment(){},renderSimulator(){},renderBenchmarks(){},renderBehavior(){},renderStudio(){},mainViewer:{status:()=>({visible:false}),suspend(){},update(){}},viewerNotice:{hidden:true},frame:{removeAttribute(){}},poll(){}});
   element('status-dot').classList.remove=()=>{};
   scope.live={ready:true,session_id:'session',generation:1,model:'panda',backend:{engine_id:'mujoco'},
     agent:{active:false},policy:{active:false,run_id:'previous-run'},comparison:{active:false},research:{},experiment:{}};
   run('let state=live,connected=true,frameStarted=true;context={toast(){},catalogReady:()=>true,getState:()=>state};');
-  if(file==='rsi.js')run("methods=[{id:'one'},{id:'two'}];protocols=[{id:'protocol'}]");
+  if(file==='rsi.js')run("dataReady=true;methods=[{id:'one'},{id:'two'}];protocols=[{id:'protocol'}]");
   element('policy-kind').value='vla';element('command').value='Keep my task';element('policy-task').value='Keep policy task';
   run(`${render}(state)`);
   const controls=file==='research.js'?['policy-start','policy-one-chunk','compare-start']:['rsi-run-start','rsi-experiment-start','rsi-save-protocol'];
@@ -795,22 +883,132 @@ test('polling distinguishes a reachable unready environment from an unreachable 
   for(const scenario of [
     {state:{ready:false,error:'ALFWorld process exited: fixture cause'},status:'仿真环境未就绪',detail:'ALFWorld process exited: fixture cause',button:'刷新环境状态'},
     {state:{ready:false},status:'仿真环境未就绪',detail:'环境仍在初始化，请等待完成。',button:'刷新环境状态'},
-    {error:'Failed to fetch',status:'仿真服务未连接',detail:'Failed to fetch',button:'重新连接'}
+    {error:'Failed to fetch',status:'状态读取失败',detail:'Failed to fetch',button:'重新连接'}
   ]){
     const nodes=new Map(),element=id=>{if(!nodes.has(id))nodes.set(id,new Element('div',id));return nodes.get(id);};
     const rendered=[],urls=[];element('#status-dot').classList.remove=()=>{};
-    const scope=vm.createContext({AbortSignal,$:element,document:{createElement:tag=>new Element(tag)},
-      frame:{removeAttribute(){}},enableControls(){},renderAgent(){},renderRepair(){},renderState(){},
-      renderResearch:state=>rendered.push(state),renderRsi(){},renderHarnessPAI(){},renderMultiarm(){},renderEnvironment(){},renderSimulator(){},renderBenchmarks(){},renderBehavior(){},
+    const scope=vm.createContext({createStatePoller,setConnectionPhase(){},workspaceSession:()=>null,renderLoadingProgress(){},AbortSignal,$:element,document:{body:{dataset:{}},createElement:tag=>new Element(tag),createTextNode:text=>{const node=new Element();node.textContent=text;return node;},querySelectorAll:()=>[]},viewerReason:new Element(),viewerRetry:new Element(),
+      mainViewer:{status:()=>({visible:false}),suspend(){},update(){}},viewerNotice:{hidden:true},frame:{removeAttribute(){}},enableControls(){},renderAgent(){},renderRepair(){},renderState(){},
+      renderResearch:state=>rendered.push(state),renderRsi(){},renderHarnessPAI(){},renderMultiarm(){},renderEnvironment(){},renderSimulator(){},renderBenchmarks(){},renderBehavior(){},renderStudio(){},
       fetch:async url=>{urls.push(url);if(scenario.error)throw new TypeError(scenario.error);return {ok:true,json:async()=>scenario.state};}});
     vm.runInContext('let state=null,connected=false,frameStarted=false;'+code,scope);
     await vm.runInContext('pollState()',scope);
     assert.equal(element('#connection').textContent,scenario.status);
-    assert.equal(element('#robot-status').textContent,scenario.state?'未就绪':'离线');
+    assert.equal(element('#robot-status').textContent,scenario.state?'未就绪':'状态未确认');
     const error=element('#scene-error');assert.match(error.textContent,new RegExp(scenario.detail.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
     assert.equal(error.querySelector('button').textContent,scenario.button);
     if(scenario.state){assert.match(error.textContent,/左侧.*重新加载环境/);assert.doesNotMatch(error.textContent,/请启动项目|服务未连接/);}
-    else assert.match(error.textContent,/请启动项目中的仿真服务/);
+    else assert.doesNotMatch(error.textContent,/请启动项目中的仿真服务/);
     assert.equal(rendered.at(-1).ready,false);assert.deepEqual(urls,['/api/state']);
   }
+});
+import {routerConfigError} from '../src/model_router.js';
+
+test('comparison idle presentation stays concise without replacing errors or mutating controller state',()=>{
+  const {scope,element,run}=resultsContext();
+  scope.fixtureState={policy:{},comparison:{active:false,status:'idle',message:'选择同一任务下要比较的方法。',rows:[]}};
+  const original=JSON.stringify(scope.fixtureState.comparison);
+  run('renderResearch(fixtureState)');
+  assert.equal(element('comparison-message').textContent,'待运行');
+  assert.equal(JSON.stringify(scope.fixtureState.comparison),original);
+  for(const message of ['ConnectionError: policy endpoint unavailable <details>','对比实验已停止。']){
+    scope.fixtureState.comparison={active:false,status:'error',message,rows:[]};
+    run('renderResearch(fixtureState)');
+    assert.equal(element('comparison-message').textContent,message);
+    assert.equal(scope.fixtureState.comparison.message,message);
+  }
+});
+
+
+test('resource waiting locks main motion and preserves stop even when old scene is ready',async()=>{
+  const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
+  const body=source.slice(source.indexOf('function enableControls(){'),source.indexOf('const angular='));
+  const nodes=new Map(),element=id=>{if(!nodes.has(id))nodes.set(id,{disabled:false});return nodes.get(id);};
+  const submissions=[];
+  const scope=vm.createContext({$:element,document:{querySelectorAll:()=>[]},api:async payload=>{submissions.push(payload);return {ok:true};},poll:async()=>{},toast(){},mainViewer:{update(){}}});
+  vm.runInContext("let state={session_id:'owned',ready:true,paused:true,resource_wait:{status:'waiting',request_id:'q'},agent:{active:true},backend:{capabilities:['stop','step','control']}},connected=true,busy=false,stopPending=false,agentConfig=null,catalogLoading=false,catalogSession='owned';"+body,scope);
+  scope.enableControls();assert.equal(element('#step').disabled,true);assert.equal(element('#stop').disabled,false);assert.equal(element('#agent-stop').disabled,false);
+  await scope.operate({action:'step'});assert.equal(submissions.length,0);
+  await scope.operate({action:'stop'});assert.equal(submissions.length,1);assert.equal(submissions[0].action,'stop');
+  vm.runInContext('state.resource_wait=null;enableControls()',scope);assert.equal(element('#step').disabled,false);
+});
+
+test('resource wait task interlock covers actual controls while keeping stop and cancellation reachable',()=>{
+  const {document}=dom(readFileSync(new URL('../index.html',import.meta.url),'utf8'));
+  const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
+  const code=source.slice(source.indexOf('function lockResourceActions(){'),source.indexOf('function renderAgent(){'));
+  const scope=vm.createContext({document});
+  for(const id of ['#agent-stop','#policy-stop','#compare-stop'])document.querySelector(id).disabled=false;
+  vm.runInContext("let state={resource_wait:{status:'waiting'}};"+code+'lockResourceActions()',scope);
+  for(const id of ['#agent-stop','#policy-stop','#compare-stop'])assert.equal(document.querySelector(id).disabled,false,id+' reachable');
+  for(const id of ['#agent-one-round','#capture-observation','#policy-start','#policy-one-chunk','#compare-start','#rsi-run-start','#rsi-run-once','#rsi-experiment-start']){
+    assert.ok(document.querySelector(id),id+' exists');assert.equal(document.querySelector(id).disabled,true,id+' locked');
+  }
+});
+
+
+test('main command boundary blocks queue-time camera/control writes but permits stop',async()=>{
+  const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
+  const code=source.slice(source.indexOf('async function api(payload){'),source.indexOf('async function agentApi('));
+  const calls=[],scope=vm.createContext({simulationRequest:async(path,payload)=>calls.push({path,payload}),toast(){}});
+  vm.runInContext("let state={resource_wait:{status:'waiting'}};"+code,scope);
+  for(const action of ['camera','control','step','reset'])await assert.rejects(scope.api({action}),/操作未提交/);
+  await scope.api({action:'stop'});assert.equal(calls.length,1);assert.equal(calls[0].payload.action,'stop');
+  vm.runInContext("state={resource_requests:[{status:'waiting'}]}",scope);
+  await scope.api({action:'step'});assert.equal(calls.length,2,'other controllers pending_resources do not become this selection queue');
+});
+
+
+test('RoboDojo scene description formats only its metadata separator and retains catalog and task input',()=>{
+  const {scope,element,run}=resultsContext();
+  const criterion='官方任务 reward_manager 与 is_episode_end 判定；模型的完成声明不作为成功证据。';
+  scope.fixtureCatalog={engine_id:'robodojo',scenes:[{id:'push_T_random',description:`generalization · ${criterion}`,tasks:['push_T_random']}],tasks:{push_T_random:{dimension:'generalization',criterion,instruction:'用户 · 原始指令'}}};
+  const before=JSON.stringify(scope.fixtureCatalog);
+  run('catalog=fixtureCatalog;researchControlsLocked=false;');
+  element('scene-select').value='push_T_random';element('task-select').value='push_T_random';element('scene-seed').value='1';element('task').value='用户 · 原始指令';
+  run('updateSceneInfo()');
+  assert.equal(element('scene-description').textContent,`generalization / ${criterion}`);
+  assert.equal(JSON.stringify(scope.fixtureCatalog),before);assert.equal(element('task').value,'用户 · 原始指令');assert.equal(element('scene-seed').value,'1');
+});
+
+test('scene description leaves raw criterion dots, unavailable reasons and other descriptions untouched',()=>{
+  const {scope,element,run}=resultsContext();
+  const criterion='原判据 · 保留';
+  scope.fixtureCatalog={engine_id:'robodojo',scenes:[{id:'scene',description:`generalization · ${criterion}`,tasks:['task']}],tasks:{task:{dimension:'generalization',criterion}}};
+  run('catalog=fixtureCatalog;researchControlsLocked=false;');element('scene-select').value='scene';element('task-select').value='task';
+  run('updateSceneInfo()');assert.equal(element('scene-description').textContent,`generalization / ${criterion}`);
+  scope.fixtureCatalog.tasks.task.supported=false;scope.fixtureCatalog.tasks.task.reason='真实错误 · 原因';
+  run('updateSceneInfo()');assert.equal(element('scene-description').textContent,'真实错误 · 原因');assert.equal(element('apply-scene').disabled,true);
+  delete scope.fixtureCatalog.tasks.task.supported;delete scope.fixtureCatalog.tasks.task.reason;
+  scope.fixtureCatalog.engine_id='mujoco';run('updateSceneInfo()');assert.equal(element('scene-description').textContent,`generalization · ${criterion}`);
+  scope.fixtureCatalog.engine_id='robodojo';scope.fixtureCatalog.scenes[0].description='自定义描述 · 不改';
+  run('updateSceneInfo()');assert.equal(element('scene-description').textContent,'自定义描述 · 不改');
+});
+
+test('workbench timer retains wall/known totals and shows request wait only while actually active with recorded duration',()=>{
+  const {scope,run}=moduleContext('research.js');
+  const real=dom('<main><div id=agent-run-time></div><div id=policy-run-time></div></main>');scope.document=real.document;const element=id=>real.document.getElementById(id);
+  for(const id of ['agent-run-time','policy-run-time']){
+    const show=()=>{run(`renderRunTimer(document.querySelector('#${id}'),timerRun)`);return element(id).innerHTML;};
+    scope.timerRun={active:false,status:'cancelled',timing:{elapsed_wall_s:77.04,inference_elapsed_s:73,current_inference_s:73,active_request_calls:1,inference_calls:1}};
+    let html=show();const {document}=dom(`<main>${html}</main>`);assert.equal(document.querySelectorAll('.timer-metric').length,2);assert.match(document.querySelector('main').textContent,/77.04 s/);assert.match(document.querySelector('main').textContent,/73.00 s/);assert.doesNotMatch(html,/当前请求等待|当前无|暂无推理|timer-active/);
+    scope.timerRun.active=true;scope.timerRun.status='thinking';html=show();assert.match(html,/当前请求等待.*73.00 s/);
+    scope.timerRun.timing.current_inference_s=null;assert.doesNotMatch(show(),/当前请求等待/);
+    scope.timerRun.timing={elapsed_wall_s:77.04,inference_elapsed_s:0,active_request_calls:0,active_session_calls:1,inference_unknown_calls:1};
+    html=show();assert.match(html,/Harness 会话进行中/);assert.match(html,/1 项调用计时未返回/);assert.doesNotMatch(html,/0.00 s|当前请求等待/);
+    scope.timerRun.active=false;html=show();assert.doesNotMatch(html,/会话进行中/);assert.match(html,/1 项调用计时未返回/);
+  }
+});
+
+test('r13 compact call timing disclosure retains its summary node, explicit opening and full current metrics across polls',()=>{
+ const {scope,run}=moduleContext('research.js'),real=dom('<main><div id=agent-run-time></div><div id=policy-run-time></div><div id=timer></div></main>');scope.document=real.document;
+ for(const id of ['agent-run-time','policy-run-time']){
+  const timer=real.document.getElementById(id);scope.timerRun={run_id:'actual-run',active:true,status:'thinking',timing:{elapsed_wall_s:129.11,inference_elapsed_s:128.88,current_inference_s:25.25,active_request_calls:2}};
+  const show=()=>run(`renderRunTimer(document.querySelector('#${id}'),timerRun)`);show();const detail=timer.querySelector('.timer-call-detail'),summary=detail.querySelector('summary');
+  assert.equal(detail.open,false);assert.equal(detail.hidden,false);assert.equal(summary.textContent,'调用计时');assert.match(detail.textContent,/25.25 s.*2 个并发请求/);assert.match(summary.title,/网络、排队/);
+  detail.open=true;scope.timerRun.timing.current_inference_s=26.5;show();assert.ok(timer.querySelector('.timer-call-detail')===detail);assert.ok(detail.querySelector('summary')===summary);assert.equal(detail.open,true);assert.match(detail.textContent,/26.50 s/);assert.match(timer.querySelector('.timer-wall').textContent,/129.11 s/);assert.match(timer.querySelector('.timer-cumulative').textContent,/128.88 s/);
+  detail.open=false;show();assert.equal(detail.open,false);scope.timerRun.active=false;show();assert.equal(detail.hidden,true);assert.match(timer.textContent,/129.11 s/);assert.doesNotMatch(detail.textContent,/26.50/);
+  scope.timerRun={run_id:'different-run',active:true,timing:{elapsed_wall_s:1,inference_elapsed_s:0,active_request_calls:0,active_session_calls:1,inference_unknown_calls:1}};show();assert.equal(detail.hidden,true);assert.match(timer.querySelector('.timer-notes').textContent,/Harness 会话进行中.*1 项调用计时未返回/);assert.match(timer.querySelector('.timer-cumulative').textContent,/未返回/);
+ }
+ run("renderRunTimer(document.querySelector('#timer'),timerRun)");assert.equal(real.document.querySelector('#timer .timer-call-detail'),null,'shared result timer keeps its original structure');
 });

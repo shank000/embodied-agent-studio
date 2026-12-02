@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="470" viewBox="0 0 720 470" fill="none">
+  <defs>
+    <linearGradient id="metal" x1="270" y1="120" x2="405" y2="350" gradientUnits="userSpaceOnUse"><stop stop-color="#f5f6e9"/><stop offset=".5" stop-color="#c5d7c7"/><stop offset="1" stop-color="#7caa95"/></linearGradient>
+    <linearGradient id="side" x1="350" y1="150" x2="450" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#a2bdac"/><stop offset="1" stop-color="#487563"/></linearGradient>
+    <linearGradient id="joint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7eee0"/><stop offset="1" stop-color="#72a68d"/></linearGradient>
+    <linearGradient id="ground" x1="372" y1="270" x2="372" y2="445" gradientUnits="userSpaceOnUse"><stop stop-color="#3b8564" stop-opacity=".14"/><stop offset="1" stop-color="#2b7259" stop-opacity="0"/></linearGradient>
+    <linearGradient id="green" x1="530" y1="240" x2="530" y2="315" gradientUnits="userSpaceOnUse"><stop stop-color="#67efab"/><stop offset="1" stop-color="#10a56c"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#00150f" stop-opacity=".7"/><stop offset="1" stop-color="#00150f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- Perspective work surface and measurable space, drawn as an illustration. -->
+  <path d="M78 300 397 169 705 304 381 454Z" fill="url(#ground)"/>
+  <g stroke="#66ae89" stroke-opacity=".18" stroke-width=".7">
+    <path d="m78 300 303 154M131 278l305 152M184 256l306 150M238 234l306 147M291 212l307 145M344 190l307 143M397 169l308 135"/>
+    <path d="m397 169-319 131M448 192 129 326M500 214 179 351M551 237 230 377M603 259 280 403M654 282 331 429M705 304 381 454"/>
+  </g>
+  <path d="M111 302 397 185 672 305" stroke="#7fb29b" stroke-opacity=".28" stroke-dasharray="3 7"/>
+  <ellipse cx="373" cy="350" rx="150" ry="48" fill="url(#shadow)"/>
+  <ellipse cx="527" cy="320" rx="68" ry="22" fill="url(#shadow)"/>
+  <!-- Base, riser, shoulder and two rigid links. -->
+  <path d="m253 332 60-31 79 37-61 33Z" fill="#b0c8b5" stroke="#d5e6d4" stroke-width="1.2"/>
+  <path d="m253 332 78 37v19l-78-38Z" fill="#57816a"/>
+  <path d="m331 369 61-31v19l-61 31Z" fill="#3b6853"/>
+  <path d="m275 328 42-20 50 24-42 22Z" fill="#183f31"/>
+  <path d="M284 309v24c0 16 70 19 70-1v-24Z" fill="url(#side)"/>
+  <ellipse cx="319" cy="309" rx="35" ry="15" fill="#cadac8"/>
+  <path d="M292 273v35c0 15 53 15 53 0v-35Z" fill="url(#metal)"/>
+  <ellipse cx="319" cy="273" rx="27" ry="13" fill="#c8dac8"/>
+  <path d="m288 267 17-108 44-10-6 126Z" fill="url(#metal)"/>
+  <path d="m343 275 22-16 8-100-24-10Z" fill="url(#side)"/>
+  <path d="m305 159 26-16 42 16-24 17Z" fill="#eef2e5"/>
+  <path d="m302 261 9-66 8-2-5 72Z" fill="#94b6a0" fill-opacity=".55"/>
+  <ellipse cx="323" cy="267" rx="29" ry="31" transform="rotate(-18 323 267)" fill="#345d48"/>
+  <ellipse cx="319" cy="265" rx="25" ry="28" transform="rotate(-18 319 265)" fill="url(#joint)" stroke="#d5e6d4"/>
+  <ellipse cx="319" cy="265" rx="15" ry="17" transform="rotate(-18 319 265)" fill="#1c5740"/>
+  <ellipse cx="319" cy="265" rx="10" ry="11.5" transform="rotate(-18 319 265)" fill="#8aaf97"/>
+  <path d="m318 243 1 6m-16 15 5 1m14 17-1-6m15-13-5 1" stroke="#f0f4e2" stroke-opacity=".7"/>
+  <path d="m322 142 117-49 19 37-116 61Z" fill="url(#metal)"/>
+  <path d="m342 191 116-61 18-12-16 42-111 59Z" fill="url(#side)"/>
+  <path d="m322 142 20-12 118-48-21 11Z" fill="#e2ebda"/>
+  <path d="m348 157 72-33" stroke="#759e87" stroke-width="3"/>
+  <path d="m350 162 45-21" stroke="#e6eedb" stroke-width="1.5"/>
+  <ellipse cx="334" cy="169" rx="31" ry="34" transform="rotate(-20 334 169)" fill="#274e3c"/>
+  <ellipse cx="329" cy="167" rx="27" ry="30" transform="rotate(-20 329 167)" fill="url(#joint)" stroke="#e2ebd8"/>
+  <ellipse cx="329" cy="167" rx="15" ry="17" transform="rotate(-20 329 167)" fill="#1d5740"/>
+  <ellipse cx="329" cy="167" rx="8" ry="9" transform="rotate(-20 329 167)" fill="#a9c5ab"/>
+  <!-- Elbow and wrist, characteristic joints of an articulated manipulator. -->
+  <path d="m437 87 31 1 55 90-26 18-29-13Z" fill="url(#metal)"/>
+  <path d="m497 196 26-18 14-12-58-86-11 8Z" fill="url(#side)"/>
+  <ellipse cx="450" cy="111" rx="26" ry="29" transform="rotate(-20 450 111)" fill="#234c38"/>
+  <ellipse cx="446" cy="109" rx="22" ry="25" transform="rotate(-20 446 109)" fill="url(#joint)" stroke="#e6edde"/>
+  <ellipse cx="446" cy="109" rx="12" ry="14" transform="rotate(-20 446 109)" fill="#22583d"/>
+  <ellipse cx="446" cy="109" rx="6" ry="7" transform="rotate(-20 446 109)" fill="#b7cfb7"/>
+  <path d="m471 133 20 31" stroke="#789e82" stroke-width="3"/>
+  <ellipse cx="512" cy="185" rx="19" ry="21" transform="rotate(-23 512 185)" fill="#c4d7bd" stroke="#e5eedc"/>
+  <ellipse cx="512" cy="185" rx="10" ry="12" transform="rotate(-23 512 185)" fill="#2a6243"/>
+  <path d="m513 200 20-11 19 31-21 12Z" fill="#c0d7ba"/>
+  <path d="m533 189 10-6 17 29-8 8Z" fill="#608c69"/>
+  <path d="m526 224 18-9 14 15-19 11Z" fill="#173e2c"/>
+  <path d="m530 233-6 9 4 28 6-2-1-22 8-10Z" fill="#d4dfc4"/>
+  <path d="m550 224 10 5 7 26-6 3-8-23-10-5Z" fill="#a3c5a3"/>
+  <path d="m528 264 6-2 5 6-7 3Z" fill="#163b2a"/>
+  <path d="m561 252 6-3 3 7-7 4Z" fill="#163b2a"/>
+  <!-- Target, grasp frame, and proposed path. -->
+  <path d="m508 288 27-15 29 16-28 16Z" fill="#8df3b9"/>
+  <path d="m508 288 28 17v31l-28-17Z" fill="url(#green)"/>
+  <path d="m536 305 28-16v31l-28 16Z" fill="#0c915e"/>
+  <path d="m514 291 21-11 22 12" stroke="#e1ffe4" stroke-opacity=".65"/>
+  <g stroke="#49dda0" stroke-width="1.2"><path d="m493 287 1-13 13-7m56 1 15 8v13m-1 29v14l-15 9m-67-24 1 13 14 9"/><path d="M541 260v-15m-7 7h14" opacity=".7"/></g>
+  <path d="M545 242C592 213 627 203 626 167c-1-43-49-62-104-59" stroke="#4fd59b" stroke-width="1.1" stroke-dasharray="3 6" opacity=".7"/>
+  <circle cx="626" cy="167" r="4" fill="#0c3025" stroke="#5ddeaa"/>
+  <circle cx="522" cy="108" r="3" fill="#67ddab"/>
+  <path d="M574 274h45l18-14h42" stroke="#6b9c7d" stroke-width=".7"/>
+  <text x="623" y="250" font-family="Consolas,monospace" font-size="9" letter-spacing="1" fill="#9dc6ab">GRASP / 01</text>
+  <path d="M271 332h-67l-20-18h-30" stroke="#6b9c7d" stroke-width=".7"/>
+  <text x="149" y="304" font-family="Consolas,monospace" font-size="9" letter-spacing="1" fill="#8cb29a">WORLD FRAME</text>
+  <g transform="translate(604 368)" stroke-width="1.2"><path d="M0 0v-40" stroke="#8fc0a2"/><path d="m0 0 34 17" stroke="#559d78"/><path d="m0 0-32 15" stroke="#4f7f6a"/><path d="m-3-35 3-5 3 5" stroke="#8fc0a2"/><path d="m29 12 5 5-7-1" stroke="#559d78"/><text x="-3" y="-47" font-family="Consolas,monospace" font-size="9" fill="#9dc6ab">z</text><text x="39" y="22" font-family="Consolas,monospace" font-size="9" fill="#6da789">x</text><text x="-43" y="21" font-family="Consolas,monospace" font-size="9" fill="#638d76">y</text></g>
+</svg>

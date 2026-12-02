@@ -17,6 +17,7 @@ import shutil
 import signal
 import subprocess
 import sys
+from threading import RLock
 import time
 from uuid import uuid4
 
@@ -97,6 +98,8 @@ class ResultImport(BaseModel):
 
 
 def git_revision(path):
+    from .workspace_revision import source_revision
+    if revision := source_revision(path): return revision
     if not (Path(path)/'.git').exists(): return None
     try:
         result = subprocess.run(['git','-C',str(path),'rev-parse','HEAD'], capture_output=True, text=True, timeout=10)
@@ -104,11 +107,18 @@ def git_revision(path):
     except (OSError, subprocess.TimeoutExpired): return None
 
 
+def runtime_config_path():
+    return Path(os.environ.get('EMBODI_ROBODOJO_RUNTIME', RUNTIME_FILE))
+
+
 def runtime_config():
-    if not RUNTIME_FILE.is_file(): return None
-    config = json.loads(RUNTIME_FILE.read_text(encoding='utf-8-sig'))
-    if not isinstance(config, dict) or set(config)-{'kind','source_root','python'}:
-        raise ValueError('RoboDojo runtime.json 仅接受 kind、source_root、python。')
+    path = runtime_config_path()
+    if not path.is_file(): return None
+    config = json.loads(path.read_text(encoding='utf-8-sig'))
+    if not isinstance(config, dict) or set(config)-{'kind','source_root','python','profile'}:
+        raise ValueError('RoboDojo runtime.json 仅接受 kind、source_root、python、profile。')
+    if config.get('profile', 'official-5.1') not in ('official-5.1', 'isaacsim62-research'):
+        raise ValueError('未知 RoboDojo profile；不能静默替换 benchmark 运行栈。')
     if config.get('kind') != 'native': raise ValueError('当前执行器使用原生 Linux 环境；远程服务器请部署工作台或导出评测计划。')
     for key in ('source_root','python'):
         if not isinstance(config.get(key),str) or not Path(config[key]).is_absolute():
@@ -116,7 +126,54 @@ def runtime_config():
     return config
 
 
-def readiness():
+_READINESS_TTL_S = 30.0
+_READINESS_LOCK = RLock()
+_READINESS_CACHE: tuple[tuple, float, dict] | None = None
+
+
+def _path_sig(path):
+    try:
+        info = os.stat(path)
+        return (info.st_ino, info.st_mtime_ns, info.st_size)
+    except OSError:
+        return None
+
+
+def _readiness_cache_key():
+    cfg_path = runtime_config_path()
+    cfg_raw = None
+    config = None
+    if cfg_path.is_file():
+        try:
+            cfg_raw = cfg_path.read_bytes()
+        except OSError:
+            cfg_raw = None
+    try:
+        config = runtime_config()
+    except (ValueError, OSError):
+        config = None
+    source = Path(config['source_root']) if config else DEFAULT_SOURCE
+    sub_sigs = tuple(_path_sig(source / name / '.git' / 'HEAD') for name in SUBMODULES)
+    asset_flags = tuple(
+        (source / 'Assets' / name).is_dir() and next((source / 'Assets' / name).iterdir(), None) is not None
+        for name in ('Robots', 'Object', 'Material', 'Eval_Layout')
+    )
+    py_sig = _path_sig(config['python']) if config else None
+    return (
+        str(cfg_path), cfg_raw, str(DEFAULT_SOURCE), sys.platform,
+        str(source), _path_sig(source / '.git' / 'HEAD'), sub_sigs, asset_flags, py_sig,
+    )
+
+
+def readiness(*, use_cache=True):
+    global _READINESS_CACHE
+    cache_key = _readiness_cache_key() if use_cache else None
+    if use_cache:
+        with _READINESS_LOCK:
+            if _READINESS_CACHE is not None and _READINESS_CACHE[0] == cache_key:
+                if time.monotonic() - _READINESS_CACHE[1] < _READINESS_TTL_S:
+                    from copy import deepcopy
+                    return deepcopy(_READINESS_CACHE[2])
     checks=[]; config=None
     def add(key,label,status,detail): checks.append({'id':key,'label':label,'status':status,'detail':detail})
     try: config=runtime_config()
@@ -124,7 +181,7 @@ def readiness():
     source=Path(config['source_root']) if config else DEFAULT_SOURCE
     revision=git_revision(source)
     add('source','官方源码','passed' if revision==REVISION else 'missing', revision or '运行 tools/setup-robodojo.py 下载固定版本源码。')
-    add('runtime','独立 RoboDojo 运行时','passed' if config else 'missing',str(RUNTIME_FILE) if config else '尚未配置完整 Isaac Sim 5.1 运行时；现有 Newton 不替代它。')
+    add('runtime','独立 RoboDojo 运行时','passed' if config else 'missing',str(runtime_config_path()) if config else f'未找到有效配置：{runtime_config_path()}；请配置独立 RoboDojo 运行时。')
     add('platform','仿真运行平台','passed' if sys.platform.startswith('linux') else 'missing','官方 Linux / Ubuntu 运行栈；本机仍可准备计划和导入结果。')
     for name,expected in SUBMODULES.items():
         actual=git_revision(source/name)
@@ -140,14 +197,20 @@ def readiness():
             try:
                 result=subprocess.run([str(python),'-c',probe],capture_output=True,text=True,timeout=15)
                 packages=json.loads(result.stdout) if result.returncode==0 else {}
-                valid=str(packages.get('isaacsim','')).startswith('5.1.0') and str(packages.get('torch','')).startswith('2.7.0')
+                compatibility = config.get('profile') == 'isaacsim62-research'
+                valid=str(packages.get('isaacsim','')).startswith('6.2.0' if compatibility else '5.1.0') and str(packages.get('torch','')).startswith('2.11.0' if compatibility else '2.7.0')
                 add('packages','Isaac Sim / Torch 版本','passed' if valid else 'missing',json.dumps(packages) if packages else result.stderr[-1000:])
             except (OSError,ValueError,subprocess.TimeoutExpired) as exc: add('packages','SDK 元数据','missing',str(exc))
         else: add('packages','SDK Python','missing','独立 Python 不存在。')
     else: add('packages','SDK 元数据','missing','待在独立 Linux 运行环境核验，无 SDK 导入或许可自动接受。')
     ready=all(item['status']=='passed' for item in checks)
-    return {'ready':ready,'checks':checks,'message':'静态依赖检查通过，原生加载与任务结果以实际运行日志为准。' if ready else '等待完整 RoboDojo Linux GPU 环境；任务目录、计划和结果导入可用。',
-            'source_root':str(source),'revision':revision,'runtime':{'configured':bool(config),'kind':config.get('kind') if config else None}}
+    result = {'ready':ready,'checks':checks,'message':'静态依赖检查通过，原生加载与任务结果以实际运行日志为准。' if ready else '等待完整 RoboDojo Linux GPU 环境；任务目录、计划和结果导入可用。',
+              'source_root':str(source),'revision':revision,'runtime':{'configured':bool(config),'kind':config.get('kind') if config else None}}
+    if use_cache:
+        from copy import deepcopy
+        with _READINESS_LOCK:
+            _READINESS_CACHE = (cache_key, time.monotonic(), deepcopy(result))
+    return result
 
 
 def plan(spec):
@@ -248,6 +311,9 @@ class RoboDojoController:
         history=[]
         for row in list_runs(limit=None):
             if row.get('kind')!='benchmark': continue
+            benchmark_id=(row.get('benchmark') or {}).get('benchmark_id')
+            if benchmark_id and benchmark_id!='robodojo': continue
+            if (row.get('benchmark') or {}).get('protocol')=='libero-agent' or row.get('record_origin')=='libero_agent': continue
             history.append({key:row.get(key) for key in ('run_id','display_name','status','model','task','seed','metrics','benchmark','message')})
             history[-1]['native_videos']=(row.get('artifacts') or {}).get('native_videos',[])
             if len(history)>=100: break
@@ -269,6 +335,8 @@ class RoboDojoController:
             raise
         try:
             config=runtime_config();source=Path(config['source_root'])
+            if config.get('profile') == 'isaacsim62-research':
+                raise ValueError('Isaac Sim 6.2 是独立交互研究兼容路径，不能生成官方 5.1 benchmark 结果；请使用保留的官方运行时。')
             if not (source/'XPolicyLab/policy'/specification.policy_name/'deploy.py').is_file():
                 raise ValueError('所选策略缺少官方 XPolicyLab deploy.py 适配器。')
             self.log=_external_log('benchmark',{'model':specification.policy_name,'task':','.join(specification.task_ids),
@@ -357,6 +425,10 @@ class RoboDojoController:
                           '--additional_info',additional,'--seed',str(seed)]
                     env={**os.environ,'PYTHONUNBUFFERED':'1','PYTHONPATH':os.pathsep.join([str(source),str(source/'XPolicyLab')]),
                          'ROBODOJO_RUN_ID':native_id,'EVAL_NUM':str(spec.episodes),'CUDA_VISIBLE_DEVICES':'0'}
+                    from .native_environment import native_environment
+                    env = native_environment('robodojo', env)
+                    from .resource_admission import guarded_command
+                    args = guarded_command(args, engine='robodojo', kind='native')
                     # No license-acceptance variables are introduced here.
                     output=log.folder/'benchmark'/f'{task}-{seed}.log'
                     result_path=source/'eval_result/RoboDojo'/task/spec.policy_name/spec.embodiment/f'{seed}_{additional}'/native_id/'_result.json'

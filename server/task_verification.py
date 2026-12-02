@@ -34,7 +34,7 @@ def environment_stop(snapshot, *, evaluator_stop=True):
     if evaluation.get('success') is True and (evaluator_stop or ended):
         return {'status': 'verified', 'message': '场景评价器已确认任务成功。',
                 'termination_reason': evaluation.get('termination_reason') or 'task_success'}
-    if environment_failure(snapshot):
+    if environment_failure(snapshot) and (evaluator_stop or ended):
         reason = ((evaluation.get('task_graph') or {}).get('failure_reason')
                   or evaluation.get('termination_reason') or 'task_failure')
         return {'status': 'failed', 'message': f'环境判定任务已失败，本次实验结束。原因：{reason}',

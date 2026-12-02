@@ -1,0 +1,10 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends python3 ca-certificates tini socat squid dnscrypt-proxy \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -g 65532 tieract && useradd -u 65532 -g 65532 -M tieract
+COPY squid.conf /etc/squid/tieract.conf
+COPY dnscrypt-proxy.toml /etc/tieract/dnscrypt-proxy.toml
+COPY proxy_entry.py /opt/tieract/proxy_entry.py
+USER 65532:65532
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/usr/bin/python3", "/opt/tieract/proxy_entry.py"]

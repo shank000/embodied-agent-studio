@@ -28,7 +28,8 @@ class Fixture(BaseHTTPRequestHandler):
                 'output': {'status': 'done', 'frame': 'world', 'position_m': [0., 0., 0.],
                     'quaternion_wxyz': [1., 0., 0., 0.], 'gripper_open': 1., 'duration_s': 1.,
                     'explanation': 'Public action.', 'hand_joint_positions_rad': None},
-                'reasoning_content': 'Actual returned reasoning fixture-secret',
+                'reasoning': [{'summary': [{'type': 'summary_text', 'text': 'Actual public summary fixture-secret'}]}],
+                'reasoning_content': 'private fixture reasoning',
                 'encrypted_content': 'must-not-save', 'usage': {'input_tokens': 8, 'output_tokens': 3}}
         elif self.path == '/policy':
             result = {'protocol': 'embodied-policy-v1', 'action_type': 'actuator_targets',
@@ -60,7 +61,7 @@ class TelemetryTests(unittest.TestCase):
             token = CURRENT_LOG.set(log)
             try:
                 log.write('observation', {'step': 1})
-                await api_action(AgentConfig(provider='custom', base_url=base+'/agent'), '{}', [])
+                await api_action(AgentConfig(provider='custom', model='fixture-agent', base_url=base+'/agent'), '{}', [])
                 await predict_policy(PolicyConfig(kind='vla', endpoint=base+'/policy'), {})
                 await choose_decisions([DecisionConfig(url=base+'/choose')]*2, 'weighted_vote',
                     {'episode_id': 'fixture', 'observation_id': 1}, [{'id': 'hold', 'description': 'Hold.'}])
@@ -73,11 +74,12 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(result['total']['output_tokens'], 7)
         self.assertEqual(result['total']['total_tokens'], 28)
         self.assertTrue(result['total']['usage_complete'])
-        self.assertIn('Actual returned reasoning', result['rounds'][0]['reasoning']['text'])
+        self.assertIn('Actual public summary', result['rounds'][0]['reasoning']['text'])
         self.assertEqual(result['rounds'][1]['reasoning']['availability'], 'unavailable')
         self.assertIn('Policy public summary', result['rounds'][1]['public_text'])
         saved = (log.folder/'events.jsonl').read_text(encoding='utf-8')
         self.assertNotIn('fixture-secret', saved); self.assertNotIn('must-not-save', saved)
+        self.assertNotIn('private fixture reasoning', saved)
         self.assertGreater(result['total']['inference_s'], 0)
 
     def test_cancel_error_missing_usage_and_live_timing_freeze(self):

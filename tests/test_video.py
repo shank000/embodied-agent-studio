@@ -1,5 +1,7 @@
 """Native RGB sampling, actual FFmpeg decoding and bounded encoder failure cleanup."""
 import json
+import base64
+import io
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
+from PIL import Image
 
 from server.runlog import RunLog
 from server.simulation import Simulation
@@ -73,6 +76,39 @@ class NativeVideoTests(unittest.TestCase):
                 log.finalize_video()
                 sim.close()
 
+    def test_complete_observation_trajectory_preserves_every_head_frame(self):
+        with tempfile.TemporaryDirectory(prefix='observation-video-') as temporary:
+            log = RunLog('agent', {'backend': {'engine_id': 'robodojo'}},
+                         directory=Path(temporary), record_video=True)
+            images = []
+            for color in ((255, 0, 0), (0, 255, 0)):
+                output = io.BytesIO()
+                Image.new('RGB', (32, 24), color).save(output, format='JPEG')
+                images.append(base64.b64encode(output.getvalue()).decode('ascii'))
+            for step, (time_value, image) in enumerate(zip((0., .04), images)):
+                log.save_observation({
+                    'backend': {'engine_id': 'robodojo', 'action_mode': 'tcp_pose',
+                                'camera_names': ['head']},
+                    'generation': 1, 'time': time_value, 'robot': 'arx_x5',
+                    'cameras': [{'name': 'head', 'image_base64': image,
+                                 'width': 32, 'height': 24}],
+                }, step)
+            log.finish({'status': 'complete'})
+            full = log.artifacts['video_full']
+            self.assertEqual(full['status'], 'saved', full)
+            self.assertEqual(full['path'], 'trajectory-full.mp4')
+            self.assertEqual(full['frame_count'], 2)
+            self.assertEqual(full['fps'], 25.)
+            self.assertEqual(log.artifacts['video'], full)
+            self.assertEqual(log.artifacts['video_native']['status'], 'failed')
+            probe = subprocess.run([shutil.which('ffprobe'), '-v', 'error', '-count_frames',
+                '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames,r_frame_rate',
+                '-of', 'json', str(log.folder / full['path'])], capture_output=True, timeout=15)
+            self.assertEqual(probe.returncode, 0, probe.stderr.decode('utf-8', errors='replace'))
+            stream = json.loads(probe.stdout)['streams'][0]
+            self.assertEqual(int(stream['nb_read_frames']), 2)
+            self.assertEqual(stream['r_frame_rate'], '25/1')
+
 
 class EncoderFailureTests(unittest.TestCase):
     def test_disabled_video_never_resolves_or_starts_an_encoder(self):
@@ -116,11 +152,13 @@ class EncoderFailureTests(unittest.TestCase):
             return child
         with tempfile.TemporaryDirectory(prefix='video-stalled-') as temporary:
             video = SimulationVideo(Path(temporary) / 'trajectory.mp4', enabled=True,
-                                    write_timeout_s=.15, finalize_timeout_s=1.)
+                                    write_timeout_s=.15, finalize_timeout_s=1., pending_limit=2)
             started = time.monotonic()
             with patch('server.video.find_ffmpeg', return_value=sys.executable), \
                  patch('server.video.subprocess.Popen', side_effect=not_reading_stdin):
-                self.assertFalse(video.capture(np.zeros((640, 960, 3), dtype=np.uint8), 0.))
+                self.assertTrue(video.capture(np.zeros((640, 960, 3), dtype=np.uint8), 0., force=True))
+                self.assertTrue(video.capture(np.zeros((640, 960, 3), dtype=np.uint8), .04, force=True))
+                self.assertFalse(video.capture(np.zeros((640, 960, 3), dtype=np.uint8), .08, force=True))
             self.assertLess(time.monotonic() - started, 5.)
             self.assertEqual(video.metadata['status'], 'failed', video.metadata)
             self.assertIn('写入超过', video.metadata['error'])

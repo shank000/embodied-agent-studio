@@ -48,9 +48,9 @@ function setup(initial=catalog(),respond=async()=>({})){
   const id=id=>all(node=>node.id===id)[0];
   const button=text=>all(node=>node.tagName==='button'&&node.textContent===text)[0];
   const click=node=>node.listeners.click({preventDefault(){}});
-  const init=()=>vm.runInContext('initBenchmarks(callbacks)',scope);
+  const init=async(load=true)=>{await vm.runInContext('initBenchmarks(callbacks)',scope);if(load&&!calls.length)await click(nav.children.find(node=>node.dataset.page==='benchmarks'));};
   const render=state=>{scope.nextState=structuredClone(state);return vm.runInContext('renderBenchmarks(nextState)',scope);};
-  return{nav,main,calls,toasts,events,blobs,revoked,all,find,id,button,click,init,render,setInfo:value=>{nextInfo=value;}};
+  return{expire:()=>vm.runInContext("lastFetch=0",scope),nav,main,calls,toasts,events,blobs,revoked,all,find,id,button,click,init,render,setInfo:value=>{nextInfo=value;}};
 }
 
 test('adds one benchmark page; unready runtime still permits planning and result import',async()=>{
@@ -195,7 +195,9 @@ test('changing planned configuration revokes stale JSON and script downloads',as
   await ui.click(ui.button('生成评测计划'));await ui.click(ui.button('生成 Linux 运行脚本'));
   ui.id('benchmark-policy').value='different_policy';ui.id('benchmark-policy').listeners.input();
   assert.deepEqual(ui.revoked,['blob:plan-1','blob:plan-2']);
-  for(const label of ['下载计划 JSON','下载 Linux 脚本'])assert.equal(ui.all(node=>node.tagName==='a'&&node.textContent===label)[0].hidden,true);
+  const downloads=ui.all(node=>node.tagName==='a'&&/\.(json|sh)$/.test(node.download||''));
+  assert.equal(downloads.length,2);
+  for(const link of downloads)assert.equal(link.hidden,true);
   assert.match(ui.find('benchmark-plan-output').textContent,/配置已变化/);
   assert.match(ui.find('benchmark-message').textContent,/原计划与脚本已失效/);
   assert.doesNotMatch(ui.find('benchmark-message').textContent,/Linux 脚本已生成/);
@@ -232,5 +234,23 @@ test('active native job exposes the original result record while it is running',
   const progress=ui.find('benchmark-job-progress');assert.equal(progress.hidden,false);
   assert.match(progress.textContent,/已归档任务 × 种子：1 \/ 3/);
   assert.match(progress.textContent,/单项可能仅含部分回合/);
-  assert.match(progress.textContent,/当前任务：stack_bowls · seed 0/);
+  assert.match(progress.textContent,/当前任务：stack_bowls \/ seed 0/);
+});
+
+const flush=async()=>{for(let i=0;i<30;i++)await Promise.resolve();};
+test('hidden benchmark mount issues no catalog request; first and repeat navigation remain usable',async()=>{
+  const ui=setup();await ui.init(false);
+  assert.equal(ui.calls.length,0);ui.render({ready:true});await flush();assert.equal(ui.calls.length,0);
+  const navigation=ui.nav.children.find(node=>node.dataset.page==='benchmarks');
+  await ui.click(navigation);assert.equal(ui.calls.length,1);
+  await ui.click(navigation);assert.equal(ui.calls.length,2);
+});
+test('active hidden benchmark refreshes and obtains the final result after leaving the page',async()=>{
+  const ui=setup(catalog({state:{active:true,status:'running'}}));await ui.init(false);
+  ui.render({ready:true,benchmark:{active:true}});await flush();
+  assert.equal(ui.calls.length,1);assert.equal(ui.button('停止评测').disabled,false);
+  ui.setInfo(catalog({state:{active:false,status:'complete'}}));ui.expire();
+  ui.render({ready:true,benchmark:{active:false}});await flush();
+  assert.equal(ui.calls.length,2);assert.equal(ui.button('停止评测').disabled,true);
+  ui.expire();ui.render({ready:true,benchmark:{active:false}});await flush();assert.equal(ui.calls.length,2);
 });

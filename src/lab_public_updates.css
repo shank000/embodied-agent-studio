@@ -1,0 +1,339 @@
+.lab-public-updates {
+  --public-edge: #dce5f5;
+  --public-muted: #526582;
+  --public-link: #284aa9;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  block-size: clamp(14rem, 34dvh, 17rem);
+  min-width: 0;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--public-edge);
+  border-radius: 12px;
+  background: linear-gradient(150deg, #f8faff, #fff 52%);
+  box-shadow: 0 3px 12px #2a438508;
+  color: #243550;
+}
+.lab-public-updates[hidden],
+.lab-public-updates [hidden] {
+  display: none !important;
+}
+.lab-public-updates .lab-public-heading,
+.lab-public-updates .lab-public-progress,
+.lab-public-updates .lab-public-row-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px 7px;
+}
+.lab-public-updates .lab-public-heading {
+  justify-content: space-between;
+  flex: none;
+}
+.lab-public-updates .lab-public-heading h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.lab-public-updates .lab-public-heading h4::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #5271dc;
+  box-shadow: 0 0 0 3px #5271dc1a;
+}
+.lab-public-updates .lab-public-progress {
+  flex: none;
+  align-self: flex-start;
+  flex-wrap: nowrap;
+  min-block-size: 23px;
+  margin-top: 8px;
+  padding: 3px 7px;
+  border: 1px solid #e0e8f5;
+  border-radius: 6px;
+  background: #f2f6fc;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lab-public-progress[data-stage="thinking"] {
+  --public-signal: #4264c8;
+  border-color: #dce6ff;
+  background: #eff4ff;
+}
+.lab-public-progress[data-stage="acting"] {
+  --public-signal: #197268;
+  border-color: #d7ebe6;
+  background: #ecf7f3;
+}
+.lab-public-progress[data-stage="checking"] {
+  --public-signal: #7460b0;
+  border-color: #e6dff4;
+  background: #f5f1fc;
+}
+.lab-public-signal {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  width: 13px;
+  height: 12px;
+}
+.lab-public-signal i {
+  width: 3px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--public-signal, #7f90ac);
+}
+.lab-public-progress[data-stage="thinking"] .lab-public-signal i {
+  animation: lab-public-inference 1.3s ease-in-out infinite;
+}
+.lab-public-progress[data-stage="thinking"] .lab-public-signal i:nth-child(2) {
+  animation-delay: .14s;
+}
+.lab-public-progress[data-stage="thinking"] .lab-public-signal i:nth-child(3) {
+  animation-delay: .28s;
+}
+.lab-public-progress:not([data-stage="thinking"]) .lab-public-signal i:nth-child(n+2) {
+  opacity: .35;
+}
+@keyframes lab-public-inference {
+  0%, 100% {transform: scaleY(.65); opacity: .45;}
+  50% {transform: scaleY(1.25); opacity: 1;}
+}
+.lab-public-updates .lab-public-context {
+  margin: 0;
+  color: var(--public-signal, #526582);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.lab-public-updates .lab-public-scroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+  margin-top: 3px;
+  padding-inline: 2px 4px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #b9c9e4 transparent;
+}
+.lab-public-updates .lab-public-scroll:focus-visible {
+  outline: 2px solid var(--public-link);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+.lab-public-updates :is(.lab-public-note, .lab-public-empty) {
+  margin: 8px 0 0;
+  color: var(--public-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.lab-public-updates .lab-public-empty {
+  padding: 8px 9px;
+  border: 1px dashed var(--public-edge);
+  border-radius: 8px;
+}
+.lab-public-updates button:is(.lab-public-translate, .lab-public-round, .lab-public-more),
+#lab-view .lab-public-updates button:is(.lab-public-translate, .lab-public-round, .lab-public-more) {
+  appearance: none;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  min-width: 0;
+  width: auto;
+  padding: 2px 7px;
+  border: 1px solid #dbe5f9;
+  border-radius: 999px;
+  background: #f0f5ff;
+  box-shadow: none;
+  color: var(--public-link);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#lab-view .lab-public-updates button.lab-public-translate[data-mode="setup"],
+.lab-public-updates button.lab-public-translate[data-mode="setup"] {
+  border-color: #bacbef;
+  background: #e9f0ff;
+}
+#lab-view .lab-public-updates button.lab-public-more,
+.lab-public-updates button.lab-public-more {
+  margin-top: 3px;
+  padding-inline: 0;
+  border-color: transparent;
+  border-radius: 5px;
+  background: transparent;
+}
+#lab-view .lab-public-updates button:is(.lab-public-translate, .lab-public-round, .lab-public-more):not(:disabled):hover,
+.lab-public-updates button:is(.lab-public-translate, .lab-public-round, .lab-public-more):not(:disabled):hover {
+  border-color: #a8bdeb;
+  background: #e5eeff;
+  color: #1b3988;
+}
+.lab-public-updates :is(button, summary):focus-visible {
+  outline: 2px solid #4164c5;
+  outline-offset: 2px;
+}
+.lab-public-updates .lab-public-round::after {
+  content: "↗" / "";
+  font-size: 12px;
+}
+.lab-public-updates .lab-public-list {
+  min-width: 0;
+  max-height: none;
+  overflow: visible;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-public-list > li {
+  --public-kind: #3455a4;
+  --public-kind-tint: #eaf0ff;
+  min-width: 0;
+  border: 1px solid #e3ebf9;
+  border-radius: 9px;
+  padding: 8px 9px;
+  background: #f5f8fd;
+}
+.lab-public-list > [data-kind="summary"] {
+  --public-kind: #554396;
+  --public-kind-tint: #efeafe;
+}
+.lab-public-list > [data-kind="plan"] {
+  --public-kind: #1f665e;
+  --public-kind-tint: #e6f5f2;
+}
+.lab-public-list > [data-kind="tool"] {
+  --public-kind: #476278;
+  --public-kind-tint: #eaf1f6;
+}
+.lab-public-latest > [data-side-event="true"] {
+  margin-top: 5px;
+  padding-block: 5px;
+  background: #fafbfd;
+}
+.lab-public-latest > [data-side-event="true"] > p {
+  margin-top: 3px;
+  color: #425a72;
+  font-size: 12px;
+}
+.lab-public-row-meta strong,
+.lab-public-alignment {
+  border-radius: 4px;
+  padding: 2px 4px;
+  background: var(--public-kind-tint);
+  color: var(--public-kind);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.lab-public-origin {
+  color: var(--public-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lab-public-row-meta .lab-public-round {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+.lab-public-alignment {
+  display: inline-block;
+  margin-top: 4px;
+  background: #e7f5ed;
+  color: #275f4c;
+}
+.lab-public-list > li > p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lab-public-list > [data-preview="true"] > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.lab-public-list > [data-streaming="true"] .lab-public-origin::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 4px;
+  border-radius: 50%;
+  background: #5271dc;
+  animation: lab-public-translating 1.2s ease-in-out infinite alternate;
+}
+@keyframes lab-public-translating {
+  from { opacity: .35; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-public-list > [data-streaming="true"] .lab-public-origin::before,
+  .lab-public-progress[data-stage="thinking"] .lab-public-signal i {
+    animation: none;
+  }
+  .lab-public-progress[data-stage="thinking"] .lab-public-signal i:nth-child(2) {
+    height: 10px;
+  }
+}
+.lab-public-updates .lab-public-history {
+  margin-top: 6px;
+}
+.lab-public-history > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 26px;
+  gap: 5px;
+  border-radius: 5px;
+  padding: 1px 3px;
+  color: var(--public-link);
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.lab-public-history > summary::-webkit-details-marker {
+  display: none;
+}
+.lab-public-history > summary::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.lab-public-history[open] > summary::after {
+  transform: rotate(225deg);
+}
+.lab-public-history > summary:hover {
+  background: #edf3ff;
+}
+.lab-public-history-count {
+  margin-inline-start: auto;
+  margin-inline-end: 2px;
+  color: var(--public-muted);
+}
+.lab-public-updates .lab-public-history-list {
+  margin-top: 4px;
+}
+.lab-public-history-list > li + li {
+  margin-top: 5px;
+}

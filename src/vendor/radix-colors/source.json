@@ -1,0 +1,33 @@
+{
+  "repository": "https://github.com/radix-ui/colors",
+  "revision": "dbdb85470547c7d34b9001f48fddb08ded335979",
+  "files": {
+    "src/light.ts": {
+      "sha256": "1a9725486609d36b469caa3b84b8de4348b7f2f05d45905127637b988329acbd",
+      "url": "https://raw.githubusercontent.com/radix-ui/colors/dbdb85470547c7d34b9001f48fddb08ded335979/src/light.ts"
+    },
+    "src/black-alpha.ts": {
+      "error": "HTTP Error 404: Not Found"
+    },
+    "src/white-alpha.ts": {
+      "error": "HTTP Error 404: Not Found"
+    },
+    "package.json": {
+      "sha256": "dc0ac967eef3f2119916da36e06950a534ac0634d64efeaf84341e8fa0836264",
+      "url": "https://raw.githubusercontent.com/radix-ui/colors/dbdb85470547c7d34b9001f48fddb08ded335979/package.json"
+    },
+    "LICENSE": {
+      "sha256": "d981bc30e0d78b9ffc8f279fcaa274ea0444ff51d983548a609397d5c8a42dc2",
+      "url": "https://raw.githubusercontent.com/radix-ui/colors/dbdb85470547c7d34b9001f48fddb08ded335979/LICENSE"
+    },
+    "src/whiteA.ts": {
+      "url": "https://raw.githubusercontent.com/radix-ui/colors/dbdb85470547c7d34b9001f48fddb08ded335979/src/whiteA.ts",
+      "sha256": "2b8ed559a91709560e51c847e5a20cd14473334acbf26e34fb253f0ab61c9868"
+    },
+    "src/blackA.ts": {
+      "url": "https://raw.githubusercontent.com/radix-ui/colors/dbdb85470547c7d34b9001f48fddb08ded335979/src/blackA.ts",
+      "sha256": "930205059fbb077241db60753dc338d2354c85fe7ce86ccbccc734836e3371fb"
+    }
+  },
+  "version": "3.0.0"
+}

@@ -8,9 +8,12 @@ import unittest
 import numpy as np
 from PIL import Image
 from pydantic import ValidationError
+from fastapi import HTTPException
 
 from server.simulation import Simulation
 from server.app import Command, Worker
+
+from tests.worker_health import isolate_worker_health as setUpModule
 
 
 class PhysicsTests(unittest.TestCase):
@@ -82,6 +85,26 @@ class PhysicsTests(unittest.TestCase):
             with self.subTest(payload=payload), self.assertRaises(ValidationError): Command.model_validate(payload)
         self.assertIs(Command.model_validate({'action':'pause','value':True}).value, True)
 
+    def test_reset_rejects_old_episode_actions_and_accepts_new_episode(self):
+        self.sim.load('panda')
+        observed = self.sim.state()
+        self.sim.set_control(0, .3)
+        for _ in range(50): self.sim.step()
+        self.sim.reset()
+        self.assertGreater(self.sim.generation, observed['generation'])
+        before = self.sim.data.ctrl.copy()
+        for action in ('move_tcp', 'policy_chunk', 'verify_task'):
+            with self.subTest(action=action), self.assertRaises(ValueError):
+                self.sim.command({'action': action, 'generation': observed['generation']})
+            np.testing.assert_array_equal(self.sim.data.ctrl, before)
+            self.assertIsNone(self.sim.motion)
+        target = before.copy(); target[0] = .05
+        self.sim.command({'action':'policy_chunk', 'generation':self.sim.generation,
+                          'joint_names':[a['name'] for a in self.sim.actuators],
+                          'actions':[target.tolist()], 'dt_s':.1})
+        for _ in range(1000): self.sim.step()
+        self.assertAlmostEqual(self.sim.data.qpos[0], .05, delta=.02)
+
 
 class NativeServiceTests(unittest.TestCase):
     def test_render_pause_single_step_model_switch_and_resume(self):
@@ -115,6 +138,12 @@ class NativeServiceTests(unittest.TestCase):
             deadline = time.monotonic()+4
             while abs(snapshot()['actuators'][0]['actual']-.3)>.02 and time.monotonic()<deadline: time.sleep(.05)
             self.assertAlmostEqual(snapshot()['actuators'][0]['actual'], .3, delta=.02)
+            previous_generation = snapshot()['generation']
+            execute({'action':'reset'})
+            self.assertGreater(snapshot()['generation'], previous_generation)
+            with self.assertRaises(HTTPException) as rejected:
+                execute({'action':'verify_task','generation':previous_generation})
+            self.assertEqual(rejected.exception.status_code, 400)
             for name, count in [('so101',6),('panda',8)]:
                 execute({'action':'load','model':name})
                 self.assertEqual(snapshot()['nu'],count)

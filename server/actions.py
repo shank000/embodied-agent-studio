@@ -41,7 +41,7 @@ class PoseAction(BaseModel):
     position_m: list[float] = Field(min_length=3, max_length=3)
     quaternion_wxyz: list[float] = Field(min_length=4, max_length=4)
     gripper_open: float = Field(ge=0, le=1)
-    duration_s: float = Field(ge=.5, le=4)
+    duration_s: float = Field(ge=.04, le=4)
     explanation: str = Field(min_length=1, max_length=1000)
     hand_joint_positions_rad: list[float] | None = None
     robot_id: str | None = Field(default=None, min_length=1, max_length=40)

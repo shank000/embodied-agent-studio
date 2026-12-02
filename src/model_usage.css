@@ -1,0 +1,90 @@
+/* One active plot, a shared scale, and a compact model legend. */
+#lab-view #lab-call-chart {
+  container: usage-card / inline-size;
+  padding:22px 24px 24px;
+  border:1px solid #e3e7ef;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 3px 14px rgb(30 48 88 / 3%);
+}
+#lab-view #lab-call-chart [hidden]{display:none!important}
+#lab-view #lab-call-chart .lab-call-chart-head{margin-bottom:20px;align-items:center}
+#lab-view #lab-call-chart .lab-call-chart-head>strong{font-size:17px;font-weight:650;letter-spacing:.01em}
+#lab-view #lab-call-chart .lab-call-live{font-size:12px;font-weight:500;padding:4px 8px;border:1px solid #dcece6;border-radius:20px;background:#f0f8f4;color:#368269}
+#lab-view #lab-call-chart .lab-call-live i{background:#409b7b}
+#lab-view #lab-call-chart .lab-usage-panel{gap:24px}
+#lab-view #lab-call-chart .lab-usage-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border:0}
+#lab-view #lab-call-chart .lab-usage-kpis>div{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:15px 17px;border:1px solid transparent;border-radius:10px;background:#f6f8fb}
+#lab-view #lab-call-chart .lab-usage-kpis>div[data-tone=primary]{background:#f0f3ff;border-color:#e7ebfc}
+#lab-view #lab-call-chart .lab-usage-kpis span{font-size:12px;line-height:1.5;font-weight:450;color:#687385}
+#lab-view #lab-call-chart .lab-usage-kpis strong{font-size:clamp(21px,2.7cqi,28px);font-weight:650;line-height:1.25;letter-spacing:-.025em;margin:0;font-variant-numeric:tabular-nums;color:#202c41}
+#lab-view #lab-call-chart .lab-usage-kpis [data-tone=primary] strong{color:#4256b2}
+#lab-view #lab-call-chart .lab-usage-kpis small{font-size:12px;line-height:1.5;color:#8290a1;margin:0}
+#lab-view #lab-call-chart .lab-usage-kpis [data-tone=attention] small{color:#957338}
+#lab-view #lab-call-chart .lab-usage-main{display:grid;grid-template-columns:minmax(0,1fr) 258px;gap:24px;align-items:start}
+#lab-view #lab-call-chart .lab-usage-charts{display:block;min-width:0}
+#lab-view #lab-call-chart .lab-usage-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;border-bottom:1px solid #e9edf3;padding-bottom:10px;margin-bottom:12px}
+#lab-view #lab-call-chart .lab-usage-metric-tabs{display:flex;align-items:center;gap:16px;min-width:0}
+#lab-view #lab-call-chart .lab-usage-metric-tabs>button{position:relative;background:transparent;box-shadow:none;border:0;border-radius:0;color:#7b8594;font-size:13px;line-height:1.5;font-weight:500;min-height:32px;min-width:0;margin:0;padding:6px 0;white-space:nowrap}
+#lab-view #lab-call-chart .lab-usage-metric-tabs>button[aria-selected=true]{color:#354cad;font-weight:650}
+#lab-view #lab-call-chart .lab-usage-metric-tabs>button[aria-selected=true]::after{content:'';position:absolute;left:0;right:0;bottom:-11px;height:2px;border-radius:2px;background:#5869d4}
+#lab-view #lab-call-chart .lab-usage-view-switch{display:flex;gap:2px;flex-wrap:nowrap;padding:3px;background:#f2f4f8;border:0;border-radius:7px}
+#lab-view #lab-call-chart .lab-usage-view-switch>button{border:0;border-radius:5px;box-shadow:none;min-width:0;min-height:28px;padding:5px 9px;margin:0;background:transparent;color:#7b8594;font-size:12px;line-height:1.5;font-weight:500;white-space:nowrap}
+#lab-view #lab-call-chart .lab-usage-view-switch>button[aria-pressed=true]{background:#fff;color:#35435b;box-shadow:0 1px 4px rgb(36 49 76 / 9%)}
+#lab-view #lab-call-chart .lab-usage-view-switch>button:disabled{opacity:.45}
+#lab-view #lab-call-chart :is(.lab-usage-metric-tabs,.lab-usage-view-switch)>button:focus-visible{outline:2px solid #8295e5;outline-offset:3px}
+#lab-view #lab-call-chart .lab-usage-chart-block{border:0;padding:0;min-width:0}
+#lab-view #lab-call-chart .lab-usage-chart-heading{margin:0 0 4px;min-height:22px;align-items:center}
+#lab-view #lab-call-chart .lab-usage-chart-heading>strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#lab-view #lab-call-chart .lab-usage-chart-heading>span{font-size:12px;line-height:1.5;color:#8993a2}
+#lab-view #lab-call-chart .lab-usage-chart-block>p{display:grid;place-items:center;min-height:208px;margin:0;padding:0 20px;text-align:center;font-size:13px;line-height:1.8;color:#7b8594}
+#lab-view #lab-call-chart .lab-usage-plot-viewport{min-width:0;overflow-x:auto;scrollbar-width:thin}
+#lab-view #lab-call-chart .lab-usage-plot{--usage-plot-height:156px;position:relative;display:grid;grid-template-columns:repeat(var(--usage-columns),minmax(0,1fr));align-items:stretch;gap:5px;height:208px;min-height:0;min-width:360px;box-sizing:border-box;padding:0 0 0 46px;overflow:visible;isolation:isolate}
+#lab-view #lab-call-chart .lab-usage-grid{position:absolute;top:24px;bottom:28px;left:46px;right:0;pointer-events:none;z-index:-1}
+#lab-view #lab-call-chart .lab-usage-grid>div{position:absolute;left:0;right:0;height:0;border-top:1px solid #e9edf3}
+#lab-view #lab-call-chart .lab-usage-grid>div>span{position:absolute;right:calc(100% + 10px);top:-7px;font-size:12px;line-height:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#98a1af}
+#lab-view #lab-call-chart .lab-usage-column{position:relative;display:block;min-width:0;max-width:none;min-height:0;height:208px;border-radius:5px;outline:none}
+#lab-view #lab-call-chart .lab-usage-column::before{content:'';position:absolute;inset:24px 1px 28px;border-radius:4px;background:transparent;z-index:-1;transition:background .15s}
+#lab-view #lab-call-chart .lab-usage-column:is(:hover,:focus-visible)::before{background:#f2f5fc}
+#lab-view #lab-call-chart .lab-usage-column:focus-visible{outline:2px solid #a0ade1;outline-offset:1px}
+#lab-view #lab-call-chart .lab-usage-value{position:absolute;left:0;right:0;bottom:calc(32px + var(--usage-ratio) * var(--usage-plot-height));height:auto;overflow:visible;font-size:12px;line-height:16px;font-weight:500;color:#69778e;white-space:nowrap;text-align:center}
+#lab-view #lab-call-chart .lab-usage-bar{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:clamp(12px,48%,36px);height:var(--usage-plot-height);display:flex;flex-direction:column-reverse;overflow:hidden;background:transparent;border:0;border-radius:4px 4px 0 0}
+#lab-view #lab-call-chart .lab-usage-bar[data-empty=true]{background:transparent;border:0}
+#lab-view #lab-call-chart .lab-usage-segment{flex-shrink:0;min-height:0;border-radius:0;animation:none;transition:height .25s ease}
+#lab-view #lab-call-chart .lab-usage-segment:last-child{border-radius:4px 4px 0 0}
+#lab-view #lab-call-chart .lab-usage-column:hover .lab-usage-bar{outline:none}
+#lab-view #lab-call-chart .lab-usage-label{position:absolute;bottom:3px;left:-3px;right:-3px;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;color:#8b95a5}
+#lab-view #lab-call-chart .lab-usage-models{padding:16px 17px;min-width:0;border:1px solid #edf0f5;border-radius:10px;background:#f8f9fc}
+#lab-view #lab-call-chart .lab-usage-models-heading{margin:0 0 16px;gap:8px}
+#lab-view #lab-call-chart .lab-usage-models-heading strong{font-size:13px;font-weight:650;color:#334158}
+#lab-view #lab-call-chart .lab-usage-models-heading>span{font-size:12px;white-space:nowrap;color:#929caa}
+#lab-view #lab-call-chart .lab-usage-models ul{display:grid;gap:0;max-height:224px;margin:0;padding:0;overflow:auto;scrollbar-width:thin}
+#lab-view #lab-call-chart .lab-usage-models li{gap:8px;padding:0 0 15px;min-width:0}
+#lab-view #lab-call-chart .lab-usage-models li+li{padding-top:15px;border-top:1px solid #e8edf3}
+#lab-view #lab-call-chart .lab-usage-models li:last-child{padding-bottom:0}
+#lab-view #lab-call-chart .lab-usage-model-top{gap:7px}
+#lab-view #lab-call-chart .lab-usage-model-top i{width:7px;height:7px;border-radius:50%}
+#lab-view #lab-call-chart .lab-usage-model-top strong{font-size:12px;line-height:1.6;font-weight:600;color:#334158}
+#lab-view #lab-call-chart .lab-usage-model-top>span{font-size:12px;line-height:1.5;color:#929caa}
+#lab-view #lab-call-chart .lab-usage-model-values{font-size:12px;line-height:1.5;color:#7c889a;padding-left:14px;gap:10px;flex-wrap:wrap}
+#lab-view #lab-call-chart .lab-usage-model-values>strong{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:#526079}
+#lab-view #lab-call-chart .lab-usage-model-bar{height:4px;margin-left:14px;background:#e8ecf4}
+#lab-view #lab-call-chart .lab-usage-model-note{font-size:12px;line-height:1.5;color:#9a855e;margin-left:14px}
+#lab-view #lab-call-chart .lab-usage-model-foot{margin:16px 0 0;font-size:12px;line-height:1.6;color:#9aa4b3}
+@container usage-card (max-width:760px){
+ #lab-view #lab-call-chart .lab-usage-main{grid-template-columns:minmax(0,1fr);gap:18px}
+ #lab-view #lab-call-chart .lab-usage-models ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;max-height:240px}
+ #lab-view #lab-call-chart .lab-usage-models li,#lab-view #lab-call-chart .lab-usage-models li+li{padding:0;border:0;align-content:start}
+ #lab-view #lab-call-chart .lab-usage-models-heading{margin-bottom:14px}
+}
+@container usage-card (max-width:520px){
+ #lab-view #lab-call-chart .lab-usage-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #lab-view #lab-call-chart .lab-usage-kpis>div{padding:12px 13px}
+ #lab-view #lab-call-chart .lab-usage-kpis strong{font-size:22px}
+ #lab-view #lab-call-chart .lab-usage-controls{align-items:flex-start;gap:12px}
+ #lab-view #lab-call-chart .lab-usage-metric-tabs{flex-basis:100%}
+ #lab-view #lab-call-chart .lab-usage-metric-tabs>button[aria-selected=true]::after{bottom:-3px}
+ #lab-view #lab-call-chart .lab-usage-models ul{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){#lab-view #lab-call-chart{padding:18px 16px;border-radius:12px}}
+@media(prefers-reduced-motion:reduce){#lab-view #lab-call-chart .lab-usage-segment,#lab-view #lab-call-chart .lab-usage-column::before{transition:none}}

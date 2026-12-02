@@ -1,4 +1,5 @@
 """Configured inference primitives; credentials stay in the owning server process."""
+from .workspace_network import workspace_proxy_enabled
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 from typing import Literal
@@ -38,7 +39,7 @@ async def call_tool(config, body):
     from .telemetry import routing_request_context
     headers.update({f'X-EmbodiWorks-{name.replace("_", "-")}': value
                     for name, value in routing_request_context().items() if isinstance(value, str)})
-    async with httpx.AsyncClient(timeout=config.timeout_s, trust_env=False) as client:
+    async with httpx.AsyncClient(timeout=config.timeout_s, trust_env=workspace_proxy_enabled()) as client:
         response = await client.post(config.endpoint, json=body, headers=headers)
     try: returned = response.json()
     except ValueError: returned = {'content': response.text}

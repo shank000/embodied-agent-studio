@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/Open-RUA/uni-robot-agent",
+  "revision": "d5e8085cebc05e59aaf9e237e24c7a59b1a59708",
+  "transformation": "uni_robot_agent.context -> server.uni_context_vendor (imports only)",
+  "files": {
+    "history.py": {
+      "upstream_sha256": "5b7437d40b4ec094ab716f3ce73a21073968059fca5d219e8150f579dbb94995",
+      "local_sha256": "ef8a4a54572eb25a3720552c2e51ecd3790e080205913f2c73b65c9fdfc745c0"
+    },
+    "gemini.py": {
+      "upstream_sha256": "b23d5d17d034f1382ca91b2fcca220302f8e6326c14e995d91815343cfd7a7c8",
+      "local_sha256": "b23d5d17d034f1382ca91b2fcca220302f8e6326c14e995d91815343cfd7a7c8"
+    },
+    "policies/sliding_window.py": {
+      "upstream_sha256": "9181d71659ebf7ef106dc8f66f4f08abd62937995f7d63334072ffc67de7327a",
+      "local_sha256": "9b92cb5b83100ee0e05b45529d6f930e30ed458f237426bcea6f2ee322d6d1e8"
+    }
+  }
+}

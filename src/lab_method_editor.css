@@ -1,0 +1,44 @@
+
+#lab-view #lab-capture.lab-capture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+#lab-capture > label, .lab-method-editor > label {display:grid;gap:.4rem;color:var(--muted,#59677c);font-size:.9rem;font-weight:550}
+#lab-capture > button {justify-self:start}
+.lab-plan-credentials {padding:.65rem 0}
+.lab-plan-credentials summary {cursor:pointer;font-weight:600}
+.lab-plan-credentials p {font-size:.88rem;color:var(--muted,#59677c)}
+.lab-plan-credentials .lab-config-section {margin-block:.65rem}
+.lab-config-editor,.lab-method-editor,.lab-target-list {display:grid;gap:1rem;min-width:0}
+.lab-config-editor > div:empty {display:none}
+.lab-config-section {min-width:0;padding:1rem 1.15rem;background:var(--panel,#fff);border:1px solid var(--border,#dce3ed);border-radius:12px}
+.lab-config-section + .lab-config-section {margin-top:.85rem}
+.lab-config-section > h4,.lab-config-section > summary {margin:0;color:var(--ink,#202e45);font-weight:650}
+.lab-config-section > summary {cursor:pointer}
+.lab-config-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem 1rem;align-items:start}
+.lab-config-section > .lab-config-grid,.lab-config-section > .lab-method-overview {margin-top:.85rem}
+.lab-config-grid > .lab-config-section,.lab-config-grid > .model-service-picker,.lab-config-grid > .lab-target-list,.lab-config-grid > .lab-model-connection {grid-column:1/-1}
+.lab-config-grid > button {justify-self:start}
+.lab-config-grid label.lab-method-field {display:grid;gap:.35rem;min-width:0;font-size:.87rem;color:var(--muted,#526077)}
+.lab-method-field input,.lab-method-field select {width:100%;min-width:0;box-sizing:border-box}
+.lab-config-section .lab-method-field[hidden],.lab-config-editor [hidden],#lab-capture-panel .lab-config-editor [hidden] {display:none}
+.lab-config-grid > details.lab-config-section {padding:.7rem .85rem;border-color:var(--border,#dce3ed);background:var(--surface-alt,#f8faff)}
+.lab-router-entry {display:grid;gap:.65rem;border-inline-start:3px solid var(--accent,#4b64cf);padding:.75rem 1rem;background:var(--surface-alt,#f7f9fd);border-radius:6px}
+.lab-router-entry-head,.lab-config-probe {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.lab-router-entry-head {justify-content:space-between}
+.lab-router-entry-head button {font-size:.82rem}
+.lab-probe-result {flex-basis:100%;font-size:.9rem}
+.lab-probe-result p {display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap;margin:.3rem 0}
+.lab-method-overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.8rem 1rem;margin:0}
+.lab-method-overview dt {font-size:.83rem;color:var(--muted,#556477)}
+.lab-method-overview dd {font-weight:600;overflow-wrap:anywhere;margin:.2rem 0 0}
+@media (max-width:650px){.lab-config-section {padding:.8rem}.lab-router-entry {padding:.6rem .7rem}}
+
+
+.lab-catalog-connection {grid-column:1/-1;display:grid;gap:.7rem;min-width:0}
+.lab-catalog-connection .catalog-model-picker {display:grid;gap:.35rem;min-width:0}
+.lab-catalog-connection .catalog-model-picker .lab-actions {margin:0}
+.lab-catalog-connection > .lab-config-section {margin:0}

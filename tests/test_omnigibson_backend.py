@@ -44,7 +44,7 @@ class SessionFixture:
 
     def hold_action(self): return [0., .2, -.5]
     def set_budget(self, duration): self.native_budget_s = duration
-    def advance(self, action):
+    def advance(self, action, *, render=True):
         self.actions.append(list(action)); self.steps += 1; self.elapsed = self.steps*self.timestep
     def evaluate(self):
         return {'success': self.success, 'terminated': self.terminated, 'truncated': self.truncated,
@@ -226,6 +226,7 @@ class OmniGibsonAdapterTests(unittest.TestCase):
 class OmniGibsonNativeBoundaryTests(unittest.TestCase):
     def test_native_reset_restores_manual_budget_before_resetting_sdk(self):
         session = NativeSession.__new__(NativeSession)
+        session._pose_renders = 4
         timeout = SimpleNamespace(_max_steps=300)
         observed = []
         session.env = SimpleNamespace(task=SimpleNamespace(_termination_conditions={'timeout': timeout}))
@@ -236,6 +237,7 @@ class OmniGibsonNativeBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'unrelated SDK'):
             session.reset()
         self.assertEqual(observed, [MANUAL_EPISODE_MAX_STEPS])
+        self.assertEqual(session._pose_renders, 0)
 
     def test_native_batch_shape_is_explicit_and_ambiguous_batch_rejected(self):
         self.assertEqual(single([{'rgb': 'frame'}], 'observation'), {'rgb': 'frame'})

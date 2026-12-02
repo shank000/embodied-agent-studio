@@ -1,0 +1,53 @@
+/* Observation inspection and small interaction refinements; no simulator styling filters. */
+body.studio-ui .camera-inspect-target { cursor:zoom-in; outline-offset:3px; }
+body.studio-ui .camera-inspect-target[aria-disabled=true] { cursor:default; }
+body.studio-ui .camera-grid figure>.camera-inspect-target:hover[aria-disabled=false],
+body.studio-ui .camera-grid figure>.camera-inspect-target:focus-visible { border-color:var(--indigo-8); box-shadow:none; }
+body.studio-ui .camera-grid .camera-open-hint { position:absolute; right:5px; bottom:5px; z-index:1; background:var(--slate-2); border-radius:var(--radius-control); color:var(--slate-11); padding:3px 6px; font-size:var(--font-meta); line-height:1.5; pointer-events:none; opacity:0; }
+body.studio-ui .camera-inspect-target:is(:hover,:focus-visible) .camera-open-hint,
+body.studio-ui .camera-image-error .camera-open-hint,
+body.studio-ui .camera-inspect-target[aria-disabled="true"] .camera-open-hint { opacity:1; }
+body.studio-ui .camera-image-error img { visibility:hidden; }
+body.studio-ui #camera-viewer { width:min(1180px,calc(100vw - 32px)); height:min(860px,calc(100dvh - 32px)); max-width:none; max-height:none; margin:auto; padding:0; overflow:hidden; color:var(--slate-12); border:0.5px solid var(--slate-6); border-radius:var(--radius-control); scrollbar-gutter:auto; }
+body.studio-ui #camera-viewer[open] { display:flex; flex-direction:column; }
+body.studio-ui #camera-viewer::backdrop { background:var(--slate-a8); backdrop-filter:none; }
+body.studio-ui .camera-viewer-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 20px; flex:none; border-bottom:0.5px solid var(--slate-6); }
+body.studio-ui .camera-viewer-header>div:first-child { min-width:0; }
+body.studio-ui #camera-viewer h2 { font-size:var(--font-body); line-height:1.4; margin:0; overflow-wrap:anywhere; }
+body.studio-ui #camera-viewer-time { color:var(--slate-11); font-size:var(--font-meta); line-height:1.5; margin:4px 0 0; font-variant-numeric:tabular-nums; }
+body.studio-ui .camera-viewer-actions,body.studio-ui #camera-viewer-stops { display:flex; align-items:center; gap:8px; flex:none; }
+body.studio-ui #camera-viewer button { border:0.5px solid var(--slate-7); border-radius:var(--radius-control); padding:7px 11px; background:var(--slate-3); color:var(--slate-12); font-size:var(--font-body); white-space:nowrap; }
+body.studio-ui #camera-viewer button:hover:not(:disabled) { background:var(--slate-4); border-color:var(--slate-8); color:var(--slate-12); }
+body.studio-ui #camera-viewer kbd { font:var(--font-meta) Consolas,monospace; color:var(--slate-12); margin-left:5px; }
+body.studio-ui .camera-viewer-toolbar { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 20px; flex:none; background:var(--slate-2); border-bottom:0.5px solid var(--slate-6); }
+body.studio-ui .camera-viewer-tabs { display:flex; gap:6px; overflow:auto; min-width:0; max-width:100%; }
+body.studio-ui #camera-viewer .camera-viewer-tabs button[aria-pressed=true] { background:var(--indigo-5); border-color:var(--indigo-7); color:var(--indigo-11); }
+body.studio-ui .camera-viewer-zoom { display:flex; align-items:center; gap:5px; }
+body.studio-ui #camera-viewer-scale { width:52px; text-align:center; font:var(--font-meta) Consolas,monospace; color:var(--slate-12); }
+body.studio-ui .camera-viewer-stage { flex:1; min-height:0; position:relative; display:grid; place-items:center; overflow:hidden; background:var(--slate-2); touch-action:none; outline-offset:-3px; }
+body.studio-ui .camera-viewer-stage img { position:absolute; inset:0; display:block; width:100%; height:100%; min-height:0; min-width:0; object-fit:contain; transform-origin:center; user-select:none; }
+body.studio-ui .camera-viewer-stage.is-zoomed { cursor:grab; }
+body.studio-ui .camera-viewer-stage.is-dragging { cursor:grabbing; }
+body.studio-ui #camera-viewer .camera-viewer-status { color:var(--slate-12); padding:24px; margin:0; text-align:center; }
+body.studio-ui #camera-viewer .camera-viewer-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 20px; margin:0; flex:none; font-size:var(--font-meta); color:var(--slate-11); border-top:0.5px solid var(--slate-6); background:var(--white); }
+body.studio-ui #camera-viewer .camera-viewer-stop { color:var(--slate-12); background:var(--slate-2); border-color:var(--slate-6); }
+body.studio-ui .workspace>.panel:focus-within,body.studio-ui .scene-column>.panel:focus-within { border-color:var(--indigo-8); }
+body.studio-ui .studio-fold>summary:hover { color:var(--slate-12); }
+body.studio-ui .studio-fold>summary { border-radius:var(--radius-control); }
+body.studio-ui .studio-dock-grip:focus-visible { outline:0.5px solid var(--indigo-11); outline-offset:1px; }
+body.studio-ui .studio-dock-grip:hover:after,body.studio-ui .studio-dock-grip:focus-visible:after { width:64px; left:calc(50% - 32px); }
+body.studio-ui .studio-dock-tabs button:hover:not([aria-selected=true]),body.studio-ui .control-tabs button:hover:not(.selected) { color:var(--indigo-11); background:var(--indigo-5); }
+@media(prefers-reduced-motion:no-preference) {
+  body.studio-ui :is(.workspace-nav button,.secondary,.primary-button,.camera-inspect-target,.camera-open-hint,.studio-fold>summary,.studio-dock-tabs button,.control-tabs button,.studio-dock-grip:after) { transition:none; }
+  body.studio-ui #camera-viewer[open] { animation:none; }
+}
+@media(max-width:700px) {
+  body.studio-ui #camera-viewer { width:calc(100vw - 16px); height:calc(100dvh - 16px); }
+  body.studio-ui .camera-viewer-header { gap:8px; flex-wrap:wrap; padding:12px; }
+  body.studio-ui .camera-viewer-toolbar,body.studio-ui #camera-viewer .camera-viewer-footer { padding:8px 12px; }
+  body.studio-ui #camera-viewer h2 { font-size:var(--font-body); }
+  body.studio-ui #camera-viewer button { font-size:var(--font-meta); padding:6px 9px; }
+  body.studio-ui #camera-viewer .camera-viewer-footer>span:last-child { font-size:var(--font-meta); }
+}
+
+.camera-viewer-tabs{min-width:0;max-width:100%;overflow-x:auto;flex-wrap:nowrap;overscroll-behavior-x:contain}.camera-viewer-tabs button{flex:none;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

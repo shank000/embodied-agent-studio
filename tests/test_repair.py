@@ -234,8 +234,16 @@ class RepairTests(unittest.IsolatedAsyncioTestCase):
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test') as client:
                 blocked=await client.post('/api/repair/start',json={'description':'fixture'},headers={'Origin':'https://example.org'})
                 self.assertEqual(blocked.status_code,403)
-                with patch.dict(agent.state,{'active':True}):
-                    self.assertEqual((await client.post('/api/repair/apply')).status_code,409)
+                with patch.dict(os.environ, {'TIERACT_RESEARCH_SANDBOX': '0'}):
+                    blocked = await client.post('/api/repair/apply')
+                    self.assertEqual(blocked.status_code, 403)
+                    self.assertIn('产品路径不执行', blocked.json()['detail'])
+                with patch.dict(os.environ, {'TIERACT_RESEARCH_SANDBOX': '1'}), \
+                     patch.dict(agent.state, {'active': True}), \
+                     patch.object(self.controller, 'apply', side_effect=AssertionError('busy repair must not apply')):
+                    busy = await client.post('/api/repair/apply')
+                    self.assertEqual(busy.status_code, 409)
+                    self.assertIn('正在运行的机械臂实验', busy.json()['detail'])
                 data=(await client.get('/api/repair/config')).json();self.assertEqual(len(data['skills']),3)
 
 

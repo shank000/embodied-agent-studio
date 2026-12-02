@@ -1,6 +1,7 @@
 """Public plan/import behavior, using explicitly synthetic terminal results; no SDK."""
 import asyncio
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -125,6 +126,56 @@ sys.exit(7 if mode in ('failed','corrupt_failure') else 0)
             with self.subTest(config=config):
                 (self.root/'runtime.json').write_text(json.dumps(config),encoding='utf-8')
                 self.assertFalse(robodojo.readiness()['ready'])
+
+    def test_readiness_reports_the_runtime_file_actually_selected_by_environment(self):
+        default = {'kind': 'native', 'source_root': str(self.root / 'source'), 'python': sys.executable}
+        override = {**default, 'profile': 'isaacsim62-research'}
+        (self.root / 'runtime.json').write_text(json.dumps(default))
+        probe = SimpleNamespace(returncode=0, stdout='{"isaacsim":"6.2.0.0","torch":"2.11.0"}', stderr='')
+        # Relative paths require the same drive as cwd on Windows, where the
+        # normal temporary directory can be on a different drive from the repo.
+        with tempfile.TemporaryDirectory(prefix='dojo-runtime-', dir=Path.cwd()) as folder:
+            alternate = Path(folder) / 'research-runtime.json'
+            alternate.write_text(json.dumps(override))
+            for selected in (str(alternate), os.path.relpath(alternate)):
+                with self.subTest(path=selected), patch.dict(os.environ, {'EMBODI_ROBODOJO_RUNTIME': selected}), \
+                     patch.object(robodojo.subprocess, 'run', return_value=probe):
+                    self.assertEqual(robodojo.runtime_config(), override)
+                    entry = next(x for x in robodojo.readiness()['checks'] if x['id'] == 'runtime')
+                    self.assertEqual(entry['detail'], str(Path(selected)))
+                    self.assertEqual(entry['status'], 'passed')
+        with patch.dict(os.environ):
+            os.environ.pop('EMBODI_ROBODOJO_RUNTIME', None)
+            with patch.object(robodojo.subprocess, 'run', return_value=probe):
+                self.assertEqual(robodojo.runtime_config(), default)
+                entry = next(x for x in robodojo.readiness()['checks'] if x['id'] == 'runtime')
+                self.assertEqual(entry['detail'], str(self.root / 'runtime.json'))
+
+    def test_missing_override_diagnostic_does_not_point_to_existing_default(self):
+        default = {'kind': 'native', 'source_root': str(self.root / 'source'), 'python': sys.executable}
+        (self.root / 'runtime.json').write_text(json.dumps(default))
+        missing = self.root / 'missing-research-runtime.json'
+        with patch.dict(os.environ, {'EMBODI_ROBODOJO_RUNTIME': str(missing)}):
+            self.assertIsNone(robodojo.runtime_config())
+            entry = next(x for x in robodojo.readiness()['checks'] if x['id'] == 'runtime')
+            self.assertEqual(entry['status'], 'missing')
+            self.assertIn(str(missing), entry['detail'])
+            self.assertNotIn(str(self.root / 'runtime.json'), entry['detail'])
+
+    def test_research_runtime_cannot_start_an_official_benchmark_job(self):
+        async def scenario():
+            controller = robodojo.RoboDojoController()
+            config = {**self.native_fixture(), 'profile': 'isaacsim62-research'}
+            with patch.object(robodojo, 'plan', return_value={'ready': True, 'commands': []}), \
+                 patch.object(robodojo, 'runtime_config', return_value=config), \
+                 patch.object(robodojo, '_external_log', side_effect=AssertionError('must not create official records')):
+                with self.assertRaisesRegex(ValueError, '不能生成官方'):
+                    await controller.start({})
+            self.assertFalse(controller.state['active'])
+            self.assertEqual(controller.state['status'], 'error')
+            self.assertIsNone(controller.task)
+            self.assertIsNone(controller.process)
+        asyncio.run(scenario())
 
     def test_stop_during_startup_check_never_launches_a_late_native_job(self):
         async def scenario():

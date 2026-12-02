@@ -7,9 +7,11 @@ import math
 
 from .runlog import LIVE_RUNS, list_runs, run_folder, live_snapshot
 from .run_management import record_labels
-from .pricing import estimate_quote
+from .pricing import estimate_archived_call
 from .costing import calculate_call_cost, aggregate_costs
 from .telemetry import reasoning_text, response_text, usage_tokens, effective_reasoning, normalize_routing
+from .uni_libero_profile import UNI_HARNESSES
+from .robotics_metrics import compute_robotics_metrics
 
 TOKEN_FIELDS = ('input_tokens', 'output_tokens', 'reasoning_tokens', 'total_tokens')
 BATCH_KINDS = {'comparison', 'research_experiment'}
@@ -61,14 +63,17 @@ def _identity(metadata, calls):
 def _harness_identity(metadata, calls=()):
     # Recovery can replace the main harness mid-run. Repair's own harness is an
     # auxiliary service and must not turn every assisted run into a mixed method.
+    config = (metadata.get('recipe') or {}).get('agent') or metadata.get('settings') or {}
+    if (metadata.get('harness_mode') or config.get('harness_mode')) == 'autonomous':
+        return (metadata.get('harness') or config.get('harness') or 'unknown') + ':autonomous'
     actual = sorted({call['harness'] for call in calls
                      if call.get('phase') in ('agent_inference', 'planning')
-                     and call.get('harness') in ('workbench', 'codex_cli', 'claude_code', 'dsh', 'http')})
+                     and call.get('harness') in ('workbench', 'codex_cli', 'claude_code', 'dsh', 'strands', 'http', *UNI_HARNESSES)})
     if actual:
         return ' + '.join(actual)
     config = (metadata.get('recipe') or {}).get('agent') or metadata.get('settings') or {}
     harness = metadata.get('harness') or config.get('harness')
-    if harness in ('workbench', 'codex_cli', 'claude_code', 'dsh', 'http'):
+    if harness in ('workbench', 'codex_cli', 'claude_code', 'dsh', 'strands', 'http', *UNI_HARNESSES):
         return harness
     # Historical providers encoded the harness. Keep their original meaning.
     provider = config.get('provider') or metadata.get('provider')
@@ -120,24 +125,41 @@ def _environment_identity(result, events, folder, issues):
             'task_id': value(result.get('task_id') or evaluation.get('task_id') or checkpoint.get('task_id') or spec.get('task_id'))}
 
 
-def analyze_run(run_id, *, _ancestors=()):
+def analyze_run(run_id, *, _ancestors=(), include_trajectory=True):
     if run_id in _ancestors: raise ValueError('实验包含循环子运行引用。')
     folder = run_folder(run_id)
     events, issues = _events(folder)
     metadata = next((event.get('data') or {} for event in events if event.get('event') == 'start'), {})
     summary_path = folder / 'summary.json'
-    summary = json.loads(summary_path.read_text(encoding='utf-8')) if summary_path.is_file() else {}
+    summary = {}
+    if summary_path.is_file():
+        try:
+            loaded_summary = json.loads(summary_path.read_text(encoding='utf-8'))
+            if isinstance(loaded_summary, dict):
+                summary = loaded_summary
+            else:
+                issues.append('运行摘要损坏，已按事件日志分析。')
+        except (OSError, ValueError, TypeError):
+            issues.append('运行摘要损坏，已按事件日志分析。')
     live = LIVE_RUNS.get(run_id)
     if live is not None and not live._finished: metadata = {**metadata, **live_snapshot(live)}
     result = {**metadata, **summary}
     if not summary and not (live is not None and not live._finished): result['status'] = 'interrupted'
     started_at = result.get('started_at') or next((event.get('timestamp') for event in events if event.get('event') == 'start'), None)
-    calls = {}; starts = {}; round_number = 0
+    calls = {}; starts = {}; corrections = {}; round_number = 0
     for event in events:
         data = event.get('data') or {}; kind = event.get('event')
         if kind == 'observation': round_number = data.get('round', data.get('step', round_number))
         if kind == 'inference_start': starts[data['call_id']] = dict(data)
         if kind == 'inference': calls[data['call_id']] = dict(data)
+        if kind == 'inference_price' and isinstance(data.get('call_id'),str):
+            price, cost = data.get('pricing'), data.get('cost')
+            if (isinstance(price,dict) and price.get('price_origin') == 'service_model_metadata' and
+                    isinstance(cost,dict) and cost.get('evidence_type') == 'service_published_estimate'):
+                corrections[data['call_id']] = {'pricing':price, 'cost':cost}
+    for call_id, correction in corrections.items():
+        if call_id in calls:
+            calls[call_id].update(correction)
     now = datetime.now(timezone.utc).isoformat()
     for call_id, call in starts.items():
         if call_id not in calls:
@@ -182,13 +204,29 @@ def analyze_run(run_id, *, _ancestors=()):
         # Recalculate incomplete derived amounts from the original usage and
         # quote. Calculation fixes must also reach history without rewriting it.
         recorded_cost = call.get('cost')
-        if not isinstance(recorded_cost, dict) or recorded_cost.get('status') in ('partial', 'unavailable'):
-            quote = saved_price if isinstance(saved_price, dict) and saved_price.get('status') in ('ready', 'stale') else estimate_quote(
-                {**fallback_config, 'provider': call.get('provider') or result.get('provider') or fallback_config.get('provider', fallback_config.get('kind')),
-                 'harness': call.get('harness', fallback_config.get('harness')),
-                 'harness_url': call.get('harness_url', fallback_config.get('harness_url')),
-                 'model': call.get('model') or result.get('model') or fallback_config.get('model')})
+        if not isinstance(recorded_cost, dict) or (
+                recorded_cost.get('status') in ('partial', 'unavailable') and
+                recorded_cost.get('evidence_type') != 'provider_reported_charge' and
+                not recorded_cost.get('excluded_from_total')
+        ):
+            if isinstance(saved_price, dict) and saved_price.get('status') in ('ready','stale'):
+                quote=saved_price
+            else:
+                # A router can send the same model name to different billers.
+                # Look up the exact target that received this particular request.
+                source=fallback_config
+                router=fallback_config.get('router') or {}
+                if router.get('enabled'):
+                    target_id=(call.get('probability_router') or {}).get('target_id')
+                    matches=[t for t in router.get('targets',()) if target_id and t.get('id')==target_id]
+                    source=matches[0] if len(matches)==1 else {}
+                quote=estimate_archived_call(call, source, {
+                    'provider':source.get('provider') or result.get('provider'),
+                    'harness':source.get('harness') or fallback_config.get('harness'),
+                })
             resolved = calculate_call_cost(call, quote)
+            if isinstance(recorded_cost, dict) and resolved.get('status') == 'unavailable':
+                resolved = recorded_cost
             call['cost'] = resolved
             if isinstance(recorded_cost, dict) and resolved != recorded_cost:
                 call['recorded_cost'] = recorded_cost
@@ -214,7 +252,7 @@ def analyze_run(run_id, *, _ancestors=()):
         if child_id and child_id not in seen:
             seen.add(child_id)
             try:
-                analysis = analyze_run(child_id, _ancestors=(*_ancestors, run_id))
+                analysis = analyze_run(child_id, _ancestors=(*_ancestors, run_id), include_trajectory=False)
                 child_analyses.append(analysis)
                 child['analysis_status'] = analysis['status']
                 child.update({key: analysis[key] for key in ('display_name', 'deleted_at')})
@@ -223,16 +261,27 @@ def analyze_run(run_id, *, _ancestors=()):
     known_empty = result.get('telemetry_schema_version') == 'embodied-calls-v1' and not result.get('external_telemetry')
     totals = _totals(ordered, known_empty=known_empty)
     if result.get('external_telemetry') and not ordered: totals['calls'] = None
-    if result.get('kind') in BATCH_KINDS:
+    is_subtask_router = result.get('kind') == 'subtask_router'
+    if result.get('kind') in BATCH_KINDS or is_subtask_router:
         child_totals = [child['total'] for child in child_analyses]
-        totals = {'calls': sum(child['calls'] for child in child_totals), 'usage_complete': bool(child_totals) and all(child['usage_complete'] for child in child_totals)}
-        for field in (*TOKEN_FIELDS, 'inference_s'):
-            values = [child[field] for child in child_totals]
-            totals[field] = sum(values) if values and all(value is not None for value in values) and not any(c.get('analysis_error') for c in children) else None
-            totals['known_' + field] = sum(child.get('known_' + field, 0) for child in child_totals)
+        combined_totals = ([totals] if is_subtask_router and ordered else []) + child_totals
+        if combined_totals:
+            totals = {
+                'calls': sum((item['calls'] or 0) for item in combined_totals),
+                'usage_complete': all(item['usage_complete'] for item in combined_totals),
+            }
+            for field in (*TOKEN_FIELDS, 'inference_s'):
+                values = [item[field] for item in combined_totals]
+                totals[field] = sum(values) if values and all(value is not None for value in values) and not any(c.get('analysis_error') for c in children) else None
+                totals['known_' + field] = sum(item.get('known_' + field, 0) for item in combined_totals)
+        elif result.get('kind') in BATCH_KINDS:
+            totals = {'calls': 0, 'usage_complete': False}
+            for field in (*TOKEN_FIELDS, 'inference_s'):
+                totals[field] = None
+                totals['known_' + field] = 0
         # A recorded batch stopped before launching any child has a measured
         # zero-call clock. Historical/absent child evidence remains unknown.
-        if (known_empty and not ordered and not child_totals and not issues
+        if (result.get('kind') in BATCH_KINDS and known_empty and not ordered and not child_totals and not issues
                 and (result.get('timing') or {}).get('inference_calls') == 0
                 and not any(child.get('run_id') or child.get('metrics') or child.get('analysis_error') for child in children)):
             totals = _totals([], known_empty=True)
@@ -243,16 +292,21 @@ def analyze_run(run_id, *, _ancestors=()):
     elapsed = _number(result.get('elapsed_s', result.get('wall_time_s', (result.get('metrics') or {}).get('wall_time_s'))))
     ended_at = result.get('ended_at')
     if elapsed is None and ended_at: elapsed = _elapsed(started_at, ended_at)
-    costs = [child['cost'] for child in child_analyses] if result.get('kind') in BATCH_KINDS else [call['cost'] for call in ordered]
+    if result.get('kind') in BATCH_KINDS:
+        costs = [child['cost'] for child in child_analyses]
+    elif is_subtask_router:
+        costs = [call['cost'] for call in ordered] + [child['cost'] for child in child_analyses]
+    else:
+        costs = [call['cost'] for call in ordered]
     if result.get('external_telemetry') and not ordered:
         costs.append({'status':'unavailable','total_calls':0,'missing_calls':1,'call_count_incomplete':True,
                       'warnings':['外部策略未上报模型用量、推理耗时与费用；缺失值不按零计算。']})
-    for child in children if result.get('kind') in BATCH_KINDS else []:
+    for child in children if (result.get('kind') in BATCH_KINDS or is_subtask_router) else []:
         if child.get('analysis_error'):
             costs.append({'status': 'unavailable', 'total_calls': 0, 'missing_calls': 1, 'call_count_incomplete': True,
                           'warnings': ['部分子实验无法读取，费用仅包含已读取的子实验；无法给出完整总额或上界。']})
     expected_calls = (result.get('timing') or {}).get('inference_calls', (result.get('metrics') or {}).get('inference_count', 0))
-    incomplete_events = bool(issues) or (result.get('kind') not in BATCH_KINDS and isinstance(expected_calls, int) and expected_calls > len(ordered))
+    incomplete_events = bool(issues) or (result.get('kind') not in BATCH_KINDS and not is_subtask_router and isinstance(expected_calls, int) and expected_calls > len(ordered))
     if incomplete_events:
         saved_cost = result.get('cost')
         if isinstance(saved_cost, dict) and saved_cost.get('total_calls', 0) > 0:
@@ -266,9 +320,19 @@ def analyze_run(run_id, *, _ancestors=()):
         cost = aggregate_costs(costs)
     environment = _environment_identity(result, events, folder, issues)
     from .experiment_costs import attribution
-    cost_attribution = attribution(run_id, ordered, cost, child_analyses if result.get('kind') in BATCH_KINDS else ())
+    cost_attribution = attribution(run_id, ordered, cost, child_analyses if (result.get('kind') in BATCH_KINDS or is_subtask_router) else ())
     configuration_changes = [{'timestamp': event.get('timestamp'), **event.get('data', {})}
         for event in events if event.get('event') == 'configuration_change']
+    from .model_router import router_summary
+    metrics_payload = result.get('metrics')
+    if not isinstance(metrics_payload, dict) and isinstance(result.get('evaluation'), dict):
+        ev = result['evaluation']
+        metrics_payload = {'evaluation': ev, **({'success': ev['success']} if isinstance(ev.get('success'), bool) else {})}
+    robotics = compute_robotics_metrics(
+        folder, result, events, ordered, totals,
+        elapsed_s=elapsed,
+        include_trajectory=include_trajectory and result.get('kind') not in BATCH_KINDS,
+    )
     return {'run_id': run_id, **record_labels({**result, 'run_id': run_id, 'started_at': started_at}),
         **environment,
         'kind': result.get('kind'), 'status': result.get('status', 'interrupted'),
@@ -277,7 +341,8 @@ def analyze_run(run_id, *, _ancestors=()):
         'configuration_changed': bool(result.get('configuration_changed') or configuration_changes),
         'configuration_changes': configuration_changes,
         'started_at': started_at, 'ended_at': ended_at, 'elapsed_s': elapsed,
-        'metrics': result.get('metrics'), 'video': (result.get('artifacts') or {}).get('video'),
+        'metrics': metrics_payload, 'robotics': robotics, 'video': (result.get('artifacts') or {}).get('video'),
+        'video_views': (result.get('artifacts') or {}).get('video_views', []),
         'benchmark': result.get('benchmark'), 'record_origin': result.get('record_origin'),
         'harnesspai': result.get('harnesspai'),
         'native_split_validation': result.get('native_split_validation'),
@@ -287,18 +352,48 @@ def analyze_run(run_id, *, _ancestors=()):
         'recovery_assisted':bool(result.get('recovery_assisted') or any(event.get('event')=='recoverable_error' for event in events)),
         'recovery_attempts':sum(event.get('event')=='recoverable_error' for event in events),
         'total': totals, 'rounds': ordered, 'children': children, 'trials': rows, 'cost': cost,
+        'probability_router': router_summary(ordered, (result.get('settings') or {}).get('router')),
         'cost_attribution': cost_attribution,
         'issues': issues, 'aggregation_scope': 'children_once' if result.get('kind') in BATCH_KINDS else 'actual_provider_calls',
         'inference_semantics': '端到端服务调用耗时，含网络与排队；并行调用逐请求累计，可能超过墙钟时间。',
         'usage_complete_semantics': '每次调用均返回有效 input_tokens 与 output_tokens；reasoning_tokens 可独立缺失。'}
 
 
+def analyze_run_robotics(run_id):
+    """Lightweight read-only robotics/trajectory summary for a single run."""
+    folder = run_folder(run_id)
+    events, _ = _events(folder)
+    metadata = next((event.get('data') or {} for event in events if event.get('event') == 'start'), {})
+    summary_path = folder / 'summary.json'
+    summary = {}
+    if summary_path.is_file():
+        try:
+            loaded = json.loads(summary_path.read_text(encoding='utf-8'))
+            if isinstance(loaded, dict):
+                summary = loaded
+        except (OSError, ValueError, TypeError):
+            pass
+    result = {**metadata, **summary}
+    calls = []
+    for event in events:
+        if event.get('event') == 'inference' and isinstance(event.get('data'), dict):
+            calls.append(dict(event['data']))
+    known_empty = result.get('telemetry_schema_version') == 'embodied-calls-v1' and not result.get('external_telemetry')
+    totals = _totals(calls, known_empty=known_empty)
+    started_at = result.get('started_at') or next((event.get('timestamp') for event in events if event.get('event') == 'start'), None)
+    elapsed = _number(result.get('elapsed_s', result.get('wall_time_s', (result.get('metrics') or {}).get('wall_time_s'))))
+    if elapsed is None and result.get('ended_at'):
+        elapsed = _elapsed(started_at, result.get('ended_at'))
+    metrics = compute_robotics_metrics(folder, result, events, calls, totals, elapsed_s=elapsed, include_trajectory=True)
+    return {'run_id': run_id, **metrics}
+
+
 def analyze_experiments(*, task=None, model=None, reasoning=None, kind=None, limit=100):
     records = list_runs(limit=None)
     runs = []; issues = []
     for item in records:
-        try: record = analyze_run(item['run_id'])
-        except (ValueError, FileNotFoundError, KeyError) as exc:
+        try: record = analyze_run(item['run_id'], include_trajectory=False)
+        except (ValueError, FileNotFoundError, KeyError, OSError) as exc:
             issues.append({'run_id': item.get('run_id'), 'error': str(exc)}); continue
         if any(value is not None and record.get(field) != value for field, value in (('task', task), ('model', model), ('reasoning', reasoning), ('kind', kind))): continue
         record.pop('rounds', None); runs.append(record)
@@ -324,7 +419,23 @@ def analyze_experiments(*, task=None, model=None, reasoning=None, kind=None, lim
             group[sample] = len(values); group[missing] = len(members) - len(values)
         group['success_rate'] = group['succeeded']/len(members)
         group['recovery_runs'] = sum(run.get('recovery_assisted', False) for run in members)
-        group['known_cost_usd'] = sum((run.get('cost_attribution') or {}).get('known_total_usd', 0) for run in members)
+        known_costs = []
+        for run in members:
+            ca = run.get('cost_attribution') or {}
+            run_cost = run.get('cost') or {}
+            known_val = _number(ca.get('known_total_usd'))
+            if known_val is not None and (ca.get('total_status') == 'complete' or run_cost.get('known_amount_available') is True or known_val > 0):
+                known_costs.append(known_val)
+        group['cost_samples'] = len(known_costs)
+        group['known_cost_usd'] = sum(known_costs) if known_costs else None
+        sim_times = [v for run in members if (v := _number(((run.get('robotics') or {}).get('timing') or {}).get('sim_time_s'))) is not None]
+        q_scores = [v for run in members if (v := _number(((run.get('robotics') or {}).get('task') or {}).get('q_score'))) is not None]
+        group['sim_time_samples'] = len(sim_times)
+        group['mean_sim_time_s'] = round(sum(sim_times) / len(sim_times), 3) if sim_times else None
+        group['q_score_samples'] = len(q_scores)
+        group['mean_q_score'] = round(sum(q_scores) / len(q_scores), 4) if q_scores else None
+        group['false_completion_runs'] = sum(1 for run in members if (((run.get('robotics') or {}).get('task') or {}).get('false_completion_claims') or 0) > 0)
+        group['cost_per_success_usd'] = (round(group['known_cost_usd'] / group['succeeded'], 6) if group['succeeded'] > 0 and group['cost_samples'] == len(members) and group['known_cost_usd'] is not None else None)
         group['success_rate_semantics'] = '成功次数 / 已结束尝试数；取消、错误和中断均保留在分母。'
         grouped.append(group)
     return {'runs': runs[:limit], 'groups': grouped, 'matched_runs': len(runs), 'returned_runs': min(limit, len(runs)),

@@ -17,6 +17,7 @@ from . import recovery as recovery_module
 from .control import PoseAction
 from .actions import NativeAction
 from .decision import DecisionConfig, choose_candidate, choose_decisions
+from .execution import ExecutionFailure, ExecutionWatchdog
 from .policy import PolicyConfig, PolicyOutput, predict_policy, warmup_policy, release_local_service, policy_task_with_feedback
 from .runlog import RunLog, CURRENT_LOG
 from .rounds import measured_round, round_phase
@@ -149,10 +150,11 @@ def skill_candidates(observation, plan, settings=None):
 
 
 class CompositionController:
-    def __init__(self, worker, method_resolver=None, runtime_credentials=None):
+    def __init__(self, worker, method_resolver=None, runtime_credentials=None, agent_config_resolver=None):
         self.worker = worker
         self.method_resolver = method_resolver
         self.runtime_credentials = runtime_credentials or {}
+        self.agent_config_resolver = agent_config_resolver
         self.task = None
         self.observation = None
         self.observation_id = 0
@@ -221,16 +223,23 @@ class CompositionController:
             agent_config = policy_config = None
             decision_configs = []
             if mode in ('agent', 'hybrid'):
-                agent_config = agent_module.AgentConfig(**{**(recipe.get('agent') or {}),
-                    'api_key': credentials.get('agent_api_key', ''),
-                    **({'harness_api_key': credentials['agent_harness_api_key']} if credentials.get('agent_harness_api_key') else {})})
+                if self.agent_config_resolver is not None:
+                    agent_config = self.agent_config_resolver(recipe.get('agent') or {}, credentials)
+                else:
+                    agent_config = agent_module.AgentConfig(**{**(recipe.get('agent') or {}),
+                        'api_key': credentials.get('agent_api_key', ''),
+                        **({'harness_api_key': credentials['agent_harness_api_key']} if credentials.get('agent_harness_api_key') else {})})
+                if agent_config.harness_mode != 'action':
+                    raise ValueError('组合控制器需要单步动作提案；自主工具编排请从 Agent 接管或方法对比启动。')
                 agent_module.validate_agent_access(agent_config)
             if mode == 'policy' or (mode == 'hybrid' and recipe.get('policy')):
                 policy_config = PolicyConfig(**{**(recipe.get('policy') or {}),
                     'api_key': credentials.get('policy_api_key', '')})
                 if policy_config.kind == 'smolvla' and self._snapshot().get('model') != 'so101':
                     raise ValueError('默认 SmolVLA 适配 SO-101；请使用匹配机器人的策略。')
-                if policy_config.kind != 'smolvla' and not policy_config.endpoint:
+                if policy_config.kind == 'lerobot' and self._snapshot().get('model') not in ('arx_x5', 'so101'):
+                    raise ValueError('本地 LeRobot VLA 适配双 X5 与 SO-101；请使用匹配机器人的策略。')
+                if policy_config.kind in ('vla', 'wam') and not policy_config.endpoint:
                     raise ValueError('请配置该方法的策略推理地址。')
             if mode == 'hybrid':
                 if recipe.get('decisions') and recipe.get('decision'):
@@ -406,6 +415,11 @@ class CompositionController:
         except Exception as exc:
             if getattr(exc, 'status_code', None) != 400: raise
             return {'status': 'failed', 'message': str(exc.detail), 'stage': 'validation', 'submitted': False}
+        watchdog = ExecutionWatchdog(
+            observation,
+            timeout_s=self.state.get('action_timeout_s', 600),
+            stall_timeout_s=self.state.get('action_stall_timeout_s', 45),
+        )
         while True:
             await asyncio.sleep(.04)
             current = self._snapshot()
@@ -420,6 +434,26 @@ class CompositionController:
                     'joint_errors_rad': task.get('joint_errors_rad'), 'contacts': task.get('contacts'),
                     'actual_tcp': current['tcp_pose'], 'execution': submitted,
                     'evaluation': current.get('evaluation')}
+            try:
+                self.state['execution_progress'] = watchdog.check(current)
+            except ExecutionFailure as exc:
+                try:
+                    await self.worker.execute({'action': 'stop'})
+                except Exception:
+                    pass
+                try:
+                    await self.worker.execute({'action': 'pause', 'value': True})
+                except Exception:
+                    pass
+                self.log.write('execution_error', {
+                    'step': self.state['step'], 'reason': exc.reason,
+                    'message': str(exc), 'details': exc.details,
+                })
+                return {
+                    'status': 'failed', 'reason': exc.reason, 'message': str(exc),
+                    'details': exc.details, 'actual_tcp': current.get('tcp_pose'),
+                    'execution': submitted, 'evaluation': current.get('evaluation'),
+                }
 
     def _decision_record(self, record):
         self._record_timing('decision', record['duration_s'])
@@ -430,14 +464,18 @@ class CompositionController:
     async def run(self, request, recipe, credentials, agent_config, policy_config, decision_configs):
         started = time.monotonic()
         self.initial_state = self._snapshot()
+        secrets = self._secrets(credentials)
+        if agent_config is not None:
+            secrets.extend(agent_module.agent_secrets(agent_config))
         self.log = RunLog('composition', {'method_id': request.method_id, 'recipe': recipe,
             'harness': agent_config.harness if agent_config else None,
             'backend': self.initial_state.get('backend'), 'session_id': self.initial_state.get('session_id'),
             'episode_id': self.state['episode_id'], 'robot': self.initial_state.get('model'),
             'scene_id': self.initial_state.get('scene_id'), 'seed': self.initial_state.get('seed'),
-            'task': request.task, 'settings': request.model_dump()}, self._secrets(credentials),
+            'task': request.task, 'settings': request.model_dump()}, secrets,
             record_video=request.record_video)
         self.state['run_id'] = self.log.id
+        self.state['video_views'] = []
         self.run_log = self.log
         context = CURRENT_LOG.set(self.log)
         recording = False
@@ -452,7 +490,7 @@ class CompositionController:
                 recording = True
                 await self.worker.execute({'action': 'record_start', 'log': self.log})
                 await self.worker.execute({'action': 'run_limits', 'duration_s': request.max_sim_time_s, 'evaluator_stop': True})
-                if policy_config is not None and policy_config.kind == 'smolvla':
+                if policy_config is not None and policy_config.kind in ('smolvla', 'lerobot'):
                     await self._timed('policy_loading', warmup_policy(self.worker, policy_config))
                 for number in range(1, self.state['max_steps']+1):
                     self.state['step'] = number
@@ -589,18 +627,15 @@ class CompositionController:
                 self.log.write('budget_exhausted', {'budget': 'wall_time', 'max_wall_time_s': request.max_wall_time_s})
             else:
                 message = str(exc) or '推理或执行接口超时。'
-                for secret in self._secrets(credentials):
-                    if secret: message = message.replace(secret, '[已隐藏密钥]')
-                self.state.update(status='error', message=message)
+                self.state.update(status='error', message=self.log.clean(message))
                 self.log.write('error', {'message': self.state['message'], 'step': self.state['step']})
         except Exception as exc:
             message = str(getattr(exc, 'detail', exc)) or type(exc).__name__
-            for secret in self._secrets(credentials):
-                if secret: message = message.replace(secret, '[已隐藏密钥]')
+            message = self.log.clean(message)
             self.state.update(status='error', message=message[:2400])
             self.log.write('error', {'message': message[:2400], 'step': self.state['step']})
             if getattr(exc, 'usage', None) is not None:
-                self.state['usage']['error'] = exc.usage
+                self.state['usage']['error'] = self.log.clean(exc.usage)
                 self.log.write('usage', {'phase': 'error', 'usage': exc.usage})
         finally:
             self._accepting = False
@@ -612,10 +647,10 @@ class CompositionController:
                 try: await self.worker.execute({'action': 'record_stop'})
                 except Exception as exc:
                     self.log.write('cleanup_error', {'phase': 'recording', 'message': str(getattr(exc, 'detail', exc))})
-            if policy_config is not None and policy_config.kind == 'smolvla':
+            if policy_config is not None and policy_config.kind in ('smolvla', 'lerobot'):
                 try: self.log.write('resources', {'local_service_released': await release_local_service()})
                 except Exception as exc:
-                    self.state.update(status='error', message=f'本地策略服务释放失败：{exc}')
+                    self.state.update(status='error', message=self.log.clean(f'本地策略服务释放失败：{exc}'))
                     self.log.write('cleanup_error', {'phase': 'policy', 'message': self.state['message']})
             final = self._snapshot()
             self.state['active'] = False
@@ -635,4 +670,5 @@ class CompositionController:
             try:
                 self.log.finish({'status': self.state['status'], 'message': self.state['message'], 'metrics': self.state['metrics']})
                 self.state['video'] = deepcopy(self.log.artifacts.get('video', {}))
+                self.state['video_views'] = deepcopy(self.log.artifacts.get('video_views', []))
             finally: CURRENT_LOG.reset(context)

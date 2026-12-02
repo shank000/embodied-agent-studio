@@ -1,0 +1,99 @@
+/* Result-detail presentation only. Native media, ledger and layout preferences stay intact. */
+body.studio-ui #logs-view .logs-layout { align-items: start; }
+body.studio-ui #logs-view .log-detail-panel {
+  min-width: 0;
+  container: result-detail / inline-size;
+}
+body.studio-ui #logs-view :is(.result-table-wrap, .cost-details, .experiment-expenses, .expense-entries) { min-width: 0; max-width: 100%; }
+body.studio-ui #logs-view :is(.cost-source-table, .cost-breakdown-table) {
+  width: 100%; table-layout: fixed; white-space: normal;
+}
+body.studio-ui #logs-view :is(.cost-source-table, .cost-breakdown-table) :is(th, td) {
+  min-width: 0; white-space: normal; overflow-wrap: anywhere; vertical-align: top;
+  padding: 12px 10px; line-height: 1.6;
+}
+body.studio-ui #logs-view .cost-cell-label { display: none; }
+body.studio-ui #logs-view :is(.expense-total, .expense-note, .expense-message, .expense-entries p, .cost-provenance) {
+  overflow-wrap: anywhere; white-space: normal;
+}
+body.studio-ui #logs-view .result-title { min-width: 0; overflow-wrap: anywhere; }
+body.studio-ui #logs-view .expense-form :is(label, input, select) { min-width: 0; max-width: 100%; }
+
+/* Sticky is confined to default desktop layout. Explicit size/order and edit mode win. */
+@media (min-width: 761px) {
+  body.studio-ui:not(.layout-editing) #logs-view .logs-layout:not(.layout-custom-columns) > .log-list-panel:not(.layout-fixed-height) {
+    position: sticky; top: 8px; align-self: start;
+    max-height: calc(100dvh - var(--tieract-header, 56px) - 140px);
+    overflow: auto; scroll-padding-block: 12px;
+  }
+}
+
+/* Adapt to the actual detail column, including user-resized panels, not screen width. */
+@container result-detail (max-width: 840px) {
+  body.studio-ui #logs-view :is(.cost-source-table, .cost-breakdown-table) { display: block; }
+  /* Keep real headers in the accessibility tree; visible field labels belong to their cells. */
+  body.studio-ui #logs-view :is(.cost-source-table, .cost-breakdown-table) thead {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  body.studio-ui #logs-view :is(.cost-source-table, .cost-breakdown-table) tbody { display: block; }
+  body.studio-ui #logs-view :is(.cost-source-table, .cost-breakdown-table) tbody tr {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px;
+    padding-block: 14px; border-top: 0.5px solid var(--slate-6);
+  }
+  body.studio-ui #logs-view :is(.cost-source-table, .cost-breakdown-table) td {
+    display: block; border: 0; padding: 0; font-size: var(--font-body);
+  }
+  body.studio-ui #logs-view .cost-cell-label {
+    display: block; font-size: var(--font-meta); font-weight: 500; color: var(--slate-11);
+    margin-bottom: 4px;
+  }
+  body.studio-ui #logs-view :is(.cost-source-table, .cost-breakdown-table) td[colspan] { grid-column: 1 / -1; }
+}
+@container result-detail (max-width: 420px) {
+  body.studio-ui #logs-view :is(.cost-source-table, .cost-breakdown-table) tbody tr { grid-template-columns: minmax(0, 1fr); }
+  body.studio-ui #logs-view .expense-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The results player switches the selected artifact without loading the other cameras. */
+.run-video-panel > .run-video-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.run-video-panel .run-video-views button {
+  min-height: 34px;
+  padding: 5px 13px;
+  border: 1px solid var(--slate-6);
+  border-radius: 7px;
+  background: var(--slate-1);
+  color: var(--slate-11);
+  font-size: var(--font-meta);
+  font-weight: 550;
+  line-height: 1.4;
+}
+.run-video-panel .run-video-views button:hover {
+  background: var(--indigo-3);
+  color: var(--indigo-11);
+}
+.run-video-panel .run-video-views button[aria-pressed="true"] {
+  border-color: var(--indigo-7);
+  background: var(--indigo-4);
+  color: var(--indigo-11);
+}
+.run-video-panel .run-video-views button:focus-visible {
+  outline: 2px solid var(--indigo-9);
+  outline-offset: 2px;
+}
+.run-video-panel.has-video-views video {
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  max-height: min(480px, 62vh);
+}
+.run-video-feedback,
+.run-video-unavailable {
+  margin: 8px 0 0;
+  color: var(--slate-11);
+  font-size: var(--font-meta);
+}
